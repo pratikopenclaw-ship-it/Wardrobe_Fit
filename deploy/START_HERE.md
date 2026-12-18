@@ -89,7 +89,7 @@ Paste the whole content of `deploy/docker-compose.yml`. Then replace every `CHAN
 | `CHANGE_ME_TS_AUTHKEY` | your TS_AUTHKEY from C1 |
 | `CHANGE_ME_TAILNET` (2 places) | your TAILNET from C2 |
 | `CHANGE_ME_DB_PASSWORD` (2 places) | DB_PASSWORD |
-| `a62a64bfdbcf1ea1220e99d1e4cf1030e3ee0335fc258555c6413706a8a5ea9f` | SECRET_KEY |
+| `CHANGE_ME_SECRET_KEY` | SECRET_KEY |
 | `CHANGE_ME_NEXTAUTH` | NEXTAUTH |
 | `CHANGE_ME_MAC_IP` | MAC_IP from A3 |
 

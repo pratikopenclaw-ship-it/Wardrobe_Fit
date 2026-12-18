@@ -13,7 +13,7 @@ The full product spec is in `docs/SPEC.md`. Read it before any feature work. If 
 
 ## Environment
 - **Dev machine:** Pratik's MacBook Pro (M4 Pro, 32 GB). Claude Code runs here, in `~/Documents/Projects/Wardrowbe_Fit` (the fork).
-- **Docker host (home lab):** Proxmox VM `container-node-1` (CPU type must stay `host`: NumPy in the backend needs x86-64-v2), reached by `ssh <SERVER_USER>@<SERVER_HOST>`. The stack lives in `/mnt/ssd1/appdata/wardrobe/`:
+- **Docker host (home lab):** Proxmox VM `container-node-1` (CPU type must stay `host`: NumPy in the backend needs x86-64-v2), reached by `ssh media@container-node-1.tailffeb2f.ts.net` (`SERVER_USER=media`, `SERVER_HOST=container-node-1.tailffeb2f.ts.net`; sudo asks for a password). The stack lives in `/mnt/ssd1/appdata/wardrobe/`:
   - `compose.yml` (the running stack, Tailscale sidecar pattern, a copy is in `deploy/` in this repo)
   - `src/` is a git clone of this fork (nginx config is mounted from here)
   - `ts-config/wardrobe.json`, `ts-state/`, `postgres/`, `redis/`, `uploads/`, `rembg_models/`
@@ -26,7 +26,7 @@ The full product spec is in `docs/SPEC.md`. Read it before any feature work. If 
   - Fallback: Ollama Cloud (`https://ollama.com/v1`, `OLLAMA_API_KEY` in the server env only).
   - When the Mac is away from home or asleep, the AI is offline. The design must handle this (see SPEC §2).
 - **Images:** Phase 0 runs upstream images (`ghcr.io/anyesh/wardrowbe:*-latest`). From Phase 1 onward, switch backend/worker/image-worker/frontend to `build:` from `src/backend` and `src/frontend` on the server, so our fork's code runs.
-- **Deploy (from Phase 1):** commit and push on the Mac → on the server `cd /mnt/ssd1/appdata/wardrobe/src && git pull` → `cd .. && docker compose build && docker compose up -d && docker compose exec backend alembic upgrade head`. Wrap this in `scripts/deploy.sh`.
+- **Deploy (from Phase 1):** commit and push `main` on the Mac → `./scripts/deploy.sh`. On the server it pulls `src/`, builds, installs `deploy/docker-compose.build.yml` as `compose.yml`, starts, runs migrations and restarts nginx. Secrets are in the server's `.env`. The first switch from upstream images is a manual step, see `docs/OPS.md`.
 
 ## Fork rules (keep upstream merges painless)
 - Keep `upstream` as a git remote. Prefer **new modules, new tables and new Alembic migrations** over editing upstream files.
@@ -48,9 +48,9 @@ The full product spec is in `docs/SPEC.md`. Read it before any feature work. If 
 - Commit at the end of each phase with a clear message, plus smaller commits along the way. Don't push to any remote other than Pratik's own fork.
 - Ask before: dropping or renaming columns, changing upstream auth, or anything touching the NAS outside `<NAS_MOUNT>/wardrobe/`.
 
-## Commands (fill in or correct after Phase 0)
-- Local dev: `docker compose up -d` → frontend :3000, backend :8000, health `GET /api/v1/health`
-- Migrations: `docker compose exec backend alembic upgrade head`
-- AI status: `GET /api/v1/capabilities`
-- Deploy: `./scripts/deploy.sh` (created in Phase 0)
+## Commands
+- Local dev (on the Mac): `docker compose up -d` → frontend :3000, backend :8000, health `GET /api/v1/health`
+- Migrations (on the server, `cd /mnt/ssd1/appdata/wardrobe` first): `sudo docker compose exec backend alembic upgrade head`
+- AI: `GET /api/v1/health/ai` (reachable?), `GET /api/v1/capabilities` (switched on?)
+- Deploy (on the Mac): `./scripts/deploy.sh`
 - Backup: `./scripts/backup.sh` / restore: `./scripts/restore.sh` (Phase 5)
