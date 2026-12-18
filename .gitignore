@@ -65,3 +65,8 @@ testing/
 .playwright-mcp
 *.review.yml
 *-test.yml
+
+_setup/
+deploy/docker-compose.yml
+deploy/*.bak
+.DS_Store
