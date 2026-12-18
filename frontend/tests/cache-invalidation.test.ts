@@ -70,7 +70,7 @@ async function invalidatedKeys<V>(
   return spy.mock.calls.map(([filters]) => filters?.queryKey)
 }
 
-const ITEM_LIST = [['items'], ['analytics']]
+const ITEM_LIST = [['items'], ['analytics'], ['laundry']] // FORK: laundry
 const ITEM_ONLY = [...ITEM_LIST, ['item', 'i1']]
 const ITEM_DELETED = [
   ...ITEM_LIST,
@@ -102,7 +102,7 @@ const OUTFIT_LISTS = [
   ['pairings'],
 ]
 const ITEM_WEAR = [...ITEM_ONLY, ['wear-stats', 'i1'], ['wear-history', 'i1']]
-const EVERY_ITEM_WEAR = [['items'], ['item'], ['wear-stats'], ['wear-history'], ['analytics']]
+const EVERY_ITEM_WEAR = [['items'], ['item'], ['laundry'], ['wear-stats'], ['wear-history'], ['analytics']]
 const OUTFIT_AND_LISTS = [
   ['outfits'],
   ['outfit', 'o1'],

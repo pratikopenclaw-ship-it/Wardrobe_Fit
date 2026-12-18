@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react';
 import { Loader2, Save, RotateCcw, Check, Plus, Trash2, ChevronUp, ChevronDown, Server, MapPin, Navigation, Ruler } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { RulesCard } from '@/components/laundry/rules-card'; // FORK
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
@@ -555,6 +556,7 @@ export default function SettingsPage() {
       </div>
 
       <div className="grid gap-6">
+        <RulesCard /> {/* FORK: occasions and washing */}
         {/* Account Section */}
         <Card>
           <CardHeader>

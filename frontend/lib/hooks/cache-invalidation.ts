@@ -6,6 +6,7 @@ import { queryKeys } from '@/lib/hooks/query-keys';
 export function invalidateItemListCaches(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: queryKeys.items.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
+  queryClient.invalidateQueries({ queryKey: queryKeys.laundry }); // FORK
 }
 
 export function invalidateItemCaches(queryClient: QueryClient, itemId: string) {
@@ -37,6 +38,7 @@ export function invalidateItemWearCaches(queryClient: QueryClient, itemId: strin
 export function invalidateEveryItemWearCache(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: queryKeys.items.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.everyItem });
+  queryClient.invalidateQueries({ queryKey: queryKeys.laundry }); // FORK
   queryClient.invalidateQueries({ queryKey: queryKeys.wearStats.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.wearHistory.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });

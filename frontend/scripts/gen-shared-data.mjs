@@ -112,7 +112,16 @@ function renderPreferenceDefaults(defaults) {
   return ['export const PREFERENCE_DEFAULTS = {', ...entries, '} as const;'];
 }
 
+// FORK: categories and care of our own item model
+function renderWardrobeVocabulary({ categories, care }) {
+  return [
+    `export const CATEGORY_VALUES = ${list(categories)};`,
+    `export const CARE_VALUES = ${list(care)};`,
+  ];
+}
+
 const TARGETS = [
+  { source: 'wardrobe_vocabulary.json', output: 'wardrobe-vocabulary.ts', render: renderWardrobeVocabulary }, // FORK
   { source: 'garment_vocabulary.json', output: 'garment-vocabulary.ts', render: renderVocabulary },
   { source: 'locales.json', output: 'locales.ts', render: renderLocales },
   { source: 'scales.json', output: 'scales.ts', render: renderScales },

@@ -29,6 +29,7 @@ import { AnalysisFailureReason } from '@/components/analysis-failure-reason';
 import { AnalysisQueuePanel } from '@/components/analysis-queue-panel';
 import { useAiUiEnabled } from '@/lib/hooks/use-features';
 import { ItemDetailDialog } from '@/components/item-detail-dialog';
+import { ReviewBadge, WashBadge } from '@/components/laundry/wardrobe-badges'; // FORK
 import { BulkActionToolbar, BulkSelection } from '@/components/bulk-action-toolbar';
 import { useItems, useItem, useItemTypes, useReanalyzeItem, useCancelAnalysis, useBulkDeleteItems, useBulkReanalyzeItems, useBulkCancelAnalysis, useBulkRotateItems, useBulkRemoveBackgroundItems, useRemoveBackground, useTaggingProgress, usePhotoJobRefresh, BulkItemFilters, BulkOperationParams, tagProcessingLabel, formatAnalyzingElapsed, deriveQueueSummary } from '@/lib/hooks/use-items';
 import { useUserTimezone } from '@/lib/hooks/use-user';
@@ -149,13 +150,11 @@ function ItemCard({
             </div>
           </div>
         )}
-        {item.needs_wash && (
-          <div className="absolute bottom-2 right-2 z-10">
-            <div className="bg-amber-500/90 text-white rounded-full p-1" title={t('needsWash')}>
-              <Droplets className="h-3.5 w-3.5" />
-            </div>
-          </div>
-        )}
+        {/* FORK: wears left or basket state, and unfinished AI tags, instead of the droplet */}
+        <div className="absolute bottom-2 right-2 z-10 flex flex-col items-end gap-1">
+          <ReviewBadge item={item} />
+          <WashBadge item={item} />
+        </div>
         {isProcessing && (
           <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-2">
             <Loader2 className="h-6 w-6 text-white animate-spin" />

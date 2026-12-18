@@ -4,11 +4,15 @@ import React from 'react';
 import {
   Briefcase,
   Dumbbell,
+  Flower2,
+  Gem,
   GlassWater,
   Heart,
+  Leaf,
+  Music,
   Shirt,
+  Sun,
   Tag,
-  TreePine,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -19,7 +23,8 @@ export const OCCASION_CONFIG: Record<
   FeaturedOccasion,
   { icon: React.ReactNode; color: string }
 > = {
-  casual: {
+  // FORK: our occasions
+  daily: {
     icon: <Shirt className="h-4 w-4" />,
     color:
       'hover:border-blue-400 hover:bg-blue-50 data-[selected=true]:border-blue-500 data-[selected=true]:bg-blue-50 data-[selected=true]:text-blue-700',
@@ -29,7 +34,7 @@ export const OCCASION_CONFIG: Record<
     color:
       'hover:border-slate-400 hover:bg-slate-50 data-[selected=true]:border-slate-500 data-[selected=true]:bg-slate-50 data-[selected=true]:text-slate-700',
   },
-  formal: {
+  party: {
     icon: <GlassWater className="h-4 w-4" />,
     color:
       'hover:border-purple-400 hover:bg-purple-50 data-[selected=true]:border-purple-500 data-[selected=true]:bg-purple-50 data-[selected=true]:text-purple-700',
@@ -39,15 +44,40 @@ export const OCCASION_CONFIG: Record<
     color:
       'hover:border-rose-400 hover:bg-rose-50 data-[selected=true]:border-rose-500 data-[selected=true]:bg-rose-50 data-[selected=true]:text-rose-700',
   },
-  sporty: {
+  gym: {
     icon: <Dumbbell className="h-4 w-4" />,
     color:
       'hover:border-orange-400 hover:bg-orange-50 data-[selected=true]:border-orange-500 data-[selected=true]:bg-orange-50 data-[selected=true]:text-orange-700',
   },
-  outdoor: {
-    icon: <TreePine className="h-4 w-4" />,
+  wedding: {
+    icon: <Gem className="h-4 w-4" />,
+    color:
+      'hover:border-red-400 hover:bg-red-50 data-[selected=true]:border-red-500 data-[selected=true]:bg-red-50 data-[selected=true]:text-red-700',
+  },
+  sangeet: {
+    icon: <Music className="h-4 w-4" />,
+    color:
+      'hover:border-fuchsia-400 hover:bg-fuchsia-50 data-[selected=true]:border-fuchsia-500 data-[selected=true]:bg-fuchsia-50 data-[selected=true]:text-fuchsia-700',
+  },
+  haldi: {
+    icon: <Sun className="h-4 w-4" />,
+    color:
+      'hover:border-yellow-400 hover:bg-yellow-50 data-[selected=true]:border-yellow-500 data-[selected=true]:bg-yellow-50 data-[selected=true]:text-yellow-700',
+  },
+  mehendi: {
+    icon: <Leaf className="h-4 w-4" />,
     color:
       'hover:border-green-400 hover:bg-green-50 data-[selected=true]:border-green-500 data-[selected=true]:bg-green-50 data-[selected=true]:text-green-700',
+  },
+  engagement: {
+    icon: <Gem className="h-4 w-4" />,
+    color:
+      'hover:border-pink-400 hover:bg-pink-50 data-[selected=true]:border-pink-500 data-[selected=true]:bg-pink-50 data-[selected=true]:text-pink-700',
+  },
+  puja: {
+    icon: <Flower2 className="h-4 w-4" />,
+    color:
+      'hover:border-amber-400 hover:bg-amber-50 data-[selected=true]:border-amber-500 data-[selected=true]:bg-amber-50 data-[selected=true]:text-amber-700',
   },
 };
 

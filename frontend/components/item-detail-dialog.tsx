@@ -106,6 +106,14 @@ import {
 import { useAiUiEnabled, useFeatures } from '@/lib/hooks/use-features';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatDate } from '@/lib/utils';
+// FORK: spec §3 fields
+import {
+  ItemExtraEditor,
+  ItemExtraView,
+  ReviewNotice,
+  SendToLaundryButton,
+} from '@/components/laundry/item-extra-fields';
+import { diffExtra, extraFromItem, type ItemExtra } from '@/lib/item-extra';
 
 interface ItemDetailDialogProps {
   item: Item | null;
@@ -189,6 +197,8 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
   // item as it is now: tagging can finish while the form is open, and diffing against the fresh
   // item would send its new tags back as clears and resend untouched fields as edits.
   const [editBase, setEditBase] = useState<Item | null>(item);
+  const [extra, setExtra] = useState<ItemExtra>(() => extraFromItem(item)); // FORK
+  const tl = useTranslations('laundry.item'); // FORK
   const [showWashHistory, setShowWashHistory] = useState(false);
   const [showSplit, setShowSplit] = useState(false);
   const [showWearHistory, setShowWearHistory] = useState(false);
@@ -244,6 +254,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
       setEditForm(editFormFromItem(item));
       setTagDraft(draftFromTags(item.tags, primaryColorOfItem(item)));
       setEditBase(item);
+      setExtra(extraFromItem(item)); // FORK
       setIsEditing(false);
       setActiveImageIndex(0);
       setPickingWornDate(false);
@@ -268,7 +279,9 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
     }
     if (editForm.notes !== before.notes) data.notes = editForm.notes || undefined;
     if (editForm.favorite !== before.favorite) data.favorite = editForm.favorite;
-    if (editForm.wash_interval !== before.wash_interval) data.wash_interval = editForm.wash_interval;
+    // FORK: null, so that emptying the field goes back to the wash rules
+    if (editForm.wash_interval !== before.wash_interval) data.wash_interval = editForm.wash_interval ?? null;
+    Object.assign(data, diffExtra(base, extra)); // FORK
     const tagChanges = diffTags(
       base.tags,
       tagDraft,
@@ -881,16 +894,17 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                     <Label>{t('washInterval')} ({t('view.wears')})</Label>
                     <Input
                       type="number"
-                      min={1}
+                      min={0} // FORK: 0 = never by itself
                       max={100}
                       value={editForm.wash_interval ?? ''}
                       onChange={(e) => setEditForm({ ...editForm, wash_interval: e.target.value ? parseInt(e.target.value) : undefined })}
-                      placeholder={t('placeholders.washIntervalDefault', { count: item.effective_wash_interval })}
+                      placeholder={tl('limitPlaceholder', { count: item.effective_wash_interval })}
                     />
                     <p className="text-xs text-muted-foreground">
-                      {t('view.washIntervalHint')}
+                      {tl('limitHint')} {/* FORK */}
                     </p>
                   </div>
+                  <ItemExtraEditor draft={extra} onChange={setExtra} /> {/* FORK */}
                   <ItemTagsEditor
                     draft={tagDraft}
                     onChange={setTagDraft}
@@ -919,6 +933,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
               ) : (
                 // View mode
                 <div className="space-y-4">
+                  <ReviewNotice item={item} /> {/* FORK */}
                   {/* Basic info */}
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-sm">
@@ -963,6 +978,8 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                       </div>
                     )}
                   </div>
+
+                  <ItemExtraView item={item} /> {/* FORK */}
 
                   <div className="flex items-start justify-between gap-4 pt-2 border-t">
                     <div className="space-y-0.5">
@@ -1027,6 +1044,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                           )}
                           {t('actions.markWashed')}
                         </Button>
+                        <SendToLaundryButton item={item} /> {/* FORK */}
                       </div>
                     </div>
                     {pickingWornDate && (
@@ -1042,15 +1060,20 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                     )}
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>{t('view.wearsSinceWash', { current: item.wears_since_wash, max: item.effective_wash_interval })}</span>
+                        <span>
+                          {/* FORK: a limit of 0 has no "x of y" */}
+                          {item.effective_wash_interval > 0
+                            ? t('view.wearsSinceWash', { current: item.wears_since_wash, max: item.effective_wash_interval })
+                            : `${tl('never')}. ${tl('wearsTotal', { count: item.wears_since_wash })}`}
+                        </span>
                         {item.needs_wash && (
                           <span className="text-amber-500 font-medium">{t('view.needsWashing')}</span>
                         )}
                       </div>
-                      <Progress
+                      {item.effective_wash_interval > 0 && <Progress
                         value={Math.min((item.wears_since_wash / item.effective_wash_interval) * 100, 100)}
                         className={`h-2 ${item.needs_wash ? '[&>div]:bg-amber-500' : ''}`}
-                      />
+                      />}
                       {item.last_washed_at && (
                         <p className="text-xs text-muted-foreground">
                           {t('view.lastWashed', { date: formatDate(item.last_washed_at, locale) })}

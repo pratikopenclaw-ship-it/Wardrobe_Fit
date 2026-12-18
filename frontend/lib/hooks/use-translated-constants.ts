@@ -8,6 +8,7 @@ import {
   CLOTHING_COLORS,
   FEATURED_OCCASIONS,
 } from '@/lib/types';
+import { useOccasionRules } from '@/lib/hooks/use-laundry'; // FORK
 
 const STYLE_VALUES = ['bold', 'casual', 'formal', 'minimalist', 'sporty'] as const;
 const WEATHER_CONDITION_VALUES = ['clear', 'cloudy', 'rain', 'snow'] as const;
@@ -32,11 +33,15 @@ export function useClothingColors() {
 
 export function useOccasions() {
   const t = useTranslations('constants.occasions');
+  // FORK: occasions switched off in Settings leave the pickers; all show until the rules load
+  const { data: rules } = useOccasionRules();
 
-  return useMemo(() => FEATURED_OCCASIONS.map((o) => ({
-    ...o,
-    label: t(o.value),
-  })), [t]);
+  return useMemo(() => FEATURED_OCCASIONS
+    .filter((o) => rules?.find?.((rule) => rule.key === o.value)?.is_active ?? true)
+    .map((o) => ({
+      ...o,
+      label: t(o.value),
+    })), [t, rules]);
 }
 
 export function useStyles() {

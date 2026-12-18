@@ -9,6 +9,8 @@ const intl = vi.hoisted(() => ({ locale: 'en' }))
 
 // The global stub in tests/setup.ts drops message params, so the date passed to
 // t() would be invisible; this one echoes them back.
+// FORK: the occasion pickers read the rules from the server; undefined means all are on
+vi.mock('@/lib/hooks/use-laundry', () => ({ useOccasionRules: () => ({ data: undefined }) }))
 vi.mock('next-intl', () => ({
   useLocale: () => intl.locale,
   useTranslations: () =>

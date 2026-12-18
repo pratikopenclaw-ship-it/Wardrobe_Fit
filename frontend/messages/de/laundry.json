@@ -1,0 +1,113 @@
+{
+  "page": {
+    "title": "Wäsche",
+    "subtitle": "Kleidung, die ihr Limit erreicht hat oder von dir hierher gelegt wurde.",
+    "washing": "Waschen",
+    "dryClean": "Reinigung",
+    "empty": "Nichts zu waschen.",
+    "emptyHint": "Kleidung landet hier, wenn sie ihr Tragelimit erreicht.",
+    "selectAll": "Alle auswählen",
+    "washSelected": "{count, plural, one {# als gewaschen markieren} other {# als gewaschen markieren}}",
+    "washOne": "Gewaschen",
+    "washed": "{count, plural, one {# Teil ist wieder sauber} other {# Teile sind wieder sauber}}",
+    "washError": "Die Wäsche konnte nicht gespeichert werden.",
+    "loadError": "Die Wäsche konnte nicht geladen werden.",
+    "wears": "{count, plural, one {Einmal getragen} other {#-mal getragen}}",
+    "sentByHand": "Von dir hierher gelegt",
+    "selectItem": "{name} auswählen"
+  },
+  "badge": {
+    "wearsLeft": "{count, plural, one {Noch #-mal} other {Noch #-mal}}",
+    "laundry": "In der Wäsche",
+    "dryClean": "Reinigung",
+    "needsReview": "Bitte prüfen"
+  },
+  "item": {
+    "category": "Kategorie",
+    "occasions": "Anlässe",
+    "care": "Pflege",
+    "careFromRule": "Aus den Waschregeln",
+    "colors": "Farben",
+    "purchaseDate": "Gekauft am",
+    "purchasePrice": "Preis",
+    "formality": "Formalität",
+    "formalityLevel": "{level} von 5",
+    "never": "Kommt nie von selbst in die Wäsche",
+    "wearsTotal": "{count, plural, one {Seit der letzten Wäsche einmal getragen} other {Seit der letzten Wäsche #-mal getragen}}",
+    "limitHint": "Leer lassen, um die Waschregeln zu nutzen. 0 heißt nie von selbst.",
+    "limitPlaceholder": "Aus den Regeln: {count}",
+    "send": "In die Wäsche",
+    "takeOut": "Aus der Wäsche nehmen",
+    "sent": "In die Wäsche gelegt",
+    "takenOut": "Aus der Wäsche genommen",
+    "sendError": "Das Teil konnte nicht verschoben werden.",
+    "review": "Die KI konnte nicht alle Merkmale erkennen. Bitte prüfen und bestätigen.",
+    "looksGood": "Passt so",
+    "none": "Nicht gesetzt"
+  },
+  "suggest": {
+    "wore": "Das trage ich",
+    "saved": "Outfit angenommen. Trägst du es?",
+    "logged": "Für jedes Teil wurde einmal Tragen gezählt.",
+    "logError": "Das Tragen konnte nicht gespeichert werden.",
+    "dismiss": "Noch nicht"
+  },
+  "categories": {
+    "top": "Oberteil",
+    "bottom": "Unterteil",
+    "outerwear": "Jacken und Mäntel",
+    "ethnic_top": "Ethnisches Oberteil",
+    "ethnic_bottom": "Ethnisches Unterteil",
+    "ethnic_set": "Ethnisches Set",
+    "footwear": "Schuhe",
+    "accessory": "Accessoire",
+    "innerwear": "Unterwäsche",
+    "activewear": "Sportkleidung"
+  },
+  "care": {
+    "machine": "Maschinenwäsche",
+    "hand": "Handwäsche",
+    "dry_clean": "Reinigung"
+  },
+  "settings": {
+    "cardTitle": "Garderobenregeln",
+    "cardDescription": "Anlässe, Waschlimits und deine Region.",
+    "occasions": "Anlässe",
+    "washing": "Waschen",
+    "back": "Zurück zu den Einstellungen",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "saveError": "Speichern fehlgeschlagen.",
+    "loadError": "Die Einstellungen konnten nicht geladen werden."
+  },
+  "occasionSettings": {
+    "title": "Anlässe",
+    "description": "Was zu welchem Anlass passt. Farben und Kategorien nutzt die Outfit-Auswahl ab der nächsten Phase.",
+    "main": "Allgemein",
+    "special": "Besonderer Anlass",
+    "active": "Diesen Anlass anzeigen",
+    "formality": "Formalität, 1 (Zuhause) bis 5 (Black Tie)",
+    "from": "Von",
+    "to": "Bis",
+    "allowed": "Erlaubte Kategorien",
+    "preferred": "Bevorzugte Kategorien",
+    "excluded": "Diese Typen nicht",
+    "preferredColors": "Bevorzugte Farben",
+    "avoidColors": "Diese Farben meiden",
+    "notes": "Notizen",
+    "edit": "{name} bearbeiten",
+    "add": "Typ hinzufügen"
+  },
+  "washSettings": {
+    "title": "Waschen",
+    "description": "Wie oft etwas getragen wird, bevor es in die Wäsche kommt. 0 heißt nie von selbst.",
+    "region": "Wo bist du?",
+    "DE": "Berlin (gemäßigt)",
+    "IN": "Mumbai (heiß und feucht)",
+    "multiplier": "Klimafaktor",
+    "multiplierHint": "Limits werden damit multipliziert und gerundet. Limits, die du an einem Teil setzt, bleiben unverändert.",
+    "limit": "Tragelimit für {name}",
+    "careFor": "Pflege für {name}",
+    "effective": "{count, plural, =0 {nie} one {hier #-mal} other {hier #-mal}}"
+  }
+}

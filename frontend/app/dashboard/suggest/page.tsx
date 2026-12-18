@@ -57,6 +57,8 @@ import { useDescribeError } from '@/lib/errors';
 import { applySessionToken } from '@/lib/hooks/use-session-token';
 import { ClothingTypeValue, CurrentWeather, Item, Outfit, SuggestRequest } from '@/lib/types';
 import { useWeather } from '@/lib/hooks/use-weather';
+import { toast } from 'sonner'; // FORK
+import { useSubmitFeedback } from '@/lib/hooks/use-outfits'; // FORK
 import { usePreferences } from '@/lib/hooks/use-preferences';
 import { cn, formatShortDate } from '@/lib/utils';
 import { TempUnit, formatTemp, displayValue, toF, toCelsius } from '@/lib/temperature';
@@ -654,6 +656,25 @@ function SuggestContent() {
     }
   };
 
+  // FORK: accepting does not count as wearing, so ask, and log it through the feedback endpoint
+  const [acceptedId, setAcceptedId] = useState<string | null>(null);
+  const tl = useTranslations('laundry.suggest');
+  const submitFeedback = useSubmitFeedback();
+  const handleWore = () => {
+    if (!acceptedId) return;
+    applySessionToken(session);
+    submitFeedback.mutate(
+      { outfitId: acceptedId, feedback: { worn: true } },
+      {
+        onSuccess: () => {
+          toast.success(tl('logged'));
+          setAcceptedId(null);
+        },
+        onError: () => toast.error(tl('logError')),
+      },
+    );
+  };
+
   const handleAccept = async (targetOutfit?: Outfit) => {
     const outfitToAccept = targetOutfit || outfits[activeOptionIndex];
     if (!outfitToAccept) return;
@@ -666,6 +687,7 @@ function SuggestContent() {
       // than rejected: rejecting would auto-exclude their items from today's suggestions,
       // and those items mostly overlap with the outfit just accepted.
       await discardAlternatives(outfits, outfitToAccept.id);
+      setAcceptedId(outfitToAccept.id); // FORK
       setOutfits([]);
       setSelectedOccasion(null);
     } catch (err) {
@@ -730,6 +752,21 @@ function SuggestContent() {
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>{error}</AlertDescription>
         </Alert>
+      )}
+
+      {/* FORK */}
+      {acceptedId && outfits.length === 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+          <p className="text-sm">{tl('saved')}</p>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setAcceptedId(null)}>
+              {tl('dismiss')}
+            </Button>
+            <Button size="sm" onClick={handleWore} disabled={submitFeedback.isPending}>
+              {tl('wore')}
+            </Button>
+          </div>
+        </div>
       )}
 
       {outfits.length === 0 ? (

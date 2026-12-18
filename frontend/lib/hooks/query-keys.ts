@@ -93,6 +93,12 @@ export const queryKeys = {
       [...PAIRINGS, 'item', itemId, page, pageSize] as const,
   },
 
+  // FORK
+  laundry: ['laundry'] as const,
+  occasionRules: ['occasion-rules'] as const,
+  washRules: ['wash-rules'] as const,
+  wardrobeSettings: ['wardrobe-settings'] as const,
+
   notificationSettings: ['notification-settings'] as const,
   ntfyDefaults: ['ntfy-defaults'] as const,
   schedules: ['schedules'] as const,

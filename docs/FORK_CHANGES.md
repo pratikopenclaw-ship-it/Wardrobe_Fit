@@ -5,3 +5,21 @@ New files of our own do not need a row. Mark changes in code with `# FORK:` or `
 
 | Date | Phase | Upstream file | Change | Reason |
 |---|---|---|---|---|
+| 2026-12-18 | 1 | `backend/app/data/garment_vocabulary.json` | 10 ethnic/innerwear types, 2 patterns, 6 occasions | SPEC §3 and §4 |
+| 2026-12-18 | 1 | `backend/app/models/__init__.py`, `backend/app/models/item.py` | Register our models; `WardrobeStatus` and 9 new item columns | SPEC §3 and §7 |
+| 2026-12-18 | 1 | `backend/app/schemas/item.py` | New item fields, `wears_left`, `formality_level`; limit comes from the wash rules; own limit 0 to 365 | SPEC §3 and §7 |
+| 2026-12-18 | 1 | `backend/app/services/item_service.py` | Status, limit and `needs_wash` come from `wash_rules.py` in create, update, wear, undo and wash; `needs_review` filter | One place decides the wash state |
+| 2026-12-18 | 1 | `backend/app/services/recommendation_service.py` | Innerwear and retired/reused items are never suggested | They are tracked, not styled |
+| 2026-12-18 | 1 | `backend/app/services/ai_service.py` | Lenient reading of our tags, one retry for incomplete tags, active occasions in the prompt | CLAUDE.md rule 6 |
+| 2026-12-18 | 1 | `backend/app/workers/tagging.py` | Saves our tags, then applies the wash rules; time budget allows a third AI call | SPEC §3 |
+| 2026-12-18 | 1 | `backend/app/prompts/clothing_analysis.txt`, `backend/app/utils/garment_vocabulary.py` | Category, colour shares, occasions and care in the prompt | SPEC §3 |
+| 2026-12-18 | 1 | `backend/app/api/items.py`, `backend/app/api/router.py` | `needs_review` filter, washing an item sent by hand, our router | SPEC §7 |
+| 2026-12-18 | 1 | `backend/tests/test_garment_vocabulary.py`, `test_ai_service.py`, `test_capabilities.py` | Our occasions; scripted reply for the AI retry | Follow the changes above |
+| 2026-12-18 | 1 | `frontend/app/dashboard/{settings,suggest,wardrobe}/page.tsx` | Link to our settings, "I wore this" after accepting, wash and review badges | SPEC §7 |
+| 2026-12-18 | 1 | `frontend/components/item-detail-dialog.tsx` | Our fields, send to laundry, limit 0 and clearing the limit | SPEC §3 and §7 |
+| 2026-12-18 | 1 | `frontend/components/{sidebar,mobile-sidebar,mobile-nav}.tsx` | Laundry entry; narrower entries in the bottom bar | Six entries must fit a phone |
+| 2026-12-18 | 1 | `frontend/components/shared/occasion-chips.tsx`, `frontend/lib/types.ts`, `frontend/lib/hooks/use-translated-constants.ts` | Pickers offer our active occasions; new item fields | SPEC §4 |
+| 2026-12-18 | 1 | `frontend/lib/hooks/{query-keys,cache-invalidation}.ts` | Cache keys for laundry and rules | The basket refreshes after every wear or wash |
+| 2026-12-18 | 1 | `frontend/lib/i18n/locales.ts`, `frontend/scripts/{i18n-check,gen-shared-data}.mjs` | `laundry` texts in English and German only; generate our vocabulary | Other languages fall back to English |
+| 2026-12-18 | 1 | `frontend/messages/*/{constants,errors,nav}.json`, `frontend/lib/generated/garment-vocabulary.ts` | Labels for the new values, all 8 languages | Upstream checks need every label |
+| 2026-12-18 | 1 | `frontend/tests/` (6 files) | Laundry cache key, query mock, featured occasions, English fallback | Follow the changes above |

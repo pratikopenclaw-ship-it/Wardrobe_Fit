@@ -83,7 +83,9 @@ describe('locale catalogs', () => {
     if (locale === 'en') continue;
     it(`${locale} has the same key set as en`, () => {
       const target = loadLocale(locale);
-      const missing = Object.keys(en).filter((k) => target[k] === undefined);
+      // FORK: our own screens exist in English and German, the rest falls back to English
+      const forkGap = (k: string) => locale !== 'de' && k.startsWith('laundry.');
+      const missing = Object.keys(en).filter((k) => target[k] === undefined && !forkGap(k));
       const extra = Object.keys(target).filter((k) => en[k] === undefined);
       expect({ missing: missing.slice(0, 20), extra: extra.slice(0, 20) }).toEqual({ missing: [], extra: [] });
     });

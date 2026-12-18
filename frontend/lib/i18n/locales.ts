@@ -40,6 +40,7 @@ export const NAMESPACES = [
   'outfits',
   'constants',
   'errors',
+  'laundry', // FORK: our own screens, English and German
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];

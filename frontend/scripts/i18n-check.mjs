@@ -88,12 +88,18 @@ for (const key of sourceKeys) {
   if (source[key] === '') problems.push(`${SOURCE_LOCALE}: '${key}' is empty`);
 }
 
+// FORK: our own screens are written in English and German; the other languages show English
+const FORK_NAMESPACE = 'laundry.';
+const FORK_LOCALES = new Set(['en', 'de']);
+const isForkGap = (locale, key) => key.startsWith(FORK_NAMESPACE) && !FORK_LOCALES.has(locale);
+
 for (const locale of locales) {
   if (locale === SOURCE_LOCALE) continue;
   const target = loadLocale(locale);
   const targetKeys = new Set(Object.keys(target));
 
   for (const key of sourceKeys) {
+    if (isForkGap(locale, key)) continue; // FORK
     if (!targetKeys.has(key)) {
       problems.push(`${locale}: missing '${key}'`);
       continue;
@@ -121,6 +127,7 @@ const translations = locales.filter((l) => l !== SOURCE_LOCALE).map(loadLocale);
 for (const key of sourceKeys) {
   // Argument names are stripped first so that a format-only pattern like '{time} - {occasion}'
   // does not count as words.
+  if (key.startsWith(FORK_NAMESPACE)) continue; // FORK: only one translation to compare
   if (SAME_IN_EVERY_LOCALE.has(key) || !/\p{L}/u.test(words(source[key]))) continue;
   if (translations.length > 1 && new Set(translations.map((t) => t[key])).size === 1) {
     problems.push(`every locale: '${key}' is identical in every translation, so it is untranslated or stale`);
@@ -154,6 +161,7 @@ for (const [locale, script] of Object.entries(NATIVE_SCRIPT)) {
   if (!locales.includes(locale)) continue;
   const target = loadLocale(locale);
   for (const key of sourceKeys) {
+    if (isForkGap(locale, key)) continue; // FORK
     if (SAME_IN_EVERY_LOCALE.has(key) || LATIN_IN_CJK.has(key)) continue;
     if (!/\p{Script=Latin}/u.test(words(source[key]))) continue;
     if (!script.test(words(target[key]))) {

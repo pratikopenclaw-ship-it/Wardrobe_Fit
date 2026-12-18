@@ -21,6 +21,18 @@ export interface ItemTags {
   user_edited_keys?: string[];
 }
 
+// FORK
+export type WardrobeStatus =
+  | 'clean' | 'worn' | 'laundry' | 'dry_clean' | 'retired' | 'reuse_candidate' | 'reused';
+
+// FORK
+export interface ColorDetail {
+  hex?: string | null;
+  name: string;
+  family: string;
+  share?: number | null;
+}
+
 export interface Item {
   id: string;
   user_id: string;
@@ -61,9 +73,21 @@ export interface Item {
   acceptance_count: number;
   wears_since_wash: number;
   last_washed_at?: string;
-  wash_interval?: number;
+  wash_interval?: number | null; // FORK: null clears your own limit
   needs_wash: boolean;
   effective_wash_interval: number;
+  // FORK: spec §3 and §7 fields
+  category?: string | null;
+  color_details?: ColorDetail[];
+  occasions?: string[];
+  care?: string | null;
+  effective_care?: string | null;
+  wash_limit?: number | null;
+  wears_left?: number | null;
+  formality_level?: number | null;
+  sent_to_laundry?: boolean;
+  wardrobe_status?: WardrobeStatus;
+  needs_review?: boolean;
   additional_images: ItemImage[];
   is_archived: boolean;
   archived_at?: string;
@@ -189,7 +213,11 @@ export type Occasion = (typeof OCCASION_VALUES)[number];
 
 // Pickers offer only these so that the chip row stays short; the backend accepts every value in
 // OCCASION_VALUES, and outfits created through the API can carry any of them.
-const FEATURED_OCCASION_VALUES = ['casual', 'office', 'formal', 'date', 'sporty', 'outdoor'] as const satisfies readonly Occasion[];
+// FORK: the occasions of docs/SPEC.md §4
+const FEATURED_OCCASION_VALUES = [
+  'daily', 'office', 'party', 'date', 'gym',
+  'wedding', 'sangeet', 'haldi', 'mehendi', 'engagement', 'puja',
+] as const satisfies readonly Occasion[];
 
 export type FeaturedOccasion = (typeof FEATURED_OCCASION_VALUES)[number];
 

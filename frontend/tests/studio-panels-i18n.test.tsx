@@ -4,6 +4,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 const post = vi.hoisted(() => vi.fn())
 const toast = vi.hoisted(() => ({ info: vi.fn(), success: vi.fn(), error: vi.fn() }))
 
+// FORK: the occasion pickers read the rules from the server; undefined means all are on
+vi.mock('@/lib/hooks/use-laundry', () => ({ useOccasionRules: () => ({ data: undefined }) }))
 vi.mock('@/lib/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
   api: { post },

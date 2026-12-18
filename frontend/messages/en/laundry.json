@@ -1,0 +1,113 @@
+{
+  "page": {
+    "title": "Laundry",
+    "subtitle": "Clothes that reached their limit, or that you put here.",
+    "washing": "Washing",
+    "dryClean": "Dry clean",
+    "empty": "Nothing to wash.",
+    "emptyHint": "Clothes land here when they reach their wear limit.",
+    "selectAll": "Select all",
+    "washSelected": "{count, plural, one {Mark # as washed} other {Mark # as washed}}",
+    "washOne": "Washed",
+    "washed": "{count, plural, one {# item is clean again} other {# items are clean again}}",
+    "washError": "Could not save the wash.",
+    "loadError": "Could not load the laundry.",
+    "wears": "{count, plural, one {Worn once} other {Worn # times}}",
+    "sentByHand": "Put here by you",
+    "selectItem": "Select {name}"
+  },
+  "badge": {
+    "wearsLeft": "{count, plural, one {# wear left} other {# wears left}}",
+    "laundry": "In laundry",
+    "dryClean": "Dry clean",
+    "needsReview": "Needs review"
+  },
+  "item": {
+    "category": "Category",
+    "occasions": "Occasions",
+    "care": "Care",
+    "careFromRule": "From the wash rules",
+    "colors": "Colours",
+    "purchaseDate": "Bought on",
+    "purchasePrice": "Price",
+    "formality": "Formality",
+    "formalityLevel": "{level} of 5",
+    "never": "Never goes to the laundry by itself",
+    "wearsTotal": "{count, plural, one {Worn once since the last wash} other {Worn # times since the last wash}}",
+    "limitHint": "Leave empty to use the wash rules. 0 means never by itself.",
+    "limitPlaceholder": "From the rules: {count}",
+    "send": "Send to laundry",
+    "takeOut": "Take out of laundry",
+    "sent": "Moved to the laundry",
+    "takenOut": "Taken out of the laundry",
+    "sendError": "Could not move the item.",
+    "review": "The AI could not read every tag. Check them, then confirm.",
+    "looksGood": "Looks good",
+    "none": "Not set"
+  },
+  "suggest": {
+    "wore": "I wore this",
+    "saved": "Outfit accepted. Are you wearing it?",
+    "logged": "Wear logged for every item.",
+    "logError": "Could not log the wear.",
+    "dismiss": "Not yet"
+  },
+  "categories": {
+    "top": "Top",
+    "bottom": "Bottom",
+    "outerwear": "Outerwear",
+    "ethnic_top": "Ethnic top",
+    "ethnic_bottom": "Ethnic bottom",
+    "ethnic_set": "Ethnic set",
+    "footwear": "Footwear",
+    "accessory": "Accessory",
+    "innerwear": "Innerwear",
+    "activewear": "Activewear"
+  },
+  "care": {
+    "machine": "Machine wash",
+    "hand": "Hand wash",
+    "dry_clean": "Dry clean"
+  },
+  "settings": {
+    "cardTitle": "Wardrobe rules",
+    "cardDescription": "Occasions, wash limits and your region.",
+    "occasions": "Occasions",
+    "washing": "Washing",
+    "back": "Back to settings",
+    "save": "Save",
+    "saved": "Saved",
+    "saveError": "Could not save.",
+    "loadError": "Could not load the settings."
+  },
+  "occasionSettings": {
+    "title": "Occasions",
+    "description": "What suits each occasion. The outfit engine starts using colours and categories in the next phase.",
+    "main": "Main",
+    "special": "Special function",
+    "active": "Show this occasion",
+    "formality": "Formality, 1 (lounge) to 5 (black tie)",
+    "from": "From",
+    "to": "To",
+    "allowed": "Allowed categories",
+    "preferred": "Preferred categories",
+    "excluded": "Not these types",
+    "preferredColors": "Preferred colours",
+    "avoidColors": "Avoid these colours",
+    "notes": "Notes",
+    "edit": "Edit {name}",
+    "add": "Add a type"
+  },
+  "washSettings": {
+    "title": "Washing",
+    "description": "How many wears before something goes to the laundry. 0 means never by itself.",
+    "region": "Where are you?",
+    "DE": "Berlin (temperate)",
+    "IN": "Mumbai (hot and humid)",
+    "multiplier": "Climate factor",
+    "multiplierHint": "Limits are multiplied by this and rounded. Limits you set on a single item stay as they are.",
+    "limit": "Wears for {name}",
+    "careFor": "Care for {name}",
+    "effective": "{count, plural, =0 {never} one {# wear here} other {# wears here}}"
+  }
+}

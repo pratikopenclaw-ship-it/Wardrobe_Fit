@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Shirt, Sparkles, LayoutGrid, Settings } from 'lucide-react';
+import { Home, Shirt, Sparkles, LayoutGrid, Settings, WashingMachine } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isAiRoute } from '@/lib/ai-routes';
 import { useAiUiEnabled } from '@/lib/hooks/use-features';
@@ -16,6 +16,7 @@ export function MobileNav() {
   const navigation = [
     { name: t('dashboard'), href: '/dashboard', icon: Home },
     { name: t('wardrobe'), href: '/dashboard/wardrobe', icon: Shirt },
+    { name: t('laundry'), href: '/dashboard/laundry', icon: WashingMachine }, // FORK
     { name: t('suggest'), href: '/dashboard/suggest', icon: Sparkles },
     { name: t('outfits'), href: '/dashboard/outfits', icon: LayoutGrid },
     { name: t('settings'), href: '/dashboard/settings', icon: Settings },
@@ -33,14 +34,15 @@ export function MobileNav() {
               key={item.name}
               href={item.href}
               className={cn(
-                'flex flex-col items-center gap-1 px-3 py-2 text-xs',
+                // FORK: six entries have to fit a phone
+                'flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2 text-[11px]',
                 isActive
                   ? 'text-primary'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
               <item.icon className="h-5 w-5" aria-hidden="true" />
-              <span>{item.name}</span>
+              <span className="max-w-full truncate">{item.name}</span>
             </Link>
           );
         })}
