@@ -1,0 +1,16 @@
+{
+  "categories": ["top", "bottom", "outerwear", "ethnic_top", "ethnic_bottom", "ethnic_set", "footwear", "accessory", "innerwear", "activewear"],
+  "care": ["machine", "hand", "dry_clean"],
+  "formality_levels": {"very-casual": 1, "casual": 2, "smart-casual": 3, "business-casual": 3, "formal": 4, "very-formal": 5},
+  "type_categories": {
+    "top": ["shirt", "t-shirt", "top", "sweater", "hoodie", "vest", "cardigan", "polo", "blouse", "tank-top", "camisole", "bodysuit", "sweatshirt", "dress", "jumpsuit"],
+    "bottom": ["pants", "jeans", "shorts", "skirt", "leggings", "overalls"],
+    "outerwear": ["jacket", "coat", "blazer", "suit", "poncho"],
+    "ethnic_top": ["kurta", "bandhgala", "nehru-jacket"],
+    "ethnic_bottom": ["churidar", "dhoti", "pyjama"],
+    "ethnic_set": ["kurta-set", "sherwani"],
+    "footwear": ["shoes", "sneakers", "boots", "sandals", "heels", "flats", "mojari"],
+    "accessory": ["tie", "hat", "scarf", "belt", "bag", "accessories", "watch"],
+    "innerwear": ["innerwear", "socks", "tights"]
+  }
+}

@@ -42,6 +42,17 @@ class TaggingStatus(enum.StrEnum):
     tagged = "tagged"
 
 
+# FORK: where the garment itself is (spec §3); ItemStatus above is the state of its AI analysis
+class WardrobeStatus(enum.StrEnum):
+    clean = "clean"
+    worn = "worn"
+    laundry = "laundry"
+    dry_clean = "dry_clean"
+    retired = "retired"
+    reuse_candidate = "reuse_candidate"
+    reused = "reused"
+
+
 class ProcessingKind(enum.StrEnum):
     rotate = "rotate"
     background_removal = "background_removal"
@@ -131,6 +142,20 @@ class ClothingItem(Base):
     last_washed_at: Mapped[date | None] = mapped_column(Date)
     wash_interval: Mapped[int | None] = mapped_column(Integer)
     needs_wash: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    # FORK: spec §3 and §7 fields that upstream does not have. wash_limit, effective_care and
+    # wardrobe_status are results, written only by services/wash_rules.py.
+    category: Mapped[str | None] = mapped_column(String(20))
+    color_details: Mapped[list[dict]] = mapped_column(JSONB, default=list, server_default="[]")
+    occasions: Mapped[list[str]] = mapped_column(ARRAY(String), default=list, server_default="{}")
+    care: Mapped[str | None] = mapped_column(String(20))
+    wash_limit: Mapped[int | None] = mapped_column(Integer)
+    effective_care: Mapped[str | None] = mapped_column(String(20))
+    sent_to_laundry: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    wardrobe_status: Mapped[str] = mapped_column(
+        String(20), default=WardrobeStatus.clean.value, server_default="clean"
+    )
+    needs_review: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
 
     # AI description (human-readable caption)
     ai_description: Mapped[str | None] = mapped_column(Text)

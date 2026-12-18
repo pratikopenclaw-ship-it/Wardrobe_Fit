@@ -249,9 +249,12 @@ PRE_VOCABULARY_OCCASIONS = {
     "brunch", "gym", "running", "hiking", "weekend",
 }  # fmt: skip
 
+# FORK: the occasions of docs/SPEC.md §4 that upstream does not have
+FORK_OCCASIONS = {"daily", "sangeet", "haldi", "mehendi", "engagement", "puja"}
+
 
 def test_occasions_are_the_union_every_validator_accepted():
-    assert set(OCCASIONS) == PRE_VOCABULARY_OCCASIONS
+    assert set(OCCASIONS) == PRE_VOCABULARY_OCCASIONS | FORK_OCCASIONS
 
 
 def test_server_set_pairing_occasion_cannot_be_authored():
@@ -260,7 +263,7 @@ def test_server_set_pairing_occasion_cannot_be_authored():
 
 # Without a range the scorer treats an occasion as casual, which ranked jeans first for interviews.
 def test_every_occasion_has_a_formality_range():
-    assert set(OCCASION_FORMALITY) == PRE_VOCABULARY_OCCASIONS
+    assert set(OCCASION_FORMALITY) == PRE_VOCABULARY_OCCASIONS | FORK_OCCASIONS
     assert all(OCCASION_FORMALITY.values())
 
 

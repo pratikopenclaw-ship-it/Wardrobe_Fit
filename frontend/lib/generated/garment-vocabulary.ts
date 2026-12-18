@@ -1,13 +1,13 @@
 // Generated from backend/app/data/garment_vocabulary.json by scripts/gen-shared-data.mjs.
 // Do not edit by hand; run `npm run vocab:gen`.
-export const CLOTHING_TYPE_VALUES = ['shirt', 't-shirt', 'top', 'pants', 'jeans', 'shorts', 'dress', 'jumpsuit', 'skirt', 'jacket', 'coat', 'sweater', 'hoodie', 'blazer', 'suit', 'vest', 'cardigan', 'polo', 'blouse', 'tank-top', 'shoes', 'sneakers', 'boots', 'sandals', 'socks', 'tights', 'tie', 'hat', 'scarf', 'belt', 'bag', 'accessories', 'leggings', 'camisole', 'bodysuit', 'sweatshirt', 'heels', 'flats', 'overalls', 'poncho', 'watch'] as const;
+export const CLOTHING_TYPE_VALUES = ['shirt', 't-shirt', 'top', 'pants', 'jeans', 'shorts', 'dress', 'jumpsuit', 'skirt', 'jacket', 'coat', 'sweater', 'hoodie', 'blazer', 'suit', 'vest', 'cardigan', 'polo', 'blouse', 'tank-top', 'shoes', 'sneakers', 'boots', 'sandals', 'socks', 'tights', 'tie', 'hat', 'scarf', 'belt', 'bag', 'accessories', 'leggings', 'camisole', 'bodysuit', 'sweatshirt', 'heels', 'flats', 'overalls', 'poncho', 'watch', 'kurta', 'kurta-set', 'sherwani', 'bandhgala', 'nehru-jacket', 'churidar', 'dhoti', 'pyjama', 'mojari', 'innerwear'] as const;
 export const MATERIAL_VALUES = ['cotton', 'denim', 'leather', 'wool', 'polyester', 'silk', 'linen', 'knit', 'fleece', 'suede', 'velvet', 'nylon', 'canvas', 'down', 'shearling'] as const;
 export const FORMALITY_VALUES = ['very-casual', 'casual', 'smart-casual', 'business-casual', 'formal', 'very-formal'] as const;
-export const PATTERN_VALUES = ['solid', 'striped', 'plaid', 'checkered', 'floral', 'graphic', 'geometric', 'polka-dot', 'camouflage', 'animal-print'] as const;
+export const PATTERN_VALUES = ['solid', 'striped', 'plaid', 'checkered', 'floral', 'graphic', 'geometric', 'polka-dot', 'camouflage', 'animal-print', 'embroidered', 'textured'] as const;
 export const ITEM_STYLE_VALUES = ['casual', 'classic', 'sporty', 'minimalist', 'bohemian', 'preppy', 'streetwear', 'elegant', 'athletic', 'vintage', 'modern', 'rugged'] as const;
 export const SEASON_VALUES = ['spring', 'summer', 'fall', 'winter', 'all-season'] as const;
 export const FIT_VALUES = ['slim', 'regular', 'relaxed', 'oversized', 'tailored', 'cropped'] as const;
-export const OCCASION_VALUES = ['casual', 'office', 'work', 'formal', 'smart-casual', 'business-casual', 'date', 'party', 'sporty', 'sport', 'outdoor', 'travel', 'lounge', 'beach', 'interview', 'wedding', 'dinner', 'brunch', 'gym', 'running', 'hiking', 'weekend'] as const;
+export const OCCASION_VALUES = ['casual', 'office', 'work', 'formal', 'smart-casual', 'business-casual', 'date', 'party', 'sporty', 'sport', 'outdoor', 'travel', 'lounge', 'beach', 'interview', 'wedding', 'dinner', 'brunch', 'gym', 'running', 'hiking', 'weekend', 'daily', 'sangeet', 'haldi', 'mehendi', 'engagement', 'puja'] as const;
 export const ROLE_VALUES = ['full_body', 'base_top', 'mid_layer', 'suit', 'outer_layer', 'bottom', 'legwear', 'footwear', 'socks', 'neckwear', 'accessory'] as const;
 export const WORN_ALONE_TYPES: readonly string[] = ['hoodie'] as const;
 export const LAYERABLE_TOP_TYPES: readonly string[] = ['sweater', 'sweatshirt'] as const;
@@ -54,6 +54,16 @@ export const ITEM_ROLE: Record<string, string> = {
   overalls: 'bottom',
   poncho: 'outer_layer',
   watch: 'accessory',
+  kurta: 'base_top',
+  'kurta-set': 'full_body',
+  sherwani: 'full_body',
+  bandhgala: 'outer_layer',
+  'nehru-jacket': 'outer_layer',
+  churidar: 'bottom',
+  dhoti: 'bottom',
+  pyjama: 'bottom',
+  mojari: 'footwear',
+  innerwear: 'accessory',
 };
 
 // Suggestions rather than a closed set: subtype is free text, and the model may answer outside it.
@@ -72,6 +82,11 @@ export const CLOTHING_SUBTYPES: Record<string, readonly string[]> = {
   socks: ['ankle', 'crew', 'knee-high', 'no-show', 'dress', 'athletic'],
   tights: ['sheer', 'opaque', 'patterned', 'thermal'],
   tie: ['necktie', 'bow-tie', 'bolo'],
+  kurta: ['short-kurta', 'pathani', 'chikankari'],
+  sherwani: ['achkan', 'indo-western'],
+  pyjama: ['salwar', 'patiala'],
+  mojari: ['jutti', 'kolhapuri'],
+  innerwear: ['briefs', 'boxers', 'undershirt', 'thermal'],
 };
 
 export const CLOTHING_COLORS = [

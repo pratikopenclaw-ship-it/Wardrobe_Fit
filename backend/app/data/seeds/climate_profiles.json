@@ -1,0 +1,4 @@
+[
+  {"key": "temperate", "region": "DE", "multiplier": "1.00"},
+  {"key": "hot_humid", "region": "IN", "multiplier": "0.60"}
+]

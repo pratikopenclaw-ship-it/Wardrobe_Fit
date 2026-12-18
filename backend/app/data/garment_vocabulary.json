@@ -41,11 +41,21 @@
     {"value": "flats", "role": "footwear", "wash_interval": 15},
     {"value": "overalls", "role": "bottom", "wash_interval": 5},
     {"value": "poncho", "role": "outer_layer", "wash_interval": 8},
-    {"value": "watch", "role": "accessory", "wash_interval": 20}
+    {"value": "watch", "role": "accessory", "wash_interval": 20},
+    {"value": "kurta", "role": "base_top", "wash_interval": 2, "subtypes": ["short-kurta", "pathani", "chikankari"]},
+    {"value": "kurta-set", "role": "full_body", "wash_interval": 1},
+    {"value": "sherwani", "role": "full_body", "wash_interval": 1, "subtypes": ["achkan", "indo-western"]},
+    {"value": "bandhgala", "role": "outer_layer", "wash_interval": 10},
+    {"value": "nehru-jacket", "role": "outer_layer", "wash_interval": 10},
+    {"value": "churidar", "role": "bottom", "wash_interval": 2},
+    {"value": "dhoti", "role": "bottom", "wash_interval": 2},
+    {"value": "pyjama", "role": "bottom", "wash_interval": 2, "subtypes": ["salwar", "patiala"]},
+    {"value": "mojari", "role": "footwear", "wash_interval": 15, "subtypes": ["jutti", "kolhapuri"]},
+    {"value": "innerwear", "role": "accessory", "wash_interval": 1, "subtypes": ["briefs", "boxers", "undershirt", "thermal"]}
   ],
   "materials": ["cotton", "denim", "leather", "wool", "polyester", "silk", "linen", "knit", "fleece", "suede", "velvet", "nylon", "canvas", "down", "shearling"],
   "formality": ["very-casual", "casual", "smart-casual", "business-casual", "formal", "very-formal"],
-  "patterns": ["solid", "striped", "plaid", "checkered", "floral", "graphic", "geometric", "polka-dot", "camouflage", "animal-print"],
+  "patterns": ["solid", "striped", "plaid", "checkered", "floral", "graphic", "geometric", "polka-dot", "camouflage", "animal-print", "embroidered", "textured"],
   "styles": ["casual", "classic", "sporty", "minimalist", "bohemian", "preppy", "streetwear", "elegant", "athletic", "vintage", "modern", "rugged"],
   "seasons": ["spring", "summer", "fall", "winter", "all-season"],
   "fits": ["slim", "regular", "relaxed", "oversized", "tailored", "cropped"],
@@ -71,7 +81,13 @@
     {"value": "gym", "formality": ["very-casual", "casual"]},
     {"value": "running", "formality": ["very-casual", "casual"]},
     {"value": "hiking", "formality": ["very-casual", "casual"]},
-    {"value": "weekend", "formality": ["very-casual", "casual", "smart-casual"]}
+    {"value": "weekend", "formality": ["very-casual", "casual", "smart-casual"]},
+    {"value": "daily", "formality": ["very-casual", "casual", "smart-casual"]},
+    {"value": "sangeet", "formality": ["smart-casual", "business-casual", "formal"]},
+    {"value": "haldi", "formality": ["casual", "smart-casual", "business-casual"]},
+    {"value": "mehendi", "formality": ["casual", "smart-casual", "business-casual"]},
+    {"value": "engagement", "formality": ["business-casual", "formal"]},
+    {"value": "puja", "formality": ["casual", "smart-casual", "business-casual", "formal"]}
   ],
   "colors": [
     {"value": "black", "hex": "#1a1a1a"},
