@@ -85,7 +85,7 @@ The first build is slow, because it downloads dependencies and the background-re
 sudo docker compose --project-directory . -f compose.upstream.bak up -d
 sudo docker compose --project-directory . -f compose.upstream.bak restart nginx
 ```
-Do not run migrations there. If our migrations changed the database in a way upstream cannot use, restore the dump.
+Do not run migrations there. The Phase 1 migration only adds tables and columns with defaults, so upstream images should still run on the migrated database. They do not know the new clothing types and occasions, though. If something breaks, restore the dump.
 
 ## Deploying
 

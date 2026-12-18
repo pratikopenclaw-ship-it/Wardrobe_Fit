@@ -122,20 +122,20 @@ def upgrade() -> None:
 
 
 def _backfill(rules: list[dict]) -> None:
-    bind = op.get_bind()
     vocabulary = json.loads((_DATA / "wardrobe_vocabulary.json").read_text())
     for category, types in vocabulary["type_categories"].items():
-        bind.execute(
-            sa.text("UPDATE clothing_items SET category = :category WHERE type = ANY(:types)"),
-            {"category": category, "types": types},
+        op.execute(
+            sa.text(
+                "UPDATE clothing_items SET category = :category "
+                "WHERE type = ANY(string_to_array(:types, ','))"
+            ).bindparams(category=category, types=",".join(types))
         )
     for rule in (r for r in rules if r["type"]):
-        bind.execute(
+        op.execute(
             sa.text(
                 "UPDATE clothing_items SET effective_care = :care, "
                 "wash_limit = COALESCE(wash_interval, :wear_limit) WHERE type = :type"
-            ),
-            {key: rule[key] for key in ("care", "wear_limit", "type")},
+            ).bindparams(care=rule["care"], wear_limit=rule["wear_limit"], type=rule["type"])
         )
     op.execute(
         "UPDATE clothing_items SET effective_care = COALESCE(effective_care, 'machine'), "

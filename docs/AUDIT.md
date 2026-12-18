@@ -10,15 +10,17 @@ Paths are shortened: `models/`, `api/`, `services/`, `workers/`, `data/` are und
 
 | Spec | Status | In one line |
 |---|---|---|
-| §3 Item model | partial | Good base. No occasions, colour hex/share, care, 1–5 formality, ethnic types or wardrobe status |
-| §4 Occasions | partial | 22 fixed names with a formality range. Not data rows, no colour or category rules |
+| §3 Item model | partial → built in Phase 1 | Upstream had no occasions, colour hex/share, care, 1–5 formality, ethnic types or wardrobe status |
+| §4 Occasions | partial → built in Phase 1 | Now a table with a settings page. Suggestions use the colour and category rules from Phase 2 |
 | §5 Suggestion engine | partial | Items are scored by rules, but only the LLM builds outfits. Nothing works with AI off |
 | §6 Body profile | partial | Six measurements and four sizes. No photos, shape, skin tone or palette |
-| §7 Wash tracker | partial | Counting, limits and history work. No laundry page, bulk wash, climate or care type |
+| §7 Wash tracker | partial → built in Phase 1 | Laundry page, bulk wash, climate and care type added. The optional weekly reminder is still upstream's daily one |
 | §8 Gap analysis | missing | Only a "more tops than bottoms" hint in Analytics |
 | §9 Reuse candidates | missing | Archive with a reason is the closest |
 | §10 Stores | missing | Nothing |
 | §11 In-store check | missing | Photo tagging can be reused |
+
+The details below describe upstream before our changes. What we changed is in `FORK_CHANGES.md`.
 
 ## 2. Detail per section
 
