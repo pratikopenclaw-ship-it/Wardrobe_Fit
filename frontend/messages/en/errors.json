@@ -147,5 +147,8 @@
     "title": "Failed to load this page"
   },
   "WASH_DATE_IN_FUTURE": "A wash can't be dated after today.",
-  "WORN_DATE_IN_FUTURE": "A wear can't be dated after today."
+  "WORN_DATE_IN_FUTURE": "A wear can't be dated after today.",
+  "INVALID_FORMALITY_RANGE": "The lowest formality must not be above the highest.",
+  "OCCASION_NOT_FOUND": "Occasion not found",
+  "WASH_RULE_NOT_FOUND": "Wash rule not found"
 }

@@ -147,5 +147,8 @@
     "title": "Seite konnte nicht geladen werden"
   },
   "WASH_DATE_IN_FUTURE": "Ein Waschen kann nicht nach heute datiert werden.",
-  "WORN_DATE_IN_FUTURE": "Ein Tragen kann nicht nach heute datiert werden."
+  "WORN_DATE_IN_FUTURE": "Ein Tragen kann nicht nach heute datiert werden.",
+  "INVALID_FORMALITY_RANGE": "Die niedrigste Formalität darf nicht über der höchsten liegen.",
+  "OCCASION_NOT_FOUND": "Anlass nicht gefunden",
+  "WASH_RULE_NOT_FOUND": "Waschregel nicht gefunden"
 }

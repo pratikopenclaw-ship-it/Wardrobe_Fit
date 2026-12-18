@@ -165,6 +165,7 @@ async def list_items(
     tagging_status: str | None = None,
     favorite: bool | None = None,
     needs_wash: bool | None = None,
+    needs_review: bool | None = None,  # FORK
     is_archived: bool = False,
     search: str | None = None,
     sort_by: str | None = None,
@@ -180,6 +181,7 @@ async def list_items(
         tagging_status=tagging_status or None,
         favorite=favorite,
         needs_wash=needs_wash,
+        needs_review=needs_review,  # FORK
         is_archived=is_archived,
         search=search,
         sort_by=sort_by,
@@ -1515,7 +1517,7 @@ async def log_item_wash(
     if not item:
         raise CodedHTTPException(status.HTTP_404_NOT_FOUND, "ITEM_NOT_FOUND", "Item not found")
 
-    if item.wears_since_wash == 0:
+    if item.wears_since_wash == 0 and not item.sent_to_laundry:  # FORK: sent by hand
         raise CodedHTTPException(
             status.HTTP_400_BAD_REQUEST,
             "ITEM_ALREADY_CLEAN",

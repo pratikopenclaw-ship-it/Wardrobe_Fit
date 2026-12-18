@@ -14,6 +14,13 @@ from pydantic import BaseModel
 
 from app.config import get_settings
 from app.services.garment_detector import DETECTION_EXAMPLE, DetectedGarment, parse_detection
+from app.services.garment_tags import (  # FORK
+    RETRY_INSTRUCTION,
+    GarmentTags,
+    fill_missing,
+    is_complete,
+    read_answer,
+)
 from app.utils.errors import Coded
 from app.utils.garment_vocabulary import (
     COLORS,
@@ -68,6 +75,8 @@ class ClothingTags(BaseModel):
     # didn't know" (type missing) stays distinguishable from "the model answered
     # something we don't support" (e.g. "culottes"), which otherwise both read "unknown".
     unrecognized_type: str | None = None
+    # FORK: spec §3 fields, already validated
+    garment: GarmentTags = GarmentTags()
 
     def has_content(self) -> bool:
         return bool(
@@ -409,7 +418,9 @@ class AIService:
         if isinstance(data, list):
             data = data[0] if data and isinstance(data[0], dict) else {}
 
-        tags = ClothingTags()
+        # FORK: drops wrongly typed values instead of failing on them, and reads our own fields
+        data, garment = read_answer(data)
+        tags = ClothingTags(garment=garment)
         tags.raw_response = response_text
 
         raw_type = data.get("type")
@@ -580,6 +591,32 @@ class AIService:
             last_error.retryable = True
         return None, last_error, None
 
+    # FORK
+    def _tagging_prompt(self) -> str:
+        if self.tagging_occasions is None:
+            return TAGGING_PROMPT
+        return render_tagging_prompt(load_prompt("clothing_analysis"), self.tagging_occasions)
+
+    # FORK
+    async def _retry_tags(self, messages: list, answer: str, first: ClothingTags) -> ClothingTags:
+        again, error, _ = await self._call_with_fallback(
+            [
+                *messages,
+                {"role": "assistant", "content": answer},
+                {"role": "user", "content": RETRY_INSTRUCTION},
+            ],
+            "tags retry",
+        )
+        if not again:
+            logger.warning(f"Tag retry gave no answer, keeping the partial tags: {error}")
+            return first
+        merged = fill_missing(first, self._parse_tags_from_response(again))
+        merged.confidence = compute_tag_completeness(merged)
+        return merged
+
+    # FORK: occasion keys offered to the model; None means all of ours
+    tagging_occasions: list[str] | None = None
+
     async def analyze_image(self, image_path: str | Path, *, locale: str) -> ClothingTags:
         # PIL preprocessing is CPU-bound and synchronous; run off the event loop so
         # concurrent tagging jobs don't stall each other's in-flight HTTP reads.
@@ -587,7 +624,7 @@ class AIService:
 
         # System/user separation for injection protection
         messages_tags = [
-            {"role": "system", "content": TAGGING_PROMPT},
+            {"role": "system", "content": self._tagging_prompt()},  # FORK: active occasions
             {
                 "role": "user",
                 "content": [
@@ -626,6 +663,9 @@ class AIService:
             logprobs_confidence = compute_confidence_from_logprobs(logprobs_content)
             if logprobs_confidence is not None:
                 tags.logprobs_confidence = logprobs_confidence
+            # FORK: one more try when the answer was unreadable or lacks the required tags
+            if not is_complete(tags):
+                tags = await self._retry_tags(messages_tags, tags_content, tags)
 
         # Second pass: human-readable description
         description, description_error, _ = await self._call_with_fallback(

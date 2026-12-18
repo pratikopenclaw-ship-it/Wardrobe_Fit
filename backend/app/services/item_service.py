@@ -17,19 +17,30 @@ from app.models.item import (
     WashHistory,
 )
 from app.schemas.item import (
-    DEFAULT_WASH_INTERVALS,
     USER_TAG_KEYS,
     ItemCreate,
     ItemFilter,
     ItemFilterFields,
     ItemUpdate,
 )
+from app.services.garment_colors import sync_color_details
+from app.services.wash_rules import WashPolicy
 from app.utils.errors import Coded
 from app.utils.tag_validation import normalize_tag_edits
+from app.utils.wardrobe_vocabulary import category_for
 from app.workers.queues import IMAGE_PROCESSING_KINDS
 
 # Values the AI fills in that can also be changed on the item itself rather than inside tags.
-_EDITABLE_ITEM_FIELDS = ("type", "subtype", "primary_color", "colors")
+# FORK: category, occasions and care are filled by the AI too
+_EDITABLE_ITEM_FIELDS = (
+    "type",
+    "subtype",
+    "primary_color",
+    "colors",
+    "category",
+    "occasions",
+    "care",
+)
 IMAGE_PATH_COLUMNS = (
     ClothingItem.image_path,
     ClothingItem.medium_path,
@@ -162,6 +173,8 @@ class ItemService:
             clauses.append(ClothingItem.colors.overlap(filters.colors))
         if filters.needs_wash is not None:
             clauses.append(ClothingItem.needs_wash == filters.needs_wash)
+        if filters.needs_review is not None:  # FORK
+            clauses.append(ClothingItem.needs_review == filters.needs_review)
         if filters.search:
             search_term = f"%{filters.search}%"
             clauses.append(
@@ -312,7 +325,14 @@ class ItemService:
             purchase_date=item_data.purchase_date,
             purchase_price=item_data.purchase_price,
             favorite=item_data.favorite,
+            # FORK: spec §3 fields
+            category=item_data.category or category_for(item_data.type),
+            occasions=item_data.occasions or [],
+            care=item_data.care,
+            color_details=sync_color_details([], item_data.colors or []),
+            wears_since_wash=0,
         )
+        (await WashPolicy.load(self.db, user_id)).apply(item)  # FORK
 
         self.db.add(item)
         await self.db.flush()
@@ -321,6 +341,8 @@ class ItemService:
 
     async def update(self, item: ClothingItem, item_data: ItemUpdate) -> ClothingItem:
         update_data = item_data.model_dump(exclude_unset=True)
+        if update_data.get("needs_review", False) is None:  # FORK: null means "no change"
+            del update_data["needs_review"]
 
         # A null (or empty) tags object means "no change". Clearing one tag is a null
         # *inside* the object; writing None for the whole thing would wipe every tag, the
@@ -344,6 +366,9 @@ class ItemService:
                         ClothingItem.subtype,
                         ClothingItem.primary_color,
                         ClothingItem.colors,
+                        ClothingItem.category,
+                        ClothingItem.occasions,
+                        ClothingItem.care,
                     )
                     .where(ClothingItem.id == item.id)
                     .with_for_update()
@@ -355,6 +380,9 @@ class ItemService:
                 "subtype": locked.subtype,
                 "primary_color": locked.primary_color,
                 "colors": locked.colors,
+                "category": locked.category,
+                "occasions": locked.occasions,
+                "care": locked.care,
             }
 
             # Checked before the reorder below, which writes a list the client never sent.
@@ -395,6 +423,9 @@ class ItemService:
                 for key in dict.fromkeys([*existing.get("user_edited_keys", []), *edited])
                 if key not in unlocked
             ]
+            # FORK: a category nobody chose by hand follows the type
+            if "type" in edited and "category" not in keys and "category" not in update_data:
+                update_data["category"] = category_for(update_data["type"])
             if keys:
                 merged["user_edited_keys"] = keys
             else:
@@ -412,6 +443,10 @@ class ItemService:
             for column in TAG_COLUMNS:
                 if column in incoming:
                     setattr(item, column, incoming[column])
+
+        # FORK: the swatches follow the colour list, and the limit follows type, category and care
+        item.color_details = sync_color_details(item.color_details, item.colors or [])
+        (await WashPolicy.load(self.db, item.user_id)).apply(item)
 
         await self.db.flush()
         # Re-fetch with eager loading to ensure relationships are properly loaded
@@ -690,13 +725,9 @@ class ItemService:
                 ClothingItem.id.in_(item_ids), ClothingItem.user_id == user_id
             )
         )
+        policy = await WashPolicy.load(self.db, user_id)  # FORK
         histories = []
         for item in result.scalars().all():
-            effective_interval = (
-                item.wash_interval
-                if item.wash_interval is not None
-                else DEFAULT_WASH_INTERVALS.get(item.type, 3)
-            )
             since_wash = case((_predates_last_wash(worn_at), 0), else_=1)
             # Updated in SQL so that concurrent wears both count, and last_worn_at only moves
             # forward when an older wear is logged late.
@@ -709,7 +740,6 @@ class ItemService:
                         func.coalesce(ClothingItem.last_worn_at, worn_at), worn_at
                     ),
                     wears_since_wash=ClothingItem.wears_since_wash + since_wash,
-                    needs_wash=ClothingItem.wears_since_wash + since_wash >= effective_interval,
                 )
             )
             history = ItemHistory(
@@ -721,7 +751,10 @@ class ItemService:
             )
             self.db.add(history)
             histories.append(history)
-            self.db.expire(item)
+            # FORK: the UPDATE holds the row lock, so this reads the new counter and the status
+            # and needs_wash written from it cannot miss a concurrent wear.
+            await self.db.refresh(item)
+            policy.apply(item)
         await self.db.flush()
         return histories
 
@@ -738,6 +771,7 @@ class ItemService:
             await self.db.delete(history)
         await self.db.flush()
 
+        policy = await WashPolicy.load(self.db, user_id)  # FORK
         for history, item, washed_out in rows:
             # last_washed_at only moves forward, so the latest wash logged on that date is the
             # last one that reset the counter.
@@ -750,17 +784,10 @@ class ItemService:
             counted_since_wash = not washed_out and (
                 last_reset is None or history.created_at > last_reset
             )
-            effective_interval = (
-                item.wash_interval
-                if item.wash_interval is not None
-                else DEFAULT_WASH_INTERVALS.get(item.type, 3)
-            )
             item.wear_count = max(item.wear_count - 1, 0)
             if counted_since_wash and item.wears_since_wash > 0:
-                tipped_wash = item.wears_since_wash >= effective_interval
                 item.wears_since_wash -= 1
-                if tipped_wash and item.wears_since_wash < effective_interval:
-                    item.needs_wash = False
+            policy.apply(item)  # FORK: replaces upstream's own needs_wash reset
             if item.last_worn_at == history.worn_at:
                 item.last_worn_at = await self.db.scalar(
                     select(func.max(ItemHistory.worn_at)).where(ItemHistory.item_id == item.id)
@@ -785,7 +812,9 @@ class ItemService:
         if item.last_washed_at is None or washed_at >= item.last_washed_at:
             item.wears_since_wash = 0
             item.last_washed_at = washed_at
-            item.needs_wash = False
+            # FORK: back from the basket, so status and needs_wash are worked out again
+            item.sent_to_laundry = False
+            (await WashPolicy.load(self.db, item.user_id)).apply(item)
 
         await self.db.flush()
         await self.db.refresh(wash)

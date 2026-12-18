@@ -49,7 +49,8 @@ class TestLocalizedDescription:
         service = AIService()
         call = AsyncMock(
             side_effect=[
-                ('{"type": "shirt", "material": "cotton"}', None, None),
+                # FORK: complete, so that it is not retried
+                ('{"type": "shirt", "primary_color": "blue", "material": "cotton"}', None, None),
                 ("A shirt", None, None),
             ]
         )
@@ -545,15 +546,20 @@ class TestEmptyCompletion:
     def _analyze_responses(self, tags_content: str, description: str | int) -> list:
         tags_payload = self._empty_vision_response()
         tags_payload["choices"][0]["message"]["content"] = tags_content
+        # FORK: an incomplete tag answer is asked for once more, and gets the same reply here
+        tag_calls = 2 if tags_content else 1
         if isinstance(description, int):
             return [
-                _mock_response(tags_payload),
+                *[_mock_response(tags_payload) for _ in range(tag_calls)],
                 _mock_response({"error": "upstream down"}, status_code=description),
             ]
         description_payload = self._empty_vision_response()
         description_payload["choices"][0]["message"]["content"] = description
         description_payload["choices"][0]["finish_reason"] = "stop" if description else "length"
-        return [_mock_response(tags_payload), _mock_response(description_payload)]
+        return [
+            *[_mock_response(tags_payload) for _ in range(tag_calls)],
+            _mock_response(description_payload),
+        ]
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize(

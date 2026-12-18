@@ -147,5 +147,8 @@
     "title": "加载此页面失败"
   },
   "WASH_DATE_IN_FUTURE": "洗涤日期不能晚于今天。",
-  "WORN_DATE_IN_FUTURE": "穿着日期不能晚于今天。"
+  "WORN_DATE_IN_FUTURE": "穿着日期不能晚于今天。",
+  "INVALID_FORMALITY_RANGE": "最低正式度不能高于最高正式度。",
+  "OCCASION_NOT_FOUND": "未找到该场合",
+  "WASH_RULE_NOT_FOUND": "未找到洗涤规则"
 }

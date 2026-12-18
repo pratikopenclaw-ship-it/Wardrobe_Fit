@@ -1,6 +1,9 @@
 import json
 import re
+from collections.abc import Iterable
 from pathlib import Path
+
+from app.utils.wardrobe_vocabulary import CARE, CATEGORIES, load_seed  # FORK
 
 _VOCABULARY_PATH = Path(__file__).parent.parent / "data" / "garment_vocabulary.json"
 _DATA = json.loads(_VOCABULARY_PATH.read_text())
@@ -88,9 +91,15 @@ def types_for_role(role: str) -> list[str]:
     return [entry["value"] for entry in _DATA["types"] if entry["role"] == role]
 
 
-def render_tagging_prompt(template: str) -> str:
+# FORK: categories, care and the occasions switched on in Settings (every one of ours by default)
+def render_tagging_prompt(template: str, occasions: Iterable[str] | None = None) -> str:
+    if occasions is None:
+        occasions = (row["key"] for row in load_seed("occasions"))
     return (
         template.replace("<<TYPES>>", ", ".join(TYPES))
+        .replace("<<CATEGORIES>>", ", ".join(CATEGORIES))
+        .replace("<<CARE>>", ", ".join(CARE))
+        .replace("<<OCCASIONS>>", ", ".join(occasions))
         .replace(
             "<<SUBTYPES>>",
             "\n".join(f"- {type_} → {', '.join(subtypes)}" for type_, subtypes in SUBTYPES.items()),

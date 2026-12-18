@@ -3,7 +3,14 @@ from decimal import Decimal
 from typing import Any, Literal, NamedTuple
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
 from app.models.item import ItemStatus, ProcessingKind, TaggingStatus
 from app.schemas.color import ColorList, ColorName
@@ -11,6 +18,11 @@ from app.schemas.outfit import Occasion
 from app.utils.errors import ErrorParams
 from app.utils.garment_vocabulary import DEFAULT_WASH_INTERVALS
 from app.utils.signed_urls import sign_image_url, sign_optional
+from app.utils.wardrobe_vocabulary import CARE, CATEGORIES, FORMALITY_LEVELS
+
+# FORK: spec §3 values
+Category = Literal[CATEGORIES]
+Care = Literal[CARE]
 
 
 class ItemTags(BaseModel):
@@ -44,6 +56,10 @@ class ItemBase(BaseModel):
     purchase_date: date | None = None
     purchase_price: Decimal | None = Field(None, ge=0)
     favorite: bool = False
+    # FORK: spec §3 fields
+    category: Category | None = None
+    occasions: list[Occasion] = Field(default_factory=list)
+    care: Care | None = None
 
 
 class ItemCreate(ItemBase):
@@ -64,7 +80,17 @@ class ItemUpdate(BaseModel):
     tags: ItemTags | None = None
     colors: ColorList | None = None
     primary_color: ColorName | None = None
-    wash_interval: int | None = None
+    wash_interval: int | None = Field(None, ge=0, le=365)  # FORK: 0 = never automatic
+    # FORK: spec §3 fields; needs_review can only be cleared
+    category: Category | None = None
+    occasions: list[Occasion] | None = None
+    care: Care | None = None
+    needs_review: Literal[False] | None = None
+
+    @field_validator("occasions")
+    @classmethod
+    def _occasions_once_each(cls, value: list[str] | None) -> list[str]:
+        return list(dict.fromkeys(value or []))
 
 
 class FailureReason(NamedTuple):
@@ -81,6 +107,13 @@ def failure_reason(raw: Any) -> FailureReason:
     if code is not None and not isinstance(params, dict):
         params = {}
     return FailureReason(raw.get("error") or None, code, params if code else None)
+
+
+class ColorDetail(BaseModel):  # FORK: spec §3 colours
+    hex: str | None = None
+    name: str
+    family: str
+    share: int | None = None
 
 
 class ItemResponse(ItemBase):
@@ -153,6 +186,13 @@ class ItemResponse(ItemBase):
     last_washed_at: date | None = None
     wash_interval: int | None = None
     needs_wash: bool = False
+    # FORK: spec §3 and §7 fields
+    color_details: list[ColorDetail] = Field(default_factory=list)
+    wash_limit: int | None = None
+    effective_care: str | None = None
+    sent_to_laundry: bool = False
+    wardrobe_status: str = "clean"
+    needs_review: bool = False
     additional_images: list["ItemImageResponse"] = Field(default_factory=list)
     is_archived: bool = False
     archived_at: datetime | None = None
@@ -180,7 +220,22 @@ class ItemResponse(ItemBase):
     def effective_wash_interval(self) -> int:
         if self.wash_interval is not None:
             return self.wash_interval
+        if self.wash_limit is not None:  # FORK: from the wash rules and the climate
+            return self.wash_limit
         return DEFAULT_WASH_INTERVALS.get(self.type, 3)
+
+    # FORK: spec §7 "wears left"; None when the item never goes to the laundry by itself
+    @computed_field
+    @property
+    def wears_left(self) -> int | None:
+        limit = self.effective_wash_interval
+        return max(limit - self.wears_since_wash, 0) if limit > 0 else None
+
+    # FORK: spec §3 formality 1-5, read from upstream's six words
+    @computed_field
+    @property
+    def formality_level(self) -> int | None:
+        return FORMALITY_LEVELS.get(self.formality or "")
 
 
 class AnalysisInProgress(BaseModel):
@@ -246,6 +301,7 @@ class ItemFilterFields(BaseModel):
     tagging_status: TaggingStatus | None = None
     favorite: bool | None = None
     needs_wash: bool | None = None
+    needs_review: bool | None = None  # FORK
     is_archived: bool = False
     search: str | None = None
 

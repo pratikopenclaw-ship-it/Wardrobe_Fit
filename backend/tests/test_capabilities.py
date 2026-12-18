@@ -297,6 +297,9 @@ async def test_tag_item_image_runs_ai_when_enabled(monkeypatch):
         async def execute(self, *args, **kwargs):
             return _Result()
 
+        async def scalars(self, *args, **kwargs):  # FORK: the active occasions
+            return []
+
         async def commit(self):
             return None
 

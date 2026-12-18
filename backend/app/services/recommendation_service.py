@@ -34,6 +34,7 @@ from app.services.item_scorer import (
     temperature_band,
 )
 from app.services.suggestion_cache import pop_suggestion, push_suggestions
+from app.services.wash_rules import LIFECYCLE_STATUSES  # FORK
 from app.services.weather_service import (
     GeocodingServiceError,
     WeatherData,
@@ -225,6 +226,12 @@ class RecommendationService:
             return []
 
         items = [i for i in items if not i.needs_wash]
+        # FORK: innerwear is tracked for washing, not for outfits; retired and reused items are out
+        items = [
+            i
+            for i in items
+            if i.type != "innerwear" and i.wardrobe_status not in LIFECYCLE_STATUSES
+        ]
         items = [i for i in items if i.type and i.type != "unknown"]
 
         if exclude_items:

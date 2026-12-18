@@ -147,5 +147,8 @@
     "title": "Échec du chargement de cette page"
   },
   "WASH_DATE_IN_FUTURE": "Un lavage ne peut pas être daté après aujourd'hui.",
-  "WORN_DATE_IN_FUTURE": "Un port ne peut pas être daté après aujourd'hui."
+  "WORN_DATE_IN_FUTURE": "Un port ne peut pas être daté après aujourd'hui.",
+  "INVALID_FORMALITY_RANGE": "Le niveau minimum ne doit pas dépasser le maximum.",
+  "OCCASION_NOT_FOUND": "Occasion introuvable",
+  "WASH_RULE_NOT_FOUND": "Règle de lavage introuvable"
 }

@@ -13,13 +13,16 @@ from app.config import get_settings
 from app.models.item import TAG_COLUMNS, ClothingItem, ItemStatus, TaggedBy, TaggingStatus
 from app.models.preference import UserPreference
 from app.models.user import User
+from app.models.wardrobe import OccasionRule  # FORK
 from app.services.ai_service import (
     AIDisabledError,
     AIService,
     ClothingTags,
     repeats_identically,
 )
+from app.services.garment_tags import apply_garment_tags  # FORK
 from app.services.item_service import status_unless_archived
+from app.services.wash_rules import WashPolicy  # FORK
 from app.utils.errors import Coded
 from app.utils.locale import DEFAULT_LOCALE
 from app.workers.db import get_db_session
@@ -66,7 +69,8 @@ def _tagging_call_budget(ai_service: AIService) -> float:
     # job_timeout kill, since that kill does not retry the job at all.
     settings = get_settings()
     endpoint_count = len(getattr(ai_service, "_endpoints", None) or [None])
-    raw = endpoint_count * settings.ai_max_retries * 2 * settings.ai_timeout
+    # FORK: 3 calls, not 2: tags, the one retry for incomplete tags, description
+    raw = endpoint_count * settings.ai_max_retries * 3 * settings.ai_timeout
     return max(
         MIN_CALL_BUDGET_SECONDS,
         min(raw, worker_job_timeout_seconds() - CALL_BUDGET_MARGIN_SECONDS),
@@ -308,12 +312,22 @@ async def tag_item_image(
                     f"Using {len(ai_endpoints)} custom AI endpoints for user {item.user_id}"
                 )
 
+            # FORK: only occasions that are switched on are offered to the model
+            occasions = list(
+                await db.scalars(
+                    select(OccasionRule.key)
+                    .where(OccasionRule.is_active.is_(True))
+                    .order_by(OccasionRule.position)
+                )
+            )
+
             await db.commit()
         finally:
             await db.close()
 
         # Analyze with AI (uses custom endpoints if available)
         ai_service = AIService(endpoints=ai_endpoints)
+        ai_service.tagging_occasions = occasions  # FORK
         tags = await asyncio.wait_for(
             ai_service.analyze_image(path, locale=locale), timeout=_tagging_call_budget(ai_service)
         )
@@ -430,6 +444,16 @@ async def tag_item_image(
                     if getattr(item, k) not in (None, [], "")
                 },
             }
+
+            # FORK: spec §3 fields, then the wash limit, which depends on type and category
+            apply_garment_tags(
+                item,
+                tags.garment,
+                await WashPolicy.load(db, item.user_id),
+                may_set=lambda field, current, value: _ai_may_set(
+                    field, current, value, replace=replace, kept=kept
+                ),
+            )
 
             item.ai_completed_at = datetime.now(UTC)
 

@@ -147,5 +147,8 @@
     "title": "Caricamento della pagina fallito"
   },
   "WASH_DATE_IN_FUTURE": "Un lavaggio non può avere una data successiva a oggi.",
-  "WORN_DATE_IN_FUTURE": "Un utilizzo non può avere una data successiva a oggi."
+  "WORN_DATE_IN_FUTURE": "Un utilizzo non può avere una data successiva a oggi.",
+  "INVALID_FORMALITY_RANGE": "Il livello minimo non può superare il massimo.",
+  "OCCASION_NOT_FOUND": "Occasione non trovata",
+  "WASH_RULE_NOT_FOUND": "Regola di lavaggio non trovata"
 }
