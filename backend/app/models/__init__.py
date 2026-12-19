@@ -22,6 +22,9 @@ from app.models.schedule import Schedule
 
 # FORK: gap report, stores and reuse
 from app.models.shopping import Essential, PaletteCategory, ReuseSnooze, Store
+
+# FORK: in-store checks
+from app.models.store_check import StoreCheck
 from app.models.user import User
 
 # FORK: occasion, wash and region tables, imported so Alembic and relationships see them
@@ -40,6 +43,7 @@ __all__ = [
     "PaletteCategory",
     "ReuseSnooze",
     "Store",
+    "StoreCheck",
     "Family",
     "FamilyInvite",
     "User",

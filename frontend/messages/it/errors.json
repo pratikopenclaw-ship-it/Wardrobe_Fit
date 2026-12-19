@@ -155,5 +155,9 @@
   "INVALID_FORMALITY_RANGE": "Il livello minimo non può superare il massimo.",
   "OCCASION_NOT_FOUND": "Occasione non trovata",
   "WASH_RULE_NOT_FOUND": "Regola di lavaggio non trovata",
-  "SHOPPING_ENTRY_NOT_FOUND": "Voce non trovata"
+  "SHOPPING_ENTRY_NOT_FOUND": "Voce non trovata",
+  "STORE_CHECK_NOT_FOUND": "Questo controllo non esiste più.",
+  "STORE_CHECK_BOUGHT": "Questo capo è già nel tuo guardaroba.",
+  "STORE_CHECK_NOT_READY": "Non c'è ancora un risultato. Indica prima di che capo si tratta.",
+  "STORE_CHECK_NEEDS_PHOTO": "Sei in questa foto. Scattane una solo del capo per il guardaroba."
 }

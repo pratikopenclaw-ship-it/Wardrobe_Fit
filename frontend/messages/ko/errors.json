@@ -155,5 +155,9 @@
   "INVALID_FORMALITY_RANGE": "최저 격식은 최고 격식보다 높을 수 없습니다.",
   "OCCASION_NOT_FOUND": "상황을 찾을 수 없습니다",
   "WASH_RULE_NOT_FOUND": "세탁 규칙을 찾을 수 없습니다",
-  "SHOPPING_ENTRY_NOT_FOUND": "항목을 찾을 수 없습니다"
+  "SHOPPING_ENTRY_NOT_FOUND": "항목을 찾을 수 없습니다",
+  "STORE_CHECK_NOT_FOUND": "이 확인 기록은 더 이상 없습니다.",
+  "STORE_CHECK_BOUGHT": "이미 옷장에 있는 아이템입니다.",
+  "STORE_CHECK_NOT_READY": "아직 결과가 없습니다. 먼저 어떤 아이템인지 알려 주세요.",
+  "STORE_CHECK_NEEDS_PHOTO": "이 사진에는 본인이 나와 있습니다. 옷장용으로 아이템만 찍어 주세요."
 }

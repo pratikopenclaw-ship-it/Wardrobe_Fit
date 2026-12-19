@@ -101,6 +101,10 @@ class Settings(BaseSettings):
     # FORK: our rules engine builds the outfits; false goes back to upstream's LLM-built ones
     outfit_engine_enabled: bool = Field(default=True)
     ai_api_key: str | None = Field(default=None)
+    # FORK: the cloud fallback for the in-store check. Off without a key.
+    ollama_api_key: str | None = Field(default=None, repr=False)
+    ai_cloud_base_url: str = Field(default="https://ollama.com/v1")
+    ai_cloud_vision_model: str = Field(default="gemma4:31b")
     ai_vision_model: str = Field(default="gpt-4o")  # comma-separated for model rotation
     ai_text_model: str = Field(default="gpt-4o")  # comma-separated for model rotation
     ai_timeout: int = Field(default=120)

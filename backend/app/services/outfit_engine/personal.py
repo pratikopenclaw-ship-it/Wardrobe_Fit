@@ -89,6 +89,10 @@ class PersonalRules:
             )
         return effect
 
+    def notes(self, item: ClothingItem) -> list[FitRule]:
+        """The rules for this body shape that say something about this item."""
+        return [r for r in self.fit_rules if r.role == _role(item) and self._matches(r, item)]
+
     def palette(self, clothes: list[ClothingItem]) -> float | None:
         if not (self.best or self.avoid) or not clothes:
             return None

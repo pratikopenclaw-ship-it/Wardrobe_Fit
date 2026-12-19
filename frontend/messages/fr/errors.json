@@ -155,5 +155,9 @@
   "INVALID_FORMALITY_RANGE": "Le niveau minimum ne doit pas dépasser le maximum.",
   "OCCASION_NOT_FOUND": "Occasion introuvable",
   "WASH_RULE_NOT_FOUND": "Règle de lavage introuvable",
-  "SHOPPING_ENTRY_NOT_FOUND": "Entrée introuvable"
+  "SHOPPING_ENTRY_NOT_FOUND": "Entrée introuvable",
+  "STORE_CHECK_NOT_FOUND": "Cette vérification n'existe plus.",
+  "STORE_CHECK_BOUGHT": "Cet article est déjà dans votre garde-robe.",
+  "STORE_CHECK_NOT_READY": "Pas encore de résultat. Indiquez d'abord de quel article il s'agit.",
+  "STORE_CHECK_NEEDS_PHOTO": "Vous êtes sur cette photo. Prenez-en une de l'article seul pour votre garde-robe."
 }

@@ -12,5 +12,17 @@
   {"key": "coverage_min", "value": 5, "description": "Outfits an occasion should have at least"},
   {"key": "reuse_min_outfits", "value": 2, "description": "An item in fewer outfits than this may be a reuse candidate"},
   {"key": "reuse_idle_days", "value": 120, "description": "Days without a wear before an item may be a reuse candidate"},
-  {"key": "reuse_snooze_days", "value": 90, "description": "Days an item you keep stays off the reuse list"}
+  {"key": "reuse_snooze_days", "value": 90, "description": "Days an item you keep stays off the reuse list"},
+  {"key": "duplicate_delta_e", "value": 10, "description": "Colour distance below which two pieces of the same kind count as the same"},
+  {"key": "check_min_outfits", "value": 3, "description": "New outfits a purchase should make possible"},
+  {"key": "wears_top", "value": 30, "description": "Expected wears a year: tops"},
+  {"key": "wears_bottom", "value": 50, "description": "Expected wears a year: trousers, jeans"},
+  {"key": "wears_outerwear", "value": 50, "description": "Expected wears a year: jackets, coats, blazers"},
+  {"key": "wears_ethnic_top", "value": 6, "description": "Expected wears a year: kurtas and other ethnic tops"},
+  {"key": "wears_ethnic_bottom", "value": 6, "description": "Expected wears a year: ethnic bottoms"},
+  {"key": "wears_ethnic_set", "value": 3, "description": "Expected wears a year: sherwanis and ethnic sets"},
+  {"key": "wears_footwear", "value": 80, "description": "Expected wears a year: shoes"},
+  {"key": "wears_accessory", "value": 60, "description": "Expected wears a year: belts, watches and other accessories"},
+  {"key": "wears_innerwear", "value": 40, "description": "Expected wears a year: innerwear and socks"},
+  {"key": "wears_activewear", "value": 40, "description": "Expected wears a year: sportswear"}
 ]

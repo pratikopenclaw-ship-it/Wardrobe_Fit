@@ -155,5 +155,9 @@
   "INVALID_FORMALITY_RANGE": "フォーマル度の下限は上限以下にしてください。",
   "OCCASION_NOT_FOUND": "シーンが見つかりません",
   "WASH_RULE_NOT_FOUND": "洗濯ルールが見つかりません",
-  "SHOPPING_ENTRY_NOT_FOUND": "項目が見つかりません"
+  "SHOPPING_ENTRY_NOT_FOUND": "項目が見つかりません",
+  "STORE_CHECK_NOT_FOUND": "このチェックはもう存在しません。",
+  "STORE_CHECK_BOUGHT": "これはすでにワードローブにあります。",
+  "STORE_CHECK_NOT_READY": "まだ結果がありません。先にアイテムの種類を指定してください。",
+  "STORE_CHECK_NEEDS_PHOTO": "この写真にはあなたが写っています。ワードローブ用にアイテムだけの写真を撮ってください。"
 }

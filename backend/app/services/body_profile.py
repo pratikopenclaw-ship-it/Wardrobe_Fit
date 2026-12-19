@@ -22,7 +22,7 @@ from sqlalchemy.orm import selectinload
 from app.models.body import BodyProfile, BodyShapeRule, ColorPalette, ColorSeasonRule
 from app.models.user import User
 from app.schemas.body import BodyReading, FaceReading, ProfileValues
-from app.services.ai_privacy import PrivacyClass, PrivacyError, client_options, endpoints_for
+from app.services.ai_privacy import PrivacyClass, PrivacyError, answers, endpoints_for
 from app.services.ai_service import AIService
 from app.services.private_photos import photo_path
 from app.utils.errors import Coded, CodedValueError
@@ -30,7 +30,6 @@ from app.utils.errors import Coded, CodedValueError
 logger = logging.getLogger(__name__)
 
 OPEN_STATES = ("queued", "waiting")
-PROBE_TIMEOUT_S = 3
 # Longer than any run may take, so nobody else picks up a profile that is being analysed.
 CLAIM = timedelta(minutes=15)
 TIME_LIMIT_S = 540
@@ -188,22 +187,12 @@ def needs_ai(profile: BodyProfile, shape: str | None) -> bool:
 # --- the job ---
 
 
-async def _answers(url: str) -> bool:
-    try:
-        async with httpx.AsyncClient(
-            timeout=PROBE_TIMEOUT_S, **client_options(PrivacyClass.personal)
-        ) as client:
-            return (await client.get(f"{url}/models")).status_code < 500
-    except httpx.HTTPError:
-        return False
-
-
 async def local_service(user: User) -> AIService:
     """An AI client that holds only local endpoints that answer."""
     preferences = user.preferences
     service = AIService(endpoints=preferences.ai_endpoints if preferences else None)
     endpoints = endpoints_for(PrivacyClass.personal, service._endpoints, vision=True)
-    up = await asyncio.gather(*(_answers(endpoint.url) for endpoint in endpoints))
+    up = await asyncio.gather(*(answers(endpoint.url) for endpoint in endpoints))
     service._endpoints = [endpoint for endpoint, ok in zip(endpoints, up, strict=True) if ok]
     if not service._endpoints:
         raise AIOfflineError

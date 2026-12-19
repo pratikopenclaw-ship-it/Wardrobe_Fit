@@ -10,9 +10,12 @@ from collections.abc import Iterable
 from typing import Protocol, TypeVar
 from urllib.parse import urlsplit
 
+import httpx
+
 from app.config import get_settings
 from app.utils.errors import Coded
 
+PROBE_TIMEOUT_S = 3
 _TAILSCALE = ipaddress.ip_network("100.64.0.0/10")
 _LOCAL_HOSTS = frozenset({"localhost", "host.docker.internal"})
 
@@ -67,12 +70,51 @@ def is_cloud_model(model: str) -> bool:
     return any(name.strip().lower().endswith("cloud") for name in model.split(","))
 
 
+def runs_locally(endpoint: _Endpoint, *, vision: bool) -> bool:
+    model = endpoint.vision_model if vision else endpoint.text_model
+    return is_local_url(endpoint.url) and not is_cloud_model(model)
+
+
+def api_key_for(url: str) -> str | None:
+    """The key for this address, and only this one. A key never goes to another provider."""
+    settings = get_settings()
+    target = _origin(url)
+    if target is None:
+        return None
+    if target == _origin(settings.ai_cloud_base_url):
+        is_main = target == _origin(settings.ai_base_url)
+        key = settings.ollama_api_key or (settings.ai_api_key if is_main else None)
+        return key if target[0] == "https" else None
+    if target == _origin(settings.ai_base_url) or is_local_url(url):
+        return settings.ai_api_key
+    return None
+
+
+def _origin(url: str) -> tuple[str, str, int | None] | None:
+    try:
+        parts = urlsplit(url)
+        port = parts.port or {"http": 80, "https": 443}.get(parts.scheme)
+    except ValueError:
+        return None
+    return (parts.scheme, parts.hostname, port) if parts.hostname else None
+
+
+async def answers(url: str) -> bool:
+    """Whether an AI address is there at all. A sleeping Mac would otherwise block for minutes."""
+    try:
+        async with httpx.AsyncClient(
+            timeout=PROBE_TIMEOUT_S, **client_options(PrivacyClass.personal)
+        ) as client:
+            return (await client.get(f"{url}/models")).status_code < 500
+    except httpx.HTTPError:
+        return False
+
+
 def endpoints_for(privacy_class: PrivacyClass, endpoints: Iterable[E], *, vision: bool) -> list[E]:
     """The endpoints this request may use, in order. Raises PrivacyError rather than leak."""
 
     def is_local(endpoint: E) -> bool:
-        model = endpoint.vision_model if vision else endpoint.text_model
-        return is_local_url(endpoint.url) and not is_cloud_model(model)
+        return runs_locally(endpoint, vision=vision)
 
     # Anything but an explicit `garment` is treated as personal.
     if privacy_class == PrivacyClass.garment:

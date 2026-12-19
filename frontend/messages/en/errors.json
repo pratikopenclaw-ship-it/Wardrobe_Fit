@@ -155,5 +155,9 @@
   "INVALID_FORMALITY_RANGE": "The lowest formality must not be above the highest.",
   "OCCASION_NOT_FOUND": "Occasion not found",
   "WASH_RULE_NOT_FOUND": "Wash rule not found",
-  "SHOPPING_ENTRY_NOT_FOUND": "Entry not found"
+  "SHOPPING_ENTRY_NOT_FOUND": "Entry not found",
+  "STORE_CHECK_NOT_FOUND": "This check no longer exists.",
+  "STORE_CHECK_BOUGHT": "This is already in your wardrobe.",
+  "STORE_CHECK_NOT_READY": "There is no verdict yet. Say what the item is first.",
+  "STORE_CHECK_NEEDS_PHOTO": "You are in this photo. Take one of just the item for your wardrobe."
 }

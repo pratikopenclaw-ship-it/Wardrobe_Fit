@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from app.config import get_settings
 from app.services.ai_privacy import (  # FORK
     PrivacyClass,
+    api_key_for,
     client_options,
     endpoints_for,
     loggable,
@@ -302,7 +303,6 @@ class AIService:
         if not self.settings.ai_enabled:
             raise AIDisabledError("Internal AI is disabled; defer to an external agent.")
         self.timeout = self.settings.ai_timeout
-        self.api_key = self.settings.ai_api_key
 
         # Build endpoint list
         self._endpoints: list[AIEndpointConfig] = []
@@ -336,11 +336,11 @@ class AIService:
         self.vision_model = self._endpoints[0].vision_model
         self.text_model = self._endpoints[0].text_model
 
-    def _get_headers(self) -> dict:
+    def _get_headers(self, url: str) -> dict:
         """Get headers for AI API requests, including auth if configured."""
         headers = {"Content-Type": "application/json"}
-        if self.api_key:
-            headers["Authorization"] = f"Bearer {self.api_key}"
+        if api_key := api_key_for(url):  # FORK: each key only goes where it belongs
+            headers["Authorization"] = f"Bearer {api_key}"
         return headers
 
     def _preprocess_image(self, image_path: str | Path) -> str:
@@ -498,7 +498,7 @@ class AIService:
 
                         response = await client.post(
                             f"{endpoint.url}/chat/completions",
-                            headers=self._get_headers(),
+                            headers=self._get_headers(endpoint.url),
                             json=request_body,
                         )
                         response.raise_for_status()
@@ -644,6 +644,7 @@ class AIService:
         *,
         locale: str,
         privacy_class: PrivacyClass,  # FORK
+        describe: bool = True,  # FORK: false skips the second call, for a quick answer
     ) -> ClothingTags:
         # PIL preprocessing is CPU-bound and synchronous; run off the event loop so
         # concurrent tagging jobs don't stall each other's in-flight HTTP reads.
@@ -695,9 +696,11 @@ class AIService:
                 tags = await self._retry_tags(messages_tags, tags_content, tags, privacy_class)
 
         # Second pass: human-readable description
-        description, description_error, _ = await self._call_with_fallback(
-            messages_desc, "description", privacy_class=privacy_class
-        )
+        description, description_error = None, None
+        if describe:  # FORK
+            description, description_error, _ = await self._call_with_fallback(
+                messages_desc, "description", privacy_class=privacy_class
+            )
         if description:
             description = description.strip()
             for opening, closing in DESCRIPTION_QUOTES:
@@ -769,7 +772,7 @@ class AIService:
                 async with httpx.AsyncClient(timeout=5, follow_redirects=True) as client:
                     # Try OpenAI-compatible /v1/models endpoint first
                     response = await client.get(
-                        f"{endpoint.url}/models", headers=self._get_headers()
+                        f"{endpoint.url}/models", headers=self._get_headers(endpoint.url)
                     )
                     if response.status_code == 200:
                         data = response.json()
@@ -869,7 +872,7 @@ class AIService:
 
                         response = await client.post(
                             f"{endpoint.url}/chat/completions",
-                            headers=self._get_headers(),
+                            headers=self._get_headers(endpoint.url),
                             json=request_body,
                         )
                         response.raise_for_status()

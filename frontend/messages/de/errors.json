@@ -155,5 +155,9 @@
   "INVALID_FORMALITY_RANGE": "Die niedrigste Formalität darf nicht über der höchsten liegen.",
   "OCCASION_NOT_FOUND": "Anlass nicht gefunden",
   "WASH_RULE_NOT_FOUND": "Waschregel nicht gefunden",
-  "SHOPPING_ENTRY_NOT_FOUND": "Eintrag nicht gefunden"
+  "SHOPPING_ENTRY_NOT_FOUND": "Eintrag nicht gefunden",
+  "STORE_CHECK_NOT_FOUND": "Diese Prüfung gibt es nicht mehr.",
+  "STORE_CHECK_BOUGHT": "Das ist schon in deinem Kleiderschrank.",
+  "STORE_CHECK_NOT_READY": "Es gibt noch kein Ergebnis. Gib zuerst an, was es ist.",
+  "STORE_CHECK_NEEDS_PHOTO": "Du bist auf diesem Foto. Mach für den Kleiderschrank eines nur vom Kleidungsstück."
 }

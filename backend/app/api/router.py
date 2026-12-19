@@ -17,6 +17,7 @@ from app.api.pairings import router as pairings_router
 from app.api.preferences import router as preferences_router
 from app.api.shopping import router as shopping_router  # FORK
 from app.api.split import router as split_router
+from app.api.store_checks import router as store_checks_router  # FORK
 from app.api.users import router as users_router
 from app.api.wardrobe import router as wardrobe_router  # FORK
 from app.api.weather import router as weather_router
@@ -42,3 +43,4 @@ api_router.include_router(body_profile_router)  # FORK
 api_router.include_router(outfit_engine_router)  # FORK: swap, undo a rejection
 api_router.include_router(wardrobe_router)  # FORK: occasions, wash rules, laundry
 api_router.include_router(shopping_router)  # FORK: gap report, reuse, essentials, stores
+api_router.include_router(store_checks_router)  # FORK: in-store check

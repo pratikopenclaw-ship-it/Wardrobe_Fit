@@ -45,6 +45,19 @@ DEFAULT_WEIGHTS: dict[str, float] = {
     "reuse_min_outfits": 2,
     "reuse_idle_days": 120,
     "reuse_snooze_days": 90,
+    # In-store check (spec §11)
+    "duplicate_delta_e": 10,
+    "check_min_outfits": 3,
+    "wears_top": 30,
+    "wears_bottom": 50,
+    "wears_outerwear": 50,
+    "wears_ethnic_top": 6,
+    "wears_ethnic_bottom": 6,
+    "wears_ethnic_set": 3,
+    "wears_footwear": 80,
+    "wears_accessory": 60,
+    "wears_innerwear": 40,
+    "wears_activewear": 40,
 }
 
 

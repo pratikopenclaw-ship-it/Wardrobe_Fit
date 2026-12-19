@@ -17,7 +17,7 @@ from app.utils.wardrobe_vocabulary import FORMALITY_LEVELS, category_for
 _FAMILY_LAB = {family: hex_to_lab(value) for family, value in COLOR_HEX.items()}
 # Stands in for "any colour", because it goes with everything.
 _ANY_COLOUR = "navy"
-_NEAR_FACE = frozenset({"base_top", "full_body", "mid_layer", "outer_layer"})
+NEAR_FACE = frozenset({"base_top", "full_body", "mid_layer", "outer_layer"})
 
 
 @dataclass
@@ -97,6 +97,19 @@ def owns(items: Iterable[ClothingItem], essential: Essential) -> bool:
     )
 
 
+def filled_by(
+    item: ClothingItem,
+    gaps: Iterable[Gap],
+    essentials: Iterable[Essential],
+    categories: Iterable[PaletteCategory],
+) -> list[Gap]:
+    """The open gaps this item would close."""
+    closed = {f"essential:{e.key}" for e in essentials if owns([item], e)}
+    kind, family = (item.type or "").lower(), family_of(item)
+    closed |= {f"palette:{c.key}:{family}" for c in categories if kind in c.types}
+    return [gap for gap in gaps if gap.key in closed]
+
+
 def _palette_gaps(
     items: list[ClothingItem],
     categories: Iterable[PaletteCategory],
@@ -148,7 +161,7 @@ def find_gaps(
 
     avoid = families(avoid_colors).keys() - families(best_colors).keys()
     for gap in gaps:
-        gap.avoid_color = gap.color in avoid and role_of(gap.item) in _NEAR_FACE
+        gap.avoid_color = gap.color in avoid and role_of(gap.item) in NEAR_FACE
         if gap.kind != "accessory":
             unlocked = coverage.unlocks(gap.item)
             gap.outfits, gap.by_occasion = unlocked.total, unlocked.by_occasion

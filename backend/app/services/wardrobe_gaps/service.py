@@ -13,6 +13,7 @@ from app.models.item import ClothingItem, ItemStatus
 from app.models.shopping import Essential, PaletteCategory, ReuseSnooze
 from app.models.user import User
 from app.models.wardrobe import OccasionRule
+from app.services.outfit_engine.colors import ColorRules
 from app.services.outfit_engine.context import Occasion, load_rules
 from app.services.wardrobe_gaps.coverage import Coverage, makes_outfits
 from app.services.wardrobe_gaps.gaps import Gap, find_gaps
@@ -26,8 +27,15 @@ class Analysis:
     coverage: Coverage
     gaps: list[Gap]
     limits: dict[str, float]
-    has_palette: bool
+    best_colors: list[dict]
     avoid_colors: list[dict]
+    essentials: list[Essential]
+    categories: list[PaletteCategory]
+    colors: ColorRules
+
+    @property
+    def has_palette(self) -> bool:
+        return bool(self.best_colors)
 
     async def candidates(self, db: AsyncSession, today: date) -> list[Candidate]:
         snoozed = await db.scalars(select(ReuseSnooze.item_id).where(ReuseSnooze.until > today))
@@ -79,4 +87,4 @@ async def analyse(db: AsyncSession, user: User) -> Analysis:
 
     # A big wardrobe takes a second or two, and the API has one event loop.
     coverage, gaps = await asyncio.to_thread(work)
-    return Analysis(items, coverage, gaps, limits, bool(best), avoid)
+    return Analysis(items, coverage, gaps, limits, best, avoid, essentials, categories, colors)

@@ -155,5 +155,9 @@
   "INVALID_FORMALITY_RANGE": "最低正式度不能高於最高正式度。",
   "OCCASION_NOT_FOUND": "找不到該場合",
   "WASH_RULE_NOT_FOUND": "找不到洗滌規則",
-  "SHOPPING_ENTRY_NOT_FOUND": "找不到項目"
+  "SHOPPING_ENTRY_NOT_FOUND": "找不到項目",
+  "STORE_CHECK_NOT_FOUND": "此檢查已不存在。",
+  "STORE_CHECK_BOUGHT": "這件已在你的衣櫥中。",
+  "STORE_CHECK_NOT_READY": "還沒有結果。請先說明這是什麼單品。",
+  "STORE_CHECK_NEEDS_PHOTO": "這張照片裡有你。請為衣櫥拍一張只有單品的照片。"
 }
