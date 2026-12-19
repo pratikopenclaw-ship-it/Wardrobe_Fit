@@ -27,7 +27,7 @@ def formality_gap(item: ClothingItem, occasion: Occasion) -> int:
     return max(occasion.formality_min - level, level - occasion.formality_max, 0)
 
 
-def _category_fits(item: ClothingItem, occasion: Occasion) -> bool:
+def category_fits(item: ClothingItem, occasion: Occasion) -> bool:
     category = item.category or category_for(item.type)
     return (item.type or "").lower() not in occasion.excluded_types and (
         not occasion.allowed_categories or category in occasion.allowed_categories
@@ -38,7 +38,7 @@ def eligible_items(items: list[ClothingItem], context: EngineContext) -> list[Cl
     usable = [
         item
         for item in items
-        if _category_fits(item, context.occasion)
+        if category_fits(item, context.occasion)
         and _weather_score(item, context.weather, context.preferences) > WRONG_FOR_WEATHER
     ]
     fitting = [item for item in usable if formality_gap(item, context.occasion) == 0]

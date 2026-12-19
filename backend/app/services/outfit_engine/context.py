@@ -39,6 +39,12 @@ DEFAULT_WEIGHTS: dict[str, float] = {
     "outfit_repeat_days": 14,
     "shown_hold_hours": 12,
     "rejected_item_factor": 0.85,
+    # Gap report and reuse list (spec §8 and §9)
+    "min_harmony": 0.45,
+    "coverage_min": 5,
+    "reuse_min_outfits": 2,
+    "reuse_idle_days": 120,
+    "reuse_snooze_days": 90,
 }
 
 

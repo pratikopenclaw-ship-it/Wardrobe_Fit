@@ -15,6 +15,7 @@ from app.api.outfit_engine import router as outfit_engine_router  # FORK
 from app.api.outfits import router as outfits_router
 from app.api.pairings import router as pairings_router
 from app.api.preferences import router as preferences_router
+from app.api.shopping import router as shopping_router  # FORK
 from app.api.split import router as split_router
 from app.api.users import router as users_router
 from app.api.wardrobe import router as wardrobe_router  # FORK
@@ -40,3 +41,4 @@ api_router.include_router(learning_router)
 api_router.include_router(body_profile_router)  # FORK
 api_router.include_router(outfit_engine_router)  # FORK: swap, undo a rejection
 api_router.include_router(wardrobe_router)  # FORK: occasions, wash rules, laundry
+api_router.include_router(shopping_router)  # FORK: gap report, reuse, essentials, stores

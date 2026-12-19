@@ -14,6 +14,7 @@ from app.models.item import (
     ItemStatus,
     ProcessingKind,
     TaggingStatus,
+    WardrobeStatus,
     WashHistory,
 )
 from app.schemas.item import (
@@ -690,6 +691,10 @@ class ItemService:
         item.archived_at = None
         item.archive_reason = None
         item.status = ItemStatus.ready
+        # FORK: an item sent for reuse is in the wardrobe again
+        if item.wardrobe_status == WardrobeStatus.reused:
+            item.wardrobe_status = WardrobeStatus.clean.value
+            (await WashPolicy.load(self.db, item.user_id)).apply(item)
         await self.db.flush()
         # Re-fetch with eager loading to ensure relationships are properly loaded
         result = await self.get_by_id(item.id, item.user_id)
