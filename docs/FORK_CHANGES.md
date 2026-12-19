@@ -23,3 +23,4 @@ New files of our own do not need a row. Mark changes in code with `# FORK:` or `
 | 2026-12-18 | 1 | `frontend/lib/i18n/locales.ts`, `frontend/scripts/{i18n-check,gen-shared-data}.mjs` | `laundry` texts in English and German only; generate our vocabulary | Other languages fall back to English |
 | 2026-12-18 | 1 | `frontend/messages/*/{constants,errors,nav}.json`, `frontend/lib/generated/garment-vocabulary.ts` | Labels for the new values, all 8 languages | Upstream checks need every label |
 | 2026-12-18 | 1 | `frontend/tests/` (6 files) | Laundry cache key, query mock, featured occasions, English fallback | Follow the changes above |
+| 2026-12-19 | 1 | `backend/tests/test_migration_color_aliases.py` | Old items are written before the downgrade, not after | The model now has columns the older schema lacks |

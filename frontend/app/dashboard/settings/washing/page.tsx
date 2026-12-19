@@ -19,16 +19,10 @@ import {
   useWashRules,
   type WashRule,
 } from '@/lib/hooks/use-laundry';
+import { climateLimit } from '@/lib/climate-limit';
 import { useSubtypeLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
 
 const REGIONS = ['DE', 'IN'] as const;
-
-// The same rounding as climate_limit in backend/app/services/wash_rules.py. Worked out in
-// hundredths, because 2.5 * 0.6 and friends are not exact in floating point.
-export function climateLimit(limit: number, multiplier: number): number {
-  if (limit <= 0) return 0;
-  return Math.max(1, Math.floor((limit * Math.round(multiplier * 100) + 50) / 100));
-}
 
 // Saved on blur or Enter; an invalid value goes back to the stored one.
 function NumberField({
