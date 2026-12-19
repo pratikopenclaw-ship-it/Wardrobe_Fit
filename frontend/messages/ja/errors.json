@@ -154,5 +154,6 @@
   "WORN_DATE_IN_FUTURE": "着用日に今日より後の日付は指定できません。",
   "INVALID_FORMALITY_RANGE": "フォーマル度の下限は上限以下にしてください。",
   "OCCASION_NOT_FOUND": "シーンが見つかりません",
-  "WASH_RULE_NOT_FOUND": "洗濯ルールが見つかりません"
+  "WASH_RULE_NOT_FOUND": "洗濯ルールが見つかりません",
+  "SHOPPING_ENTRY_NOT_FOUND": "項目が見つかりません"
 }

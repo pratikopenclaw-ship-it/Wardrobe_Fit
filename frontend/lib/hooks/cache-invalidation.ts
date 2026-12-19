@@ -7,6 +7,7 @@ export function invalidateItemListCaches(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: queryKeys.items.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.laundry }); // FORK
+  queryClient.invalidateQueries({ queryKey: queryKeys.shopping.all }); // FORK
 }
 
 export function invalidateItemCaches(queryClient: QueryClient, itemId: string) {
@@ -39,6 +40,7 @@ export function invalidateEveryItemWearCache(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: queryKeys.items.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.everyItem });
   queryClient.invalidateQueries({ queryKey: queryKeys.laundry }); // FORK
+  queryClient.invalidateQueries({ queryKey: queryKeys.shopping.all }); // FORK
   queryClient.invalidateQueries({ queryKey: queryKeys.wearStats.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.wearHistory.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });

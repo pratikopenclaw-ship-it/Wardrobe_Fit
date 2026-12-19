@@ -154,5 +154,6 @@
   "WORN_DATE_IN_FUTURE": "穿著日期不能晚於今天。",
   "INVALID_FORMALITY_RANGE": "最低正式度不能高於最高正式度。",
   "OCCASION_NOT_FOUND": "找不到該場合",
-  "WASH_RULE_NOT_FOUND": "找不到洗滌規則"
+  "WASH_RULE_NOT_FOUND": "找不到洗滌規則",
+  "SHOPPING_ENTRY_NOT_FOUND": "找不到項目"
 }

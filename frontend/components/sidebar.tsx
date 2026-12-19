@@ -15,6 +15,7 @@ import {
   Users,
   Bell,
   HeartHandshake,
+  ShoppingBag,
   WashingMachine,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -33,6 +34,7 @@ export function Sidebar() {
     { name: t('laundry'), href: '/dashboard/laundry', icon: WashingMachine }, // FORK
     { name: t('suggestOutfit'), href: '/dashboard/suggest', icon: Sparkles },
     { name: t('outfits'), href: '/dashboard/outfits', icon: LayoutGrid },
+    { name: t('gaps'), href: '/dashboard/gaps', icon: ShoppingBag }, // FORK
     { name: t('pairings'), href: '/dashboard/pairings', icon: Layers },
     { name: t('history'), href: '/dashboard/history', icon: History },
     { name: t('familyFeed'), href: '/dashboard/family/feed', icon: HeartHandshake },

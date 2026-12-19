@@ -154,5 +154,6 @@
   "WORN_DATE_IN_FUTURE": "A wear can't be dated after today.",
   "INVALID_FORMALITY_RANGE": "The lowest formality must not be above the highest.",
   "OCCASION_NOT_FOUND": "Occasion not found",
-  "WASH_RULE_NOT_FOUND": "Wash rule not found"
+  "WASH_RULE_NOT_FOUND": "Wash rule not found",
+  "SHOPPING_ENTRY_NOT_FOUND": "Entry not found"
 }

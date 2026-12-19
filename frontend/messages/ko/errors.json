@@ -154,5 +154,6 @@
   "WORN_DATE_IN_FUTURE": "착용 날짜는 오늘 이후일 수 없습니다.",
   "INVALID_FORMALITY_RANGE": "최저 격식은 최고 격식보다 높을 수 없습니다.",
   "OCCASION_NOT_FOUND": "상황을 찾을 수 없습니다",
-  "WASH_RULE_NOT_FOUND": "세탁 규칙을 찾을 수 없습니다"
+  "WASH_RULE_NOT_FOUND": "세탁 규칙을 찾을 수 없습니다",
+  "SHOPPING_ENTRY_NOT_FOUND": "항목을 찾을 수 없습니다"
 }

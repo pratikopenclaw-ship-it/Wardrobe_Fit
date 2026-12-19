@@ -64,7 +64,7 @@
   },
   "settings": {
     "cardTitle": "Wardrobe rules",
-    "cardDescription": "Body profile, occasions, wash limits and your region.",
+    "cardDescription": "Body profile, occasions, wash limits, region, essentials and stores.",
     "occasions": "Occasions",
     "washing": "Washing",
     "back": "Back to settings",
@@ -72,11 +72,12 @@
     "saved": "Saved",
     "saveError": "Could not save.",
     "loadError": "Could not load the settings.",
-    "profile": "Body profile"
+    "profile": "Body profile",
+    "shopping": "Essentials and stores"
   },
   "occasionSettings": {
     "title": "Occasions",
-    "description": "What suits each occasion. The outfit engine starts using colours and categories in the next phase.",
+    "description": "What suits each occasion. Suggestions and the gap report follow these rules.",
     "main": "Main",
     "special": "Special function",
     "active": "Show this occasion",
@@ -239,5 +240,102 @@
     },
     "use": "Use this profile",
     "confirmed": "Your profile is in use now."
+  },
+  "gaps": {
+    "title": "Gaps",
+    "subtitle": "What your wardrobe is missing, and what matches nothing.",
+    "settings": "Essentials and stores",
+    "refresh": "Refresh",
+    "loadError": "Could not work out the report.",
+    "tabMissing": "What's missing",
+    "tabReuse": "Reuse",
+    "tabReuseCount": "Reuse ({count})",
+    "coverage": "Outfits per occasion",
+    "coverageHint": "Everything you own, also what is in the laundry. Fewer than {min} is too few.",
+    "low": "too few",
+    "noShoes": "You have no matching shoes for: {occasions}. They are not part of these numbers.",
+    "toBuy": "What to buy",
+    "shops": "Shops",
+    "country": {
+      "DE": "Germany",
+      "IN": "India"
+    },
+    "shopsFor": "Shops for {name}",
+    "noShops": "No active shop in this country sells this.",
+    "noPalette": "Colours that suit you are missing here until you <link>confirm your body profile</link>.",
+    "nothingMissing": "Nothing is missing.",
+    "showAll": "Show all {count}",
+    "reason": {
+      "essential": "An essential you don't have.",
+      "palette": "A colour that suits you, and you have none of it here."
+    },
+    "avoidColor": "This colour is on your list to avoid.",
+    "unlocks": "{count, plural, one {+# outfit} other {+# outfits}}",
+    "completes": "{count, plural, one {Completes # outfit} other {Completes # outfits}}",
+    "unlocksNothing": "Makes no outfit yet with what you own.",
+    "shoesCovered": "You already have shoes for these occasions.",
+    "paletteName": "{category} in {color}",
+    "categories": {
+      "shirts": "Shirt",
+      "trousers": "Trousers",
+      "knitwear": "Knitwear",
+      "kurtas": "Kurta"
+    }
+  },
+  "reuse": {
+    "hint": "Clothes that fit in fewer than two outfits and have not been worn for a long time. Nothing happens until you choose.",
+    "empty": "Everything you own is useful.",
+    "outfits": "{count, plural, =0 {Matches nothing you own} one {Fits in only one outfit} other {Fits in only # outfits}}",
+    "neverWorn": "Never worn",
+    "idle": "{count, plural, one {Not worn for # day} other {Not worn for # days}}",
+    "avoidColor": "A colour on your list to avoid",
+    "rescue": "To make it work, buy:",
+    "rescueItem": "{count, plural, one {{name} (# outfit)} other {{name} (# outfits)}}",
+    "keep": "Keep",
+    "keepItem": "Keep {name}",
+    "send": "Send for reuse",
+    "sendItem": "Send {name} for reuse",
+    "sent": "Sent for reuse",
+    "restore": "Take back",
+    "restoreItem": "Take back {name}",
+    "undo": "Undo",
+    "error": "That did not work. Please try again.",
+    "done": {
+      "keep": "{name} stays. You won't be asked again for {days} days.",
+      "send": "{name} left your wardrobe. Its history is kept.",
+      "restore": "{name} is back in your wardrobe."
+    }
+  },
+  "shopping": {
+    "title": "Essentials and stores",
+    "description": "What the gap report compares your wardrobe with, and where its links go.",
+    "essentials": "Essentials",
+    "stores": "Stores",
+    "add": "Add",
+    "addTo": "Add to {list}",
+    "edit": "Edit {name}",
+    "use": "Use {name}",
+    "delete": "Delete",
+    "deleteTitle": "Delete {name}?",
+    "deleteHint": "This cannot be undone. You can switch it off instead.",
+    "cancel": "Cancel",
+    "name": "Name",
+    "types": "Types that count",
+    "addType": "Add a type",
+    "subtype": "Only this kind (optional), e.g. chinos",
+    "colors": "Colours that count (none = any)",
+    "anyColor": "Any colour",
+    "pattern": "Pattern",
+    "anyPattern": "Any pattern",
+    "formality": "Formality",
+    "country": "Country",
+    "url": "Search address",
+    "urlHint": "Starts with https:// and contains {marker} where the search words go.",
+    "sells": "Sells",
+    "storeCategories": {
+      "western": "Western",
+      "ethnic": "Ethnic",
+      "footwear": "Shoes"
+    }
   }
 }

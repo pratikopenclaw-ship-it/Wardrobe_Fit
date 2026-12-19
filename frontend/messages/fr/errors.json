@@ -154,5 +154,6 @@
   "WORN_DATE_IN_FUTURE": "Un port ne peut pas être daté après aujourd'hui.",
   "INVALID_FORMALITY_RANGE": "Le niveau minimum ne doit pas dépasser le maximum.",
   "OCCASION_NOT_FOUND": "Occasion introuvable",
-  "WASH_RULE_NOT_FOUND": "Règle de lavage introuvable"
+  "WASH_RULE_NOT_FOUND": "Règle de lavage introuvable",
+  "SHOPPING_ENTRY_NOT_FOUND": "Entrée introuvable"
 }

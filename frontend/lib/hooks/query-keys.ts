@@ -95,6 +95,13 @@ export const queryKeys = {
 
   // FORK
   laundry: ['laundry'] as const,
+  shopping: {
+    all: ['shopping'] as const,
+    gaps: ['shopping', 'gaps'] as const,
+    reuse: ['shopping', 'reuse'] as const,
+    essentials: ['shopping', 'essentials'] as const,
+    stores: ['shopping', 'stores'] as const,
+  },
   bodyProfile: ['body-profile'] as const,
   occasionRules: ['occasion-rules'] as const,
   washRules: ['wash-rules'] as const,

@@ -64,7 +64,7 @@
   },
   "settings": {
     "cardTitle": "Garderobenregeln",
-    "cardDescription": "Körperprofil, Anlässe, Waschgrenzen und deine Region.",
+    "cardDescription": "Körperprofil, Anlässe, Waschgrenzen, Region, Basics und Shops.",
     "occasions": "Anlässe",
     "washing": "Waschen",
     "back": "Zurück zu den Einstellungen",
@@ -72,11 +72,12 @@
     "saved": "Gespeichert",
     "saveError": "Speichern fehlgeschlagen.",
     "loadError": "Die Einstellungen konnten nicht geladen werden.",
-    "profile": "Körperprofil"
+    "profile": "Körperprofil",
+    "shopping": "Basics und Shops"
   },
   "occasionSettings": {
     "title": "Anlässe",
-    "description": "Was zu welchem Anlass passt. Farben und Kategorien nutzt die Outfit-Auswahl ab der nächsten Phase.",
+    "description": "Was zu welchem Anlass passt. Vorschläge und Lücken-Bericht richten sich danach.",
     "main": "Allgemein",
     "special": "Besonderer Anlass",
     "active": "Diesen Anlass anzeigen",
@@ -239,5 +240,102 @@
     },
     "use": "Dieses Profil nutzen",
     "confirmed": "Dein Profil wird jetzt genutzt."
+  },
+  "gaps": {
+    "title": "Lücken",
+    "subtitle": "Was deinem Kleiderschrank fehlt und was zu nichts passt.",
+    "settings": "Basics und Shops",
+    "refresh": "Aktualisieren",
+    "loadError": "Der Bericht konnte nicht erstellt werden.",
+    "tabMissing": "Was fehlt",
+    "tabReuse": "Weitergeben",
+    "tabReuseCount": "Weitergeben ({count})",
+    "coverage": "Outfits pro Anlass",
+    "coverageHint": "Alles, was du besitzt, auch was in der Wäsche ist. Weniger als {min} ist zu wenig.",
+    "low": "zu wenig",
+    "noShoes": "Passende Schuhe fehlen für: {occasions}. Sie sind in diesen Zahlen nicht enthalten.",
+    "toBuy": "Was du kaufen könntest",
+    "shops": "Shops",
+    "country": {
+      "DE": "Deutschland",
+      "IN": "Indien"
+    },
+    "shopsFor": "Shops für {name}",
+    "noShops": "Kein aktiver Shop in diesem Land führt das.",
+    "noPalette": "Farben, die dir stehen, fehlen hier, bis du <link>dein Körperprofil bestätigst</link>.",
+    "nothingMissing": "Es fehlt nichts.",
+    "showAll": "Alle {count} anzeigen",
+    "reason": {
+      "essential": "Ein Basic, das du nicht hast.",
+      "palette": "Eine Farbe, die dir steht und hier noch fehlt."
+    },
+    "avoidColor": "Diese Farbe willst du eher meiden.",
+    "unlocks": "{count, plural, one {+# Outfit} other {+# Outfits}}",
+    "completes": "{count, plural, one {Vervollständigt # Outfit} other {Vervollständigt # Outfits}}",
+    "unlocksNothing": "Ergibt mit deinen Sachen noch kein Outfit.",
+    "shoesCovered": "Für diese Anlässe hast du schon Schuhe.",
+    "paletteName": "{category} in {color}",
+    "categories": {
+      "shirts": "Hemd",
+      "trousers": "Hose",
+      "knitwear": "Strick",
+      "kurtas": "Kurta"
+    }
+  },
+  "reuse": {
+    "hint": "Kleidung, die in weniger als zwei Outfits passt und lange nicht getragen wurde. Es passiert nichts, bis du dich entscheidest.",
+    "empty": "Alles, was du hast, ist nützlich.",
+    "outfits": "{count, plural, =0 {Passt zu nichts, was du hast} one {Passt nur in ein Outfit} other {Passt nur in # Outfits}}",
+    "neverWorn": "Nie getragen",
+    "idle": "{count, plural, one {Seit # Tag nicht getragen} other {Seit # Tagen nicht getragen}}",
+    "avoidColor": "Eine Farbe, die du eher meiden willst",
+    "rescue": "Damit es passt, kaufe:",
+    "rescueItem": "{count, plural, one {{name} (# Outfit)} other {{name} (# Outfits)}}",
+    "keep": "Behalten",
+    "keepItem": "{name} behalten",
+    "send": "Weitergeben",
+    "sendItem": "{name} weitergeben",
+    "sent": "Weitergegeben",
+    "restore": "Zurückholen",
+    "restoreItem": "{name} zurückholen",
+    "undo": "Rückgängig",
+    "error": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    "done": {
+      "keep": "{name} bleibt. Du wirst {days} Tage nicht mehr gefragt.",
+      "send": "{name} ist nicht mehr im Kleiderschrank. Der Verlauf bleibt.",
+      "restore": "{name} ist wieder im Kleiderschrank."
+    }
+  },
+  "shopping": {
+    "title": "Basics und Shops",
+    "description": "Womit der Lücken-Bericht deinen Kleiderschrank vergleicht und wohin die Links führen.",
+    "essentials": "Basics",
+    "stores": "Shops",
+    "add": "Hinzufügen",
+    "addTo": "Hinzufügen zu {list}",
+    "edit": "{name} bearbeiten",
+    "use": "{name} verwenden",
+    "delete": "Löschen",
+    "deleteTitle": "{name} löschen?",
+    "deleteHint": "Das lässt sich nicht rückgängig machen. Du kannst den Eintrag stattdessen ausschalten.",
+    "cancel": "Abbrechen",
+    "name": "Name",
+    "types": "Typen, die zählen",
+    "addType": "Typ hinzufügen",
+    "subtype": "Nur diese Art (optional), z. B. chinos",
+    "colors": "Farben, die zählen (keine = alle)",
+    "anyColor": "Jede Farbe",
+    "pattern": "Muster",
+    "anyPattern": "Jedes Muster",
+    "formality": "Formalität",
+    "country": "Land",
+    "url": "Suchadresse",
+    "urlHint": "Beginnt mit https:// und enthält {marker}, wo die Suchwörter stehen sollen.",
+    "sells": "Führt",
+    "storeCategories": {
+      "western": "Westlich",
+      "ethnic": "Indisch",
+      "footwear": "Schuhe"
+    }
   }
 }

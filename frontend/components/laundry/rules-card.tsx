@@ -2,7 +2,7 @@
 
 // FORK: the way from upstream's settings page to ours.
 import Link from 'next/link';
-import { CalendarHeart, ChevronRight, Ruler, WashingMachine } from 'lucide-react';
+import { CalendarHeart, ChevronRight, Ruler, ShoppingBag, WashingMachine } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -12,6 +12,7 @@ export function RulesCard() {
     { href: '/dashboard/profile', label: t('profile'), icon: Ruler },
     { href: '/dashboard/settings/occasions', label: t('occasions'), icon: CalendarHeart },
     { href: '/dashboard/settings/washing', label: t('washing'), icon: WashingMachine },
+    { href: '/dashboard/settings/shopping', label: t('shopping'), icon: ShoppingBag },
   ];
   return (
     <Card>
