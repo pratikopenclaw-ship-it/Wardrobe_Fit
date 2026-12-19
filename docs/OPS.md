@@ -105,6 +105,13 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 - Body photo analysis waits while the Mac is off and tries again after 5, 10, 20, 40, then every 60 minutes.
 - A cloud endpoint under Settings → AI now gets clothing data only. Wait for Phase 4 all the same, because upstream sends the one `AI_API_KEY` to every endpoint.
 
+## Gaps and reuse
+
+- The report under Gaps is worked out on each visit, with rules only, so it needs no AI and no job.
+- Essentials and stores: Settings → Essentials and stores. Seeds are read once, by the migration. Changing a seed file later changes nothing on the server.
+- Limits are rows in the table `scoring_weights`: `coverage_min`, `min_harmony`, `reuse_min_outfits`, `reuse_idle_days`, `reuse_snooze_days`.
+- A shop link that stops working: open the shop, search for something, and copy the address into the store with `{query}` in place of the words.
+
 ## Problems
 
 | Symptom | Fix |

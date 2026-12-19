@@ -42,3 +42,9 @@ New files of our own do not need a row. Mark changes in code with `# FORK:` or `
 | 2026-12-19 | 2 | `frontend/app/dashboard/settings/page.tsx` | Measurement form removed, `RulesCard` links to `/dashboard/profile` | Saving the old form would wipe the new fields. On an upstream merge, keep our side |
 | 2026-12-19 | 2 | `frontend/app/dashboard/suggest/page.tsx` | Action buttons wrap | Reject was off-screen on a phone |
 | 2026-12-19 | 2 | `frontend/lib/api.ts`, `frontend/lib/hooks/query-keys.ts`, `frontend/messages/*/errors.json` | `api.put`, one query key, `NOTHING_TO_ANALYSE` | Body profile page |
+| 2026-12-19 | 3 | `backend/app/api/router.py`, `backend/app/models/__init__.py` | Our router for gaps, reuse, essentials and stores; register the models | SPEC §8 to §10 |
+| 2026-12-19 | 3 | `backend/app/services/item_service.py` | Restoring an item that was sent for reuse makes it clean again and applies the wash rules | It would stay out of every suggestion |
+| 2026-12-19 | 3 | `frontend/components/{sidebar,mobile-sidebar}.tsx`, `frontend/messages/*/nav.json` | Gaps entry | SPEC §8. The phone's bottom bar is full |
+| 2026-12-19 | 3 | `frontend/lib/hooks/{query-keys,cache-invalidation}.ts` | Cache keys for the gap report | It refreshes after every item change and wear |
+| 2026-12-19 | 3 | `frontend/messages/*/errors.json` | `SHOPPING_ENTRY_NOT_FOUND` | Upstream checks need every error code |
+| 2026-12-19 | 3 | `frontend/tests/cache-invalidation.test.ts`, `frontend/tests/item-remove-background.test.tsx` | The new cache key | Follow the changes above |

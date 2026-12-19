@@ -128,7 +128,7 @@ Default wash limits (wears before washing), as an editable table:
 A report page, refreshed on demand:
 1. **Outfit coverage per occasion:** how many valid outfits exist for each occasion. Flag any occasion with fewer than 5.
 2. **Palette gaps:** colours from `best_colors` missing in the core categories (shirts, trousers, knitwear, kurtas).
-3. **Essentials checklist** (editable): white shirt, light-blue shirt, navy blazer, grey trousers, dark indigo jeans, beige chinos, plain white and navy T-shirts, white sneakers, brown leather shoes, black formal shoes, brown and black belts, a neutral kurta set, a Nehru jacket, an ethnic set suitable for a wedding.
+3. **Essentials checklist** (editable): white shirt, light-blue shirt, navy blazer, grey trousers, dark indigo jeans, beige chinos, plain white and navy T-shirts, white sneakers, brown leather shoes, black formal shoes, brown and black belts, a neutral kurta set, a Nehru jacket, an ethnic set suitable for a wedding, a winter coat.
 4. For each gap, show a **reason**, the **number of new outfits it would unlock** (simulate adding a virtual item), and **shop links** (§10).
 
 ## 9. Reuse candidates ("doesn't match anything")
