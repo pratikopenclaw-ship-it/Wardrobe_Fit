@@ -4,12 +4,12 @@ How the app runs at home, and how to change it. Server commands assume:
 
 ```
 ssh media@container-node-1.tailffeb2f.ts.net
-cd /mnt/ssd1/appdata/wardrobe
+cd /mnt/ssd1/appdata/Wardrobe_Fit
 ```
 
 ## Running setup
 
-App: `https://wardrobe.tailffeb2f.ts.net`, reachable only on the tailnet. No ports are open on the host.
+App: `https://wardrobe-fit.tailffeb2f.ts.net`, reachable only on the tailnet. No ports are open on the host.
 
 ```
 iPhone / Mac ── Tailscale ── wardrobe-ts (HTTPS) ── nginx ─┬─ frontend :3000
@@ -28,65 +28,49 @@ backend, worker ── Ollama on the Mac, 192.168.2.111:11434 (home LAN)
 | frontend | Web app |
 | postgres, redis | Database and job queue |
 
-| Path in `/mnt/ssd1/appdata/wardrobe/` | Content | Back up? |
+| Path in `/mnt/ssd1/appdata/Wardrobe_Fit/` | Content | Back up? |
 |---|---|---|
 | `postgres/` | Database | yes, with `pg_dump` |
 | `uploads/` | Photos | yes |
 | `private/` | Body and face photos. Mounted in backend and worker only | yes, encrypted or at home only |
-| `.env` | Secrets, from the first switch on | yes, in a password manager |
+| `.env` | Secrets, from `.env.example` | yes, in a password manager |
 | `ts-config/`, `ts-state/` | Tailscale config and identity | no |
 | `redis/`, `rembg_models/` | Queue and models | no |
 | `src/` | Clone of this repo. nginx config is mounted from here | no |
 
 Login is the simple email login (`DEBUG=true`, `DEV_MODE=true`). Anyone on the tailnet can log in as anyone, so never turn on Tailscale Funnel.
 
-## To do now: replace the leaked key
+## New folder
 
-The live `SECRET_KEY` was committed in `deploy/START_HERE.md` (commit `b6833c7`) and pushed to GitHub. `NEXTAUTH_SECRET` has the same value. It signs logins and photo links. The file is cleaned, but the key stays in git history, so it must be replaced on the server.
+Until 19 December 2026 the app ran upstream images from `/mnt/ssd1/appdata/wardrobe/`, at `https://wardrobe.tailffeb2f.ts.net`. Our own build gets its own folder, database, secrets and address, so the old one stays as a way back. The secrets are new, because the old `SECRET_KEY` was once pushed to GitHub (commit `b6833c7`).
 
-1. Run this twice and keep both results: `openssl rand -hex 32`
-2. Open the compose file: `sudo nano docker-compose.yml` (or `compose.yml`, whichever is there)
-3. Put the first value in `SECRET_KEY` and the second in `NEXTAUTH_SECRET`. Save.
-4. Restart:
+1. Create a one-time auth key in the Tailscale admin console under Settings → Keys.
+2. On the server, create the folder, source and Tailscale config:
    ```
-   sudo docker compose up -d
-   sudo docker compose restart nginx
+   sudo mkdir -p /mnt/ssd1/appdata/Wardrobe_Fit
+   cd /mnt/ssd1/appdata/Wardrobe_Fit
+   sudo git clone https://github.com/pratikopenclaw-ship-it/Wardrobe_Fit.git src
+   sudo mkdir -p ts-config ts-state postgres redis uploads private rembg_models
+   sudo cp ../wardrobe/ts-config/wardrobe.json ts-config/
    ```
-5. Log in again on every device.
-
-Update `deploy/docker-compose.yml` on the Mac too if you use it as a reference. Git ignores it.
-
-## First switch to our own build (start of Phase 1)
-
-Until this is done, the server runs upstream images and `deploy.sh` refuses to run.
-
-1. Back up the database:
+3. Create `.env` with new secrets, then paste the auth key after `TS_AUTHKEY=`:
    ```
-   sudo sh -c 'docker compose exec -T postgres pg_dump -U wardrobe -Fc wardrobe > before-phase1.dump'
-   ls -lh before-phase1.dump
-   ```
-2. Get the newest source: `sudo git -C src pull --ff-only`
-3. Create the secrets file, with the values from the current compose file. The database password must stay the same.
-   ```
-   sudo cp src/deploy/.env.example .env
-   sudo chmod 600 .env
+   sudo install -m 600 src/deploy/.env.example .env
+   for k in DB_PASSWORD SECRET_KEY NEXTAUTH; do sudo sed -i "s/=CHANGE_ME_$k$/=$(openssl rand -hex 32)/" .env; done
    sudo nano .env
    ```
-4. Move the old compose file aside (use its real name):
+4. Stop the old app but keep its database up, then copy the data:
    ```
-   sudo mv docker-compose.yml compose.upstream.bak
-   sudo chmod 600 compose.upstream.bak
+   (cd ../wardrobe && sudo docker compose stop nginx frontend backend worker image-worker)
+   sudo sh -c 'docker exec wardrobe_postgres pg_dump -U wardrobe -Fc wardrobe > from-old.dump'
+   sudo cp -a ../wardrobe/uploads/. uploads/
+   sudo docker compose --project-directory . -f src/deploy/docker-compose.build.yml up -d --wait postgres
+   sudo sh -c 'docker compose --project-directory . -f src/deploy/docker-compose.build.yml exec -T postgres pg_restore -U wardrobe -d wardrobe --no-owner --exit-on-error < from-old.dump'
    ```
 5. On the Mac: `./scripts/deploy.sh`
+6. When everything works, remove the auth key from `.env` and stop the rest of the old app: `cd /mnt/ssd1/appdata/wardrobe && sudo docker compose stop`.
 
-The first build is slow, because it downloads dependencies and the background-removal model.
-
-**Going back to upstream images:**
-```
-sudo docker compose --project-directory . -f compose.upstream.bak up -d
-sudo docker compose --project-directory . -f compose.upstream.bak restart nginx
-```
-Do not run migrations there. The Phase 1 migration only adds tables and columns with defaults, so upstream images should still run on the migrated database. They do not know the new clothing types and occasions, though. If something breaks, restore the dump.
+**Going back:** `cd /mnt/ssd1/appdata/wardrobe && sudo docker compose up -d && sudo docker compose restart nginx`. The old folder is never changed, but it does not get anything added in the new app.
 
 ## Deploying
 

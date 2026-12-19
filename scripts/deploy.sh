@@ -5,7 +5,7 @@ set -euo pipefail
 
 SERVER_USER="${SERVER_USER:-media}"
 SERVER_HOST="${SERVER_HOST:-container-node-1.tailffeb2f.ts.net}"
-APP_DIR="${APP_DIR:-/mnt/ssd1/appdata/wardrobe}"
+APP_DIR="${APP_DIR:-/mnt/ssd1/appdata/Wardrobe_Fit}"
 
 die() { echo "deploy: $*" >&2; exit 1; }
 
@@ -26,12 +26,12 @@ marker="# Managed by scripts/deploy.sh."
 die() { echo "deploy (server): $*" >&2; exit 1; }
 
 cd "$app_dir"
-[ -f .env ] || die "$app_dir/.env is missing, see 'First switch' in docs/OPS.md"
+[ -f .env ] || die "$app_dir/.env is missing, see 'New folder' in docs/OPS.md"
 if grep -q CHANGE_ME .env; then die ".env still has CHANGE_ME values"; fi
 for f in compose.yaml compose.yml docker-compose.yaml docker-compose.yml; do
   [ -e "$f" ] || continue
   head -n 1 "$f" | grep -qF "$marker" ||
-    die "$f was not written by deploy.sh, see 'First switch' in docs/OPS.md"
+    die "$f was not written by deploy.sh, see 'New folder' in docs/OPS.md"
 done
 
 echo "==> Updating source"

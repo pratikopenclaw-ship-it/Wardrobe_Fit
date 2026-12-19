@@ -26,7 +26,7 @@ The full product spec is in `docs/SPEC.md`. Read it before any feature work. If 
   - Fallback: Ollama Cloud (`https://ollama.com/v1`, `OLLAMA_API_KEY` in the server env only).
   - When the Mac is away from home or asleep, the AI is offline. The design must handle this (see SPEC §2).
 - **Images:** Phase 0 runs upstream images (`ghcr.io/anyesh/wardrowbe:*-latest`). From Phase 1 onward, switch backend/worker/image-worker/frontend to `build:` from `src/backend` and `src/frontend` on the server, so our fork's code runs.
-- **Deploy (from Phase 1):** commit and push `main` on the Mac → `./scripts/deploy.sh`. On the server it pulls `src/`, builds, installs `deploy/docker-compose.build.yml` as `compose.yml`, starts, runs migrations and restarts nginx. Secrets are in the server's `.env`. The first switch from upstream images is a manual step, see `docs/OPS.md`.
+- **Deploy (from Phase 1):** commit and push `main` on the Mac → `./scripts/deploy.sh`. On the server it pulls `src/`, builds, installs `deploy/docker-compose.build.yml` as `compose.yml`, starts, runs migrations and restarts nginx. Secrets are in the server's `.env`. The first setup of the folder is a manual step, see `docs/OPS.md`.
 
 ## Fork rules (keep upstream merges painless)
 - Keep `upstream` as a git remote. Prefer **new modules, new tables and new Alembic migrations** over editing upstream files.
