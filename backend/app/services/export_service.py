@@ -36,19 +36,6 @@ _SECTION_BY_ROLE = {role: section for section, _, roles in _SECTIONS for role in
 _SECTION_TITLES = {section: title for section, title, _ in _SECTIONS} | {_OTHER_SECTION: "Other"}
 _SECTION_ORDER = [section for section, _, _ in _SECTIONS] + [_OTHER_SECTION]
 
-_MEASUREMENT_UNITS = {
-    "height": "cm",
-    "weight": "kg",
-    "chest": "cm",
-    "waist": "cm",
-    "hips": "cm",
-    "inseam": "cm",
-    "shirt_size": "",
-    "pants_size": "",
-    "dress_size": "",
-    "shoe_size": "",
-}
-
 # Free text is user-written and unbounded in the database; the skill keeps it to a paragraph
 # and on one line, so a note cannot grow the file without limit or open a new Markdown section.
 _MAX_TEXT = 1000
@@ -152,11 +139,6 @@ def _catalogue(items: list[ClothingItem], heading: str) -> str:
     return "\n\n".join(sections)
 
 
-def _measurements(user: User) -> dict[str, Any]:
-    raw = user.body_measurements if isinstance(user.body_measurements, dict) else {}
-    return {key: raw[key] for key in _MEASUREMENT_UNITS if raw.get(key) not in (None, "")}
-
-
 def _profile_lines(user: User, preference: UserPreference | None) -> list[str]:
     lines = []
     if preference:
@@ -176,13 +158,7 @@ def _profile_lines(user: User, preference: UserPreference | None) -> list[str]:
             lines.append(f"- Layering: {preference.layering_preference}")
         if preference.temperature_sensitivity and preference.temperature_sensitivity != "normal":
             lines.append(f"- Temperature sensitivity: {preference.temperature_sensitivity}")
-    measurements = _measurements(user)
-    if measurements:
-        sizes = ", ".join(
-            f"{k.replace('_', ' ')}: {_clip(str(v))}{_MEASUREMENT_UNITS[k]}"
-            for k, v in measurements.items()
-        )
-        lines.append(f"- Sizes and measurements: {sizes}")
+    # FORK: no measurements, this file is made for outside assistants (privacy rule)
     return lines
 
 
@@ -269,7 +245,7 @@ def render_json(
             "color_favorites": list(preference.color_favorites or []) if preference else [],
             "color_avoid": list(preference.color_avoid or []) if preference else [],
             "style_profile": dict(preference.style_profile or {}) if preference else {},
-            "measurements": _measurements(user),
+            # FORK: no measurements, see _profile_lines
         }
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 

@@ -14,6 +14,7 @@ from app.models.item import ClothingItem, ItemStatus
 from app.models.preference import UserPreference
 from app.models.user import User
 from app.schemas.item import ItemCreate
+from app.services.ai_privacy import PrivacyClass, PrivacyError  # FORK
 from app.services.ai_service import AIDisabledError, AIService, require_internal_ai
 from app.services.image_service import ImageService
 from app.services.item_service import ItemService
@@ -104,7 +105,12 @@ async def detect_garments(
         )
     ).scalar_one_or_none()
     try:
-        garments = await AIService(endpoints=ai_endpoints).detect_garments(image_path)
+        garments = await AIService(endpoints=ai_endpoints).detect_garments(
+            image_path,
+            privacy_class=PrivacyClass.personal,  # FORK: these photos can show the wearer
+        )
+    except PrivacyError as e:  # FORK
+        raise http_error(status.HTTP_409_CONFLICT, e, "AI_LOCAL_ONLY") from e
     except Exception as e:
         logger.error(f"Garment detection failed for item {item_id}: {e}")
         raise CodedHTTPException(

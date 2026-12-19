@@ -23,6 +23,7 @@ from app.models.outfit import (
 )
 from app.models.preference import UserPreference
 from app.models.user import User
+from app.services.ai_privacy import PrivacyClass  # FORK
 from app.services.ai_service import AIResponseTruncatedError, AIService, require_internal_ai
 from app.services.item_scorer import (
     get_season,
@@ -1008,11 +1009,14 @@ class RecommendationService:
         )
 
         try:
-            result = await ai_service.generate_text(prompt, return_metadata=True)
+            result = await ai_service.generate_text(
+                prompt,
+                return_metadata=True,
+                privacy_class=PrivacyClass.personal,  # FORK: the prompt holds body measurements
+            )
             logger.info(
                 f"AI recommendation generated (model: {result.model}, endpoint: {result.endpoint})"
             )
-            logger.debug(f"AI raw response: {result.content[:500]}")
 
             if single_outfit:
                 outfit_data = self._parse_ai_response(result.content)

@@ -18,6 +18,7 @@ from app.models.outfit import (
     OutfitStatus,
 )
 from app.models.user import User
+from app.services.ai_privacy import PrivacyClass  # FORK
 from app.services.ai_service import AIResponseTruncatedError, AIService, require_internal_ai
 from app.utils.clothing import covered_regions, deduplicate_by_body_slot
 from app.utils.errors import Coded, CodedValueError
@@ -226,7 +227,11 @@ class PairingService:
 
         # Call AI
         try:
-            result = await ai_service.generate_text(prompt, return_metadata=True)
+            result = await ai_service.generate_text(
+                prompt,
+                return_metadata=True,
+                privacy_class=PrivacyClass.garment,  # FORK
+            )
             logger.info(f"AI pairings generated (model: {result.model})")
             logger.debug(f"AI raw response: {result.content[:500]}")
             pairings_data = self._parse_ai_response(result.content)

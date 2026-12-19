@@ -1,6 +1,7 @@
 {
   "ACCESS_DENIED": "Vous n'avez pas accès à cet élément.",
   "ACCOUNT_INACTIVE": "Ce compte est inactif.",
+  "AI_LOCAL_ONLY": "Cette action nécessite votre IA locale, mais aucune n'est configurée. Ces données ne sont jamais envoyées dans le cloud.",
   "AI_ANALYSIS_FAILED": "Un problème est survenu pendant l'analyse de cette photo. Relancez l'analyse.",
   "AI_ENDPOINT_FAILED": "Impossible de tester ce point d'accès.",
   "AI_ENDPOINT_HTTP_ERROR": "Le serveur a répondu avec HTTP {status}.",

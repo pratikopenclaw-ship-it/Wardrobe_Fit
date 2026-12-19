@@ -96,6 +96,8 @@ class Settings(BaseSettings):
 
     # AI Service (OpenAI-compatible API - supports Ollama, OpenAI, etc.)
     ai_base_url: str = Field(default="")
+    # FORK: extra hostnames, comma-separated, that personal data may be sent to (ai_privacy.py)
+    ai_local_hosts: str = Field(default="")
     ai_api_key: str | None = Field(default=None)
     ai_vision_model: str = Field(default="gpt-4o")  # comma-separated for model rotation
     ai_text_model: str = Field(default="gpt-4o")  # comma-separated for model rotation

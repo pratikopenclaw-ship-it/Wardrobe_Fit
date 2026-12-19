@@ -1,6 +1,7 @@
 {
   "ACCESS_DENIED": "你没有权限访问此内容。",
   "ACCOUNT_INACTIVE": "此账号已停用。",
+  "AI_LOCAL_ONLY": "此操作需要本地 AI，但尚未配置。这些数据绝不会发送到云端。",
   "AI_ANALYSIS_FAILED": "分析这张照片时出了问题，请重新分析。",
   "AI_ENDPOINT_FAILED": "无法测试此端点。",
   "AI_ENDPOINT_HTTP_ERROR": "服务器返回了 HTTP {status}。",

@@ -13,6 +13,12 @@ from PIL import Image, ImageOps
 from pydantic import BaseModel
 
 from app.config import get_settings
+from app.services.ai_privacy import (  # FORK
+    PrivacyClass,
+    client_options,
+    endpoints_for,
+    loggable,
+)
 from app.services.garment_detector import DETECTION_EXAMPLE, DetectedGarment, parse_detection
 from app.services.garment_tags import (  # FORK
     RETRY_INSTRUCTION,
@@ -457,18 +463,24 @@ class AIService:
         task_name: str,
         use_vision_model: bool = True,
         request_logprobs: bool = False,
+        *,
+        privacy_class: PrivacyClass,  # FORK: required, so a forgotten one fails at once
     ) -> tuple[str | None, Exception | None, list | None]:
         last_error = None
         every_endpoint_repeats = True
 
-        for endpoint in self._endpoints:
+        # FORK: personal requests only ever see local endpoints
+        for endpoint in endpoints_for(privacy_class, self._endpoints, vision=use_vision_model):
             logger.info(f"Trying AI endpoint for {task_name}: {endpoint.name}")
             model = endpoint.vision_model if use_vision_model else endpoint.text_model
             use_logprobs = request_logprobs
             use_reasoning_effort = bool(self.settings.ai_reasoning_effort)
             current_reasoning_effort = self.settings.ai_reasoning_effort
 
-            async with httpx.AsyncClient(timeout=self.timeout, follow_redirects=True) as client:
+            async with httpx.AsyncClient(
+                timeout=self.timeout,
+                **client_options(privacy_class),  # FORK
+            ) as client:
                 attempt = 0
                 while attempt < self.settings.ai_max_retries:
                     try:
@@ -497,7 +509,7 @@ class AIService:
                             if use_logprobs and _message_rejects_logprobs(provider_error):
                                 logger.warning(
                                     f"{endpoint.name} rejected logprobs for {task_name}, "
-                                    f"retrying without it: {provider_error}"
+                                    f"retrying without it: {loggable(provider_error, privacy_class)}"
                                 )
                                 use_logprobs = False
                                 continue
@@ -506,7 +518,7 @@ class AIService:
                             ):
                                 logger.warning(
                                     f"{endpoint.name} rejected reasoning_effort for {task_name}, "
-                                    f"retrying without it: {provider_error}"
+                                    f"retrying without it: {loggable(provider_error, privacy_class)}"
                                 )
                                 use_reasoning_effort = False
                                 continue
@@ -547,7 +559,9 @@ class AIService:
 
                     except _AIProviderResponseError as e:
                         last_error = e
-                        logger.warning(f"Provider error from {endpoint.name}: {e}")
+                        logger.warning(
+                            f"Provider error from {endpoint.name}: {loggable(e, privacy_class)}"
+                        )
                     except httpx.HTTPStatusError as e:
                         # Some providers (e.g. Gemini's OpenAI-compat endpoint, or Gemini
                         # native without the paid tier) reject the logprobs param outright.
@@ -558,22 +572,26 @@ class AIService:
                         if use_logprobs and _response_rejects_logprobs(e.response):
                             logger.warning(
                                 f"{endpoint.name} rejected logprobs for {task_name}, "
-                                f"retrying without it: {e}"
+                                f"retrying without it: {loggable(e, privacy_class)}"
                             )
                             use_logprobs = False
                             continue
                         if use_reasoning_effort and _response_rejects_reasoning_effort(e.response):
                             logger.warning(
                                 f"{endpoint.name} rejected reasoning_effort for {task_name}, "
-                                f"retrying without it: {e}"
+                                f"retrying without it: {loggable(e, privacy_class)}"
                             )
                             use_reasoning_effort = False
                             continue
                         last_error = e
-                        logger.warning(f"HTTP error from {endpoint.name}: {e}")
+                        logger.warning(
+                            f"HTTP error from {endpoint.name}: {loggable(e, privacy_class)}"
+                        )
                     except httpx.RequestError as e:
                         last_error = e
-                        logger.warning(f"Request error from {endpoint.name}: {e}")
+                        logger.warning(
+                            f"Request error from {endpoint.name}: {loggable(e, privacy_class)}"
+                        )
 
                     attempt += 1
                     if attempt < self.settings.ai_max_retries:
@@ -598,7 +616,9 @@ class AIService:
         return render_tagging_prompt(load_prompt("clothing_analysis"), self.tagging_occasions)
 
     # FORK
-    async def _retry_tags(self, messages: list, answer: str, first: ClothingTags) -> ClothingTags:
+    async def _retry_tags(
+        self, messages: list, answer: str, first: ClothingTags, privacy_class: PrivacyClass
+    ) -> ClothingTags:
         again, error, _ = await self._call_with_fallback(
             [
                 *messages,
@@ -606,6 +626,7 @@ class AIService:
                 {"role": "user", "content": RETRY_INSTRUCTION},
             ],
             "tags retry",
+            privacy_class=privacy_class,
         )
         if not again:
             logger.warning(f"Tag retry gave no answer, keeping the partial tags: {error}")
@@ -617,7 +638,13 @@ class AIService:
     # FORK: occasion keys offered to the model; None means all of ours
     tagging_occasions: list[str] | None = None
 
-    async def analyze_image(self, image_path: str | Path, *, locale: str) -> ClothingTags:
+    async def analyze_image(
+        self,
+        image_path: str | Path,
+        *,
+        locale: str,
+        privacy_class: PrivacyClass,  # FORK
+    ) -> ClothingTags:
         # PIL preprocessing is CPU-bound and synchronous; run off the event loop so
         # concurrent tagging jobs don't stall each other's in-flight HTTP reads.
         image_base64 = await asyncio.to_thread(self._preprocess_image, image_path)
@@ -656,7 +683,7 @@ class AIService:
 
         # First pass: structured tags with logprobs for real confidence
         tags_content, tags_error, logprobs_content = await self._call_with_fallback(
-            messages_tags, "tags", request_logprobs=True
+            messages_tags, "tags", request_logprobs=True, privacy_class=privacy_class
         )
         if tags_content:
             tags = self._parse_tags_from_response(tags_content)
@@ -665,11 +692,11 @@ class AIService:
                 tags.logprobs_confidence = logprobs_confidence
             # FORK: one more try when the answer was unreadable or lacks the required tags
             if not is_complete(tags):
-                tags = await self._retry_tags(messages_tags, tags_content, tags)
+                tags = await self._retry_tags(messages_tags, tags_content, tags, privacy_class)
 
         # Second pass: human-readable description
         description, description_error, _ = await self._call_with_fallback(
-            messages_desc, "description"
+            messages_desc, "description", privacy_class=privacy_class
         )
         if description:
             description = description.strip()
@@ -702,7 +729,12 @@ class AIService:
 
         return tags
 
-    async def detect_garments(self, image_path: str | Path) -> list[DetectedGarment]:
+    async def detect_garments(
+        self,
+        image_path: str | Path,
+        *,
+        privacy_class: PrivacyClass,  # FORK
+    ) -> list[DetectedGarment]:
         """Ask the vision model where each garment in the photo is. Writes nothing.
 
         Returns no garments when the model finds none or answers with something unreadable;
@@ -721,7 +753,9 @@ class AIService:
                 ],
             },
         ]
-        content, error, _ = await self._call_with_fallback(messages, "garment detection")
+        content, error, _ = await self._call_with_fallback(
+            messages, "garment detection", privacy_class=privacy_class
+        )
         if content is None:
             raise error or AIUnusableResponseError("AI returned nothing usable")
         return parse_detection(content)
@@ -800,6 +834,8 @@ class AIService:
         prompt: str,
         system_prompt: str | None = None,
         return_metadata: bool = False,
+        *,
+        privacy_class: PrivacyClass,  # FORK
     ) -> str | TextGenerationResult:
         messages = []
         if system_prompt:
@@ -808,13 +844,17 @@ class AIService:
 
         last_error = None
 
-        for endpoint in self._endpoints:
+        # FORK: personal requests only ever see local endpoints
+        for endpoint in endpoints_for(privacy_class, self._endpoints, vision=False):
             logger.info(f"Trying text generation via {endpoint.name}")
 
             use_reasoning_effort = bool(self.settings.ai_reasoning_effort)
             current_reasoning_effort = self.settings.ai_reasoning_effort
 
-            async with httpx.AsyncClient(timeout=self.timeout, follow_redirects=True) as client:
+            async with httpx.AsyncClient(
+                timeout=self.timeout,
+                **client_options(privacy_class),  # FORK
+            ) as client:
                 for attempt in range(self.settings.ai_max_retries):
                     try:
                         request_body = {
@@ -842,7 +882,7 @@ class AIService:
                             ):
                                 logger.warning(
                                     f"{endpoint.name} rejected reasoning_effort, "
-                                    f"retrying without it: {provider_error}"
+                                    f"retrying without it: {loggable(provider_error, privacy_class)}"
                                 )
                                 use_reasoning_effort = False
                                 continue
@@ -888,23 +928,29 @@ class AIService:
 
                     except _AIProviderResponseError as e:
                         last_error = e
-                        logger.warning(f"Provider error from {endpoint.name}: {e}")
+                        logger.warning(
+                            f"Provider error from {endpoint.name}: {loggable(e, privacy_class)}"
+                        )
                         if attempt < self.settings.ai_max_retries - 1:
                             continue
                     except httpx.HTTPStatusError as e:
                         if use_reasoning_effort and _response_rejects_reasoning_effort(e.response):
                             logger.warning(
-                                f"{endpoint.name} rejected reasoning_effort, retrying without it: {e}"
+                                f"{endpoint.name} rejected reasoning_effort, retrying without it: {loggable(e, privacy_class)}"
                             )
                             use_reasoning_effort = False
                             continue
                         last_error = e
-                        logger.warning(f"HTTP error from {endpoint.name}: {e}")
+                        logger.warning(
+                            f"HTTP error from {endpoint.name}: {loggable(e, privacy_class)}"
+                        )
                         if attempt < self.settings.ai_max_retries - 1:
                             continue
                     except httpx.RequestError as e:
                         last_error = e
-                        logger.warning(f"Request error from {endpoint.name}: {e}")
+                        logger.warning(
+                            f"Request error from {endpoint.name}: {loggable(e, privacy_class)}"
+                        )
                         if attempt < self.settings.ai_max_retries - 1:
                             continue
 

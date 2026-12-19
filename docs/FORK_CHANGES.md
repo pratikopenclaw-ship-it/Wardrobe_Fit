@@ -24,3 +24,9 @@ New files of our own do not need a row. Mark changes in code with `# FORK:` or `
 | 2026-12-18 | 1 | `frontend/messages/*/{constants,errors,nav}.json`, `frontend/lib/generated/garment-vocabulary.ts` | Labels for the new values, all 8 languages | Upstream checks need every label |
 | 2026-12-18 | 1 | `frontend/tests/` (6 files) | Laundry cache key, query mock, featured occasions, English fallback | Follow the changes above |
 | 2026-12-19 | 1 | `backend/tests/test_migration_color_aliases.py` | Old items are written before the downgrade, not after | The model now has columns the older schema lacks |
+| 2026-12-19 | 2 | `backend/app/services/ai_service.py` | Every call needs a `privacy_class`, which picks the endpoints; personal errors are logged by type only | Hard rule 1 |
+| 2026-12-19 | 2 | `backend/app/config.py` | `AI_LOCAL_HOSTS` | Hostnames that may see personal data |
+| 2026-12-19 | 2 | `backend/app/workers/tagging.py`, `services/pairing_service.py`, `services/recommendation_service.py`, `api/split.py` | Name their privacy class; split and the upstream suggestion prompt are local-only; that answer is no longer logged | Hard rule 1 |
+| 2026-12-19 | 2 | `backend/app/services/export_service.py` | No measurements in the export | The file is made for outside assistants |
+| 2026-12-19 | 2 | `frontend/messages/*/errors.json` | `AI_LOCAL_ONLY` | Upstream checks need every error code |
+| 2026-12-19 | 2 | `backend/tests/` (10 files) | Pass a privacy class; the export has no measurements | Follow the changes above |

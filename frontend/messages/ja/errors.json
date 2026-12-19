@@ -1,6 +1,7 @@
 {
   "ACCESS_DENIED": "この操作を行う権限がありません。",
   "ACCOUNT_INACTIVE": "このアカウントは無効になっています。",
+  "AI_LOCAL_ONLY": "この操作にはローカルAIが必要ですが、設定されていません。データがクラウドに送信されることはありません。",
   "AI_ANALYSIS_FAILED": "この写真の分析中に問題が発生しました。もう一度分析してください。",
   "AI_ENDPOINT_FAILED": "このエンドポイントをテストできませんでした。",
   "AI_ENDPOINT_HTTP_ERROR": "サーバーが HTTP {status} を返しました。",

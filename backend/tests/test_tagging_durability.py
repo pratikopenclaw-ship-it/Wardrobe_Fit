@@ -13,6 +13,7 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.item import ClothingItem, ItemStatus
+from app.services.ai_privacy import PrivacyClass
 from app.services.ai_service import AIResponseTruncatedError, AIService, ClothingTags
 from app.workers import tagging as tagging_module
 from app.workers.tagging import tag_item_image
@@ -290,7 +291,7 @@ class TestAiStartedAtLifecycle:
         monkeypatch.setattr(tagging_module, "_tagging_call_budget", lambda ai_service: 0.05)
         started = False
 
-        async def _hang(self, path, locale="en"):
+        async def _hang(self, path, locale="en", privacy_class=None):
             nonlocal started
             started = True
             await asyncio.sleep(10)
@@ -336,7 +337,9 @@ class TestRetryBackoff:
             patch("httpx.AsyncClient.post", new_callable=AsyncMock) as post,
         ):
             post.return_value = _Resp()
-            content, err, _ = await service._call_with_fallback([], "tags")
+            content, err, _ = await service._call_with_fallback(
+                [], "tags", privacy_class=PrivacyClass.garment
+            )
 
         assert content is None
         assert err is not None
@@ -642,7 +645,12 @@ class TestTaggingConcurrencySetting:
             return _OkResponse()
 
         with patch("httpx.AsyncClient.post", side_effect=fake_post):
-            await asyncio.gather(*[service._call_with_fallback([], "tags") for _ in range(3)])
+            await asyncio.gather(
+                *[
+                    service._call_with_fallback([], "tags", privacy_class=PrivacyClass.garment)
+                    for _ in range(3)
+                ]
+            )
 
         assert max_in_flight == 3
 

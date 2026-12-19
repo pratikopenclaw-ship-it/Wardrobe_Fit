@@ -152,8 +152,9 @@ async def test_profile_is_included_only_when_asked(
     )
 
     assert "Favorite colors: olive" in with_profile.text
-    assert "shoe size: 43" in with_profile.text
-    assert "waist" not in with_profile.text
+    # FORK: body data never goes into a file made for outside assistants
+    assert "shoe size" not in with_profile.text
+    assert "43" not in with_profile.text
     assert "olive" not in without_profile.text
     assert "shoe size" not in without_profile.text
     assert "profile" not in json.loads(as_json.text)
@@ -289,7 +290,7 @@ async def test_skill_marks_inventory_as_data_and_flattens_free_text(
 
 
 @pytest.mark.asyncio
-async def test_profile_lists_every_measurement_with_units_and_only_real_style_leanings(
+async def test_profile_leaves_out_measurements_and_lists_only_real_style_leanings(
     client: AsyncClient, test_user: User, auth_headers, db_session: AsyncSession
 ):
     test_user.body_measurements = {"inseam": 81, "dress_size": "M", "height": 180}
@@ -300,8 +301,9 @@ async def test_profile_lists_every_measurement_with_units_and_only_real_style_le
 
     body = (await client.post(URL, json={"format": "skill"}, headers=auth_headers)).text
 
-    assert "height: 180cm" in body
-    assert "inseam: 81cm" in body
-    assert "dress size: M" in body
+    # FORK: see above
+    assert "180" not in body
+    assert "inseam" not in body
+    assert "dress size" not in body
     assert "Preferred styles: minimal" in body
     assert "Preferred styles: minimal\n" in body

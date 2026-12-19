@@ -14,6 +14,7 @@ from app.models.item import TAG_COLUMNS, ClothingItem, ItemStatus, TaggedBy, Tag
 from app.models.preference import UserPreference
 from app.models.user import User
 from app.models.wardrobe import OccasionRule  # FORK
+from app.services.ai_privacy import PrivacyClass  # FORK
 from app.services.ai_service import (
     AIDisabledError,
     AIService,
@@ -329,7 +330,9 @@ async def tag_item_image(
         ai_service = AIService(endpoints=ai_endpoints)
         ai_service.tagging_occasions = occasions  # FORK
         tags = await asyncio.wait_for(
-            ai_service.analyze_image(path, locale=locale), timeout=_tagging_call_budget(ai_service)
+            # FORK: privacy class
+            ai_service.analyze_image(path, locale=locale, privacy_class=PrivacyClass.garment),
+            timeout=_tagging_call_budget(ai_service),
         )
 
         logger.info(

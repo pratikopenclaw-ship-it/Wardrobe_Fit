@@ -183,8 +183,7 @@ PWA state: icons exist, but there is no web manifest, service worker or offline 
 ## 5. AI and privacy
 
 - The client tries the endpoints saved in Settings, then the one from the environment (`services/ai_service.py:271`). One API key is sent to **all** of them.
-- There is no privacy class. `recommendation_service.py:444` puts body measurements into the suggestion prompt, so adding a cloud endpoint in Settings would send them out. **Until the guard exists, do not add any cloud endpoint there.**
-- Places that create an AI client and need the guard: tagging, recommendation, pairing, garment split, health check, worker startup.
+- **Solved in Phase 2:** upstream had no privacy class and put body measurements into the suggestion prompt. Every AI call now names a class (`services/ai_privacy.py`). `personal` goes to local hosts only or fails. `garment` tries local first.
 - Tagging retries twice, after 10 and 20 seconds, then marks the item as failed. The spec wants it to wait until the Mac is back.
 
 ## 6. Where spec and reality differ
@@ -199,6 +198,6 @@ PWA state: icons exist, but there is no web manifest, service worker or offline 
 
 ## 7. Biggest risks for Phases 1–5
 
-1. **Body data can leave the house.** See section 5. Build the guard before any cloud endpoint. Phase 2 is the latest safe point, since it adds the photos.
+1. **Body data can leave the house.** See section 5. Solved in Phase 2 by the privacy guard.
 2. **The suggestion engine is a new build, not an extension.** Upstream cannot suggest without the LLM. Gap analysis, reuse, in-store check and the morning push all count outfits with this engine, so Phase 2 carries Phases 3 to 5.
 3. **Phase 1 changes shared words on real data without a backup.** Type, colour and formality names are used by the AI prompt, scoring, learning, analytics and a generated frontend file. Prefer adding columns and values over renaming. Take a `pg_dump` before the first migration.

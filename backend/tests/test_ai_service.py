@@ -3,6 +3,7 @@ from unittest.mock import AsyncMock, patch
 import httpx
 import pytest
 
+from app.services.ai_privacy import PrivacyClass
 from app.services.ai_service import (
     AIResponseTruncatedError,
     AIService,
@@ -21,9 +22,9 @@ def _mock_response(json_data: dict, status_code: int = 200) -> httpx.Response:
 
 async def _complete(service: AIService, path: str) -> str:
     if path == "text":
-        return await service.generate_text("suggest an outfit")
+        return await service.generate_text("suggest an outfit", privacy_class=PrivacyClass.garment)
     content, error, _ = await service._call_with_fallback(
-        [{"role": "user", "content": "tag this"}], "tags"
+        [{"role": "user", "content": "tag this"}], "tags", privacy_class=PrivacyClass.garment
     )
     if error is not None:
         raise error
@@ -58,7 +59,9 @@ class TestLocalizedDescription:
             patch.object(service, "_preprocess_image", return_value="image-data"),
             patch.object(service, "_call_with_fallback", call),
         ):
-            tags = await service.analyze_image("unused.jpg", locale=locale)
+            tags = await service.analyze_image(
+                "unused.jpg", locale=locale, privacy_class=PrivacyClass.garment
+            )
 
         tagging_messages = call.call_args_list[0].args[0]
         description_messages = call.call_args_list[1].args[0]
@@ -80,7 +83,9 @@ class TestLocalizedDescription:
             patch.object(service, "_preprocess_image", return_value="image-data"),
             patch.object(service, "_call_with_fallback", call),
         ):
-            await service.analyze_image("unused.jpg", locale="unexpected")
+            await service.analyze_image(
+                "unused.jpg", locale="unexpected", privacy_class=PrivacyClass.garment
+            )
 
         assert "in English" in call.call_args_list[1].args[0][0]["content"]
 
@@ -115,7 +120,9 @@ class TestLocalizedDescription:
             patch.object(service, "_preprocess_image", return_value="image-data"),
             patch.object(service, "_call_with_fallback", call),
         ):
-            tags = await service.analyze_image("unused.jpg", locale="en")
+            tags = await service.analyze_image(
+                "unused.jpg", locale="en", privacy_class=PrivacyClass.garment
+            )
 
         assert tags.description == expected
 
@@ -382,7 +389,7 @@ class TestGenerateTextTruncatedResponse:
 
         with patch("httpx.AsyncClient.post", return_value=mock_response):
             with pytest.raises(AIResponseTruncatedError) as exc_info:
-                await service.generate_text("suggest an outfit")
+                await service.generate_text("suggest an outfit", privacy_class=PrivacyClass.garment)
 
         message = str(exc_info.value)
         assert "reasoning" in message
@@ -397,7 +404,7 @@ class TestGenerateTextTruncatedResponse:
 
         with patch("httpx.AsyncClient.post", return_value=mock_response):
             with pytest.raises(AIResponseTruncatedError):
-                await service.generate_text("suggest an outfit")
+                await service.generate_text("suggest an outfit", privacy_class=PrivacyClass.garment)
 
     @pytest.mark.asyncio
     async def test_missing_content_key_raises_truncated_error(self):
@@ -411,7 +418,7 @@ class TestGenerateTextTruncatedResponse:
 
         with patch("httpx.AsyncClient.post", return_value=mock_response):
             with pytest.raises(AIResponseTruncatedError):
-                await service.generate_text("suggest an outfit")
+                await service.generate_text("suggest an outfit", privacy_class=PrivacyClass.garment)
 
     @pytest.mark.asyncio
     async def test_normal_response_is_unaffected(self):
@@ -423,7 +430,9 @@ class TestGenerateTextTruncatedResponse:
         mock_response = _mock_response(payload)
 
         with patch("httpx.AsyncClient.post", return_value=mock_response):
-            content = await service.generate_text("suggest an outfit")
+            content = await service.generate_text(
+                "suggest an outfit", privacy_class=PrivacyClass.garment
+            )
 
         assert content == '{"outfits": []}'
 
@@ -448,7 +457,9 @@ class TestGenerateTextErrorEnvelope:
         with patch(
             "httpx.AsyncClient.post", side_effect=[error_envelope, self._success_response()]
         ) as mock_post:
-            content = await service.generate_text("suggest an outfit")
+            content = await service.generate_text(
+                "suggest an outfit", privacy_class=PrivacyClass.garment
+            )
 
         assert content == "ok"
         assert mock_post.call_count == 2
@@ -461,7 +472,7 @@ class TestGenerateTextErrorEnvelope:
 
         with patch("httpx.AsyncClient.post", return_value=error_envelope):
             with pytest.raises(RuntimeError, match="The operation was aborted"):
-                await service.generate_text("suggest an outfit")
+                await service.generate_text("suggest an outfit", privacy_class=PrivacyClass.garment)
 
 
 class TestEmptyCompletion:
@@ -489,7 +500,9 @@ class TestEmptyCompletion:
 
         with patch("httpx.AsyncClient.post", return_value=mock_response):
             content, error, _ = await service._call_with_fallback(
-                [{"role": "user", "content": "tag this"}], "tags"
+                [{"role": "user", "content": "tag this"}],
+                "tags",
+                privacy_class=PrivacyClass.garment,
             )
 
         assert content is None
@@ -516,7 +529,9 @@ class TestEmptyCompletion:
             side_effect=[first, _mock_response(self._empty_vision_response())],
         ):
             _, error, _ = await service._call_with_fallback(
-                [{"role": "user", "content": "tag this"}], "tags"
+                [{"role": "user", "content": "tag this"}],
+                "tags",
+                privacy_class=PrivacyClass.garment,
             )
 
         assert isinstance(error, AIResponseTruncatedError)
@@ -600,7 +615,9 @@ class TestEmptyCompletion:
             patch.object(AIService, "_preprocess_image", return_value="base64data"),
         ):
             with pytest.raises(expected_error, match=message) as exc_info:
-                await service.analyze_image("/fake/image.jpg", locale="en")
+                await service.analyze_image(
+                    "/fake/image.jpg", locale="en", privacy_class=PrivacyClass.garment
+                )
 
         assert type(exc_info.value) is expected_error
         assert getattr(exc_info.value, "retryable", True) is retryable
@@ -626,7 +643,9 @@ class TestEmptyCompletion:
             ),
             patch.object(AIService, "_preprocess_image", return_value="base64data"),
         ):
-            tags = await service.analyze_image("/fake/image.jpg", locale="en")
+            tags = await service.analyze_image(
+                "/fake/image.jpg", locale="en", privacy_class=PrivacyClass.garment
+            )
 
         assert tags.type == "unknown"
         for field, value in expected.items():
@@ -667,7 +686,10 @@ class TestLogprobsRejection:
 
         with patch("httpx.AsyncClient.post", side_effect=responses) as mock_post:
             content, err, logprobs_content = await service._call_with_fallback(
-                [{"role": "user", "content": "tag this"}], "tags", request_logprobs=True
+                [{"role": "user", "content": "tag this"}],
+                "tags",
+                request_logprobs=True,
+                privacy_class=PrivacyClass.garment,
             )
 
         assert err is None
@@ -691,7 +713,10 @@ class TestLogprobsRejection:
 
         with patch("httpx.AsyncClient.post", side_effect=responses) as mock_post:
             content, err, logprobs_content = await service._call_with_fallback(
-                [{"role": "user", "content": "tag this"}], "tags", request_logprobs=True
+                [{"role": "user", "content": "tag this"}],
+                "tags",
+                request_logprobs=True,
+                privacy_class=PrivacyClass.garment,
             )
 
         assert err is None
@@ -712,7 +737,10 @@ class TestLogprobsRejection:
 
         with patch("httpx.AsyncClient.post", return_value=error_envelope) as mock_post:
             content, err, logprobs_content = await service._call_with_fallback(
-                [{"role": "user", "content": "tag this"}], "tags", request_logprobs=True
+                [{"role": "user", "content": "tag this"}],
+                "tags",
+                request_logprobs=True,
+                privacy_class=PrivacyClass.garment,
             )
 
         assert content is None
@@ -743,7 +771,10 @@ class TestLogprobsRejection:
             patch("app.services.ai_service.asyncio.sleep") as mock_sleep,
         ):
             content, err, logprobs_content = await service._call_with_fallback(
-                [{"role": "user", "content": "tag this"}], "tags", request_logprobs=True
+                [{"role": "user", "content": "tag this"}],
+                "tags",
+                request_logprobs=True,
+                privacy_class=PrivacyClass.garment,
             )
 
         assert err is None
@@ -760,7 +791,10 @@ class TestLogprobsRejection:
 
         with patch("httpx.AsyncClient.post", side_effect=responses) as mock_post:
             content, err, _ = await service._call_with_fallback(
-                [{"role": "user", "content": "tag this"}], "tags", request_logprobs=True
+                [{"role": "user", "content": "tag this"}],
+                "tags",
+                request_logprobs=True,
+                privacy_class=PrivacyClass.garment,
             )
 
         assert err is None
@@ -775,7 +809,10 @@ class TestLogprobsRejection:
 
         with patch("httpx.AsyncClient.post", return_value=unrelated_400) as mock_post:
             content, err, _ = await service._call_with_fallback(
-                [{"role": "user", "content": "tag this"}], "tags", request_logprobs=True
+                [{"role": "user", "content": "tag this"}],
+                "tags",
+                request_logprobs=True,
+                privacy_class=PrivacyClass.garment,
             )
 
         assert content is None
@@ -812,7 +849,7 @@ class TestReasoningEffort:
         mock_response = self._success_response()
 
         with patch("httpx.AsyncClient.post", return_value=mock_response) as mock_post:
-            await service.generate_text("suggest an outfit")
+            await service.generate_text("suggest an outfit", privacy_class=PrivacyClass.garment)
 
         assert mock_post.call_count == 1
         body = mock_post.call_args.kwargs["json"]
@@ -824,7 +861,9 @@ class TestReasoningEffort:
         responses = [self._reasoning_effort_rejected_response(), self._success_response()]
 
         with patch("httpx.AsyncClient.post", side_effect=responses) as mock_post:
-            content = await service.generate_text("suggest an outfit")
+            content = await service.generate_text(
+                "suggest an outfit", privacy_class=PrivacyClass.garment
+            )
 
         assert content == '{"outfits": []}'
         assert mock_post.call_count == 2
@@ -842,7 +881,9 @@ class TestReasoningEffort:
         with patch(
             "httpx.AsyncClient.post", side_effect=[rejected, self._success_response()]
         ) as mock_post:
-            content = await service.generate_text("suggest an outfit")
+            content = await service.generate_text(
+                "suggest an outfit", privacy_class=PrivacyClass.garment
+            )
 
         assert content == '{"outfits": []}'
         assert "reasoning_effort" not in mock_post.call_args_list[1].kwargs["json"]
@@ -858,7 +899,9 @@ class TestReasoningEffort:
             "httpx.AsyncClient.post", side_effect=[rejected, self._success_response("tags")]
         ) as mock_post:
             content, err, _ = await service._call_with_fallback(
-                [{"role": "user", "content": "tag this"}], "tags"
+                [{"role": "user", "content": "tag this"}],
+                "tags",
+                privacy_class=PrivacyClass.garment,
             )
 
         assert err is None
@@ -889,7 +932,7 @@ class TestReasoningEffort:
 
         with patch("httpx.AsyncClient.post", return_value=ollama_response):
             with pytest.raises(AIResponseTruncatedError) as exc_info:
-                await service.generate_text("suggest an outfit")
+                await service.generate_text("suggest an outfit", privacy_class=PrivacyClass.garment)
 
         assert "reasoning" in str(exc_info.value)
 
@@ -942,7 +985,9 @@ class TestReasoningEffort:
         with patch(
             "httpx.AsyncClient.post", side_effect=[ollama_rejection, self._success_response()]
         ) as mock_post:
-            content = await service.generate_text("suggest an outfit")
+            content = await service.generate_text(
+                "suggest an outfit", privacy_class=PrivacyClass.garment
+            )
 
         assert content == '{"outfits": []}'
         assert mock_post.call_count == 2
@@ -962,7 +1007,9 @@ class TestReasoningEffort:
         with patch(
             "httpx.AsyncClient.post", side_effect=[empty, self._success_response()]
         ) as mock_post:
-            content = await service.generate_text("suggest an outfit")
+            content = await service.generate_text(
+                "suggest an outfit", privacy_class=PrivacyClass.garment
+            )
 
         assert content == '{"outfits": []}'
         assert mock_post.call_count == 2
@@ -984,7 +1031,7 @@ class TestReasoningEffort:
 
         with patch("httpx.AsyncClient.post", return_value=truncated) as mock_post:
             with pytest.raises(AIResponseTruncatedError):
-                await service.generate_text("suggest an outfit")
+                await service.generate_text("suggest an outfit", privacy_class=PrivacyClass.garment)
 
         assert mock_post.call_count == 1
 
@@ -1053,4 +1100,6 @@ class TestCodedFailures:
 
         with patch.object(AIService, "_preprocess_image", return_value="base64data"):
             with pytest.raises(AIUnusableResponseError, match="nothing usable"):
-                await service.detect_garments("/fake/image.jpg")
+                await service.detect_garments(
+                    "/fake/image.jpg", privacy_class=PrivacyClass.personal
+                )

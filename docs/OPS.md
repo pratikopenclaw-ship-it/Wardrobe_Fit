@@ -113,7 +113,8 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 - Ollama must listen on the network: `launchctl setenv OLLAMA_HOST "0.0.0.0"`, then quit and reopen Ollama. A Mac restart forgets this.
 - Keep the Mac's IP fixed in the router. If it changes, update `AI_BASE_URL`.
 - With the Mac asleep or away, photos are saved but tagging fails after a few tries. Use "Re-analyze with AI" on the item later.
-- Do not add a cloud endpoint under Settings → AI yet. Body measurements would be sent to it (see AUDIT.md, section 5).
+- Body data only goes to local AI: private and Tailscale addresses, `localhost`, `*.ts.net`, and any hostname listed in `AI_LOCAL_HOSTS` in the server's `.env`. With no such address, those features fail instead of using the cloud.
+- A cloud endpoint under Settings → AI now gets clothing data only. Wait for Phase 4 all the same, because upstream sends the one `AI_API_KEY` to every endpoint.
 
 ## Problems
 

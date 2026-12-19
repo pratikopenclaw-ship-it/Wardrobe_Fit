@@ -8,6 +8,7 @@ import pytest
 
 from app.models.item import ClothingItem
 from app.models.wardrobe import OccasionRule, WashRule
+from app.services.ai_privacy import PrivacyClass
 from app.services.ai_service import AIService, AIUnusableResponseError
 from app.services.garment_colors import parse_color_details, sync_color_details
 from app.services.garment_tags import (
@@ -131,7 +132,9 @@ async def _analyze(*answers, description="A shirt."):
         patch.object(AIService, "_preprocess_image", return_value="x"),
         patch.object(AIService, "_call_with_fallback", call),
     ):
-        return await AIService().analyze_image("unused.jpg", locale="en"), calls
+        return await AIService().analyze_image(
+            "unused.jpg", locale="en", privacy_class=PrivacyClass.garment
+        ), calls
 
 
 async def test_a_good_answer_is_not_retried():
