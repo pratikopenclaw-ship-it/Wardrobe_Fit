@@ -33,7 +33,7 @@ const RESULT: CheckResult = {
 
 const check = (fields: Partial<StoreCheck> = {}): StoreCheck => ({
   id: 'c1', created_at: '2026-12-19T12:00:00Z', shows_me: false, price: 60, currency: 'EUR', size: null,
-  status: 'done', error: null, engine: 'cloud',
+  status: 'done', error: null, engine: 'local',
   tags: { type: 'pants', primary_color: 'beige', pattern: 'solid', formality: null, fit: 'slim' },
   result: RESULT, item_id: null, ...fields,
 })
@@ -94,14 +94,14 @@ async function open(value: StoreCheck, name: RegExp) {
 }
 
 describe('a new check', () => {
-  it('says where the photo goes before it is sent, and sends the switch', async () => {
+  it('explains the switch before the photo is sent, and sends the switch', async () => {
     answer = check({ status: 'reading', result: null })
     show()
     pick()
     expect(sent).toEqual([])
-    expect(screen.getByText(/or the cloud when the Mac is off/)).toBeInTheDocument()
+    expect(screen.getByText(/Turn this on for mirror photos/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('switch', { name: "I'm in this photo" }))
-    expect(screen.getByText(/never goes to the cloud/)).toBeInTheDocument()
+    expect(screen.getByText(/never becomes the wardrobe photo/)).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Price (optional)'), { target: { value: '59,90' } })
     fireEvent.click(screen.getByRole('button', { name: 'Check it' }))
     expect(await screen.findByText(/Looking at the photo/)).toBeInTheDocument()
@@ -129,7 +129,7 @@ describe('a new check', () => {
 describe('the verdict', () => {
   it('shows the reasons, the engine and the numbers', async () => {
     await open(check(), /Buy/)
-    expect(screen.getByText('Read by the cloud, judged by the rules')).toBeInTheDocument()
+    expect(screen.getByText('Read by your Mac, judged by the rules')).toBeInTheDocument()
     expect(screen.getByText('Makes 12 new outfits possible.')).toBeInTheDocument()
     const against = screen.getAllByText('Oversized tops hide the waist.')[0].closest('li')!
     expect(within(against).getByText('Against:')).toBeInTheDocument()
@@ -166,7 +166,7 @@ describe('the verdict', () => {
 describe('no AI', () => {
   it('asks what the item is and sends the answer', async () => {
     await open(unread({ tags: { type: 'pants', primary_color: 'beige', pattern: null, formality: null, fit: null } }), /Needs your help/)
-    expect(screen.getByText(/No AI answered/)).toBeInTheDocument()
+    expect(screen.getByText(/Your Mac is off or asleep/)).toBeInTheDocument()
     vi.mocked(api.patch).mockResolvedValue(check({ engine: 'rules' }))
     fireEvent.click(screen.getByRole('button', { name: 'Get the verdict' }))
     expect(await screen.findByText('Described by you, judged by the rules')).toBeInTheDocument()
@@ -175,9 +175,8 @@ describe('no AI', () => {
     })
   })
 
-  it('explains why a private photo was not read, and needs type and colour', async () => {
+  it('needs type and colour', async () => {
     await open(unread({ shows_me: true }), /Needs your help/)
-    expect(screen.getByText(/this photo goes nowhere else/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Get the verdict' })).toBeDisabled()
   })
 })

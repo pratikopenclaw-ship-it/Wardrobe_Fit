@@ -13,7 +13,6 @@ from uuid import UUID, uuid4
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import get_settings
 from app.database import async_session_maker
 from app.models.item import ClothingItem, ItemStatus, TaggedBy, TaggingStatus
 from app.models.preference import UserPreference
@@ -27,10 +26,8 @@ from app.services.ai_privacy import (
     answers,
     endpoints_for,
     loggable,
-    runs_locally,
 )
 from app.services.ai_service import (
-    AIEndpointConfig,
     AIService,
     ClothingTags,
     require_internal_ai,
@@ -55,11 +52,10 @@ from app.workers.tagging import _failure_code, tags_to_item_fields
 
 logger = logging.getLogger(__name__)
 
-LOCAL_LIMIT_S = 45
-CLOUD_LIMIT_S = 40
-TOTAL_LIMIT_S = 100
+PRIVACY = PrivacyClass.personal
+TIME_LIMIT_S = 100
 # A restart of the backend loses the reader, so a check does not wait longer than this.
-GIVE_UP_AFTER = timedelta(seconds=TOTAL_LIMIT_S + 20)
+GIVE_UP_AFTER = timedelta(seconds=TIME_LIMIT_S + 20)
 
 ITEM_COLUMNS = (
     "type", "subtype", "category", "primary_color", "colors", "color_details", "pattern",
@@ -71,60 +67,21 @@ class NoAIError(Coded, RuntimeError):
     code = "AI_UNREACHABLE"
 
 
-def cloud_endpoint() -> AIEndpointConfig | None:
-    """The cloud fallback. Only this check uses it, and only for photos of the item alone."""
-    settings = get_settings()
-    if not settings.ollama_api_key:
-        return None
-    return AIEndpointConfig(
-        url=settings.ai_cloud_base_url,
-        vision_model=settings.ai_cloud_vision_model,
-        name="cloud",
-    )
-
-
 async def read_photo(
-    path: Path, privacy: PrivacyClass, endpoints: list[dict] | None, occasions: list[str]
-) -> tuple[ClothingTags, str]:
-    """The tags and who gave them, `local` or `cloud`. Incomplete tags only if nobody did better."""
+    path: Path, endpoints: list[dict] | None, occasions: list[str]
+) -> ClothingTags:
+    """The tags from the Mac. `personal` for every photo, because none of them may leave home."""
     require_internal_ai("vision")
     service = AIService(endpoints=endpoints)
     service.tagging_occasions = occasions
-    if privacy == PrivacyClass.garment and (cloud := cloud_endpoint()):
-        service._endpoints.append(cloud)
-    allowed = {
-        (endpoint.url, endpoint.vision_model): endpoint
-        for endpoint in endpoints_for(privacy, service._endpoints, vision=True)
-    }.values()
-
-    async def is_up(endpoint: AIEndpointConfig) -> bool:
-        return not runs_locally(endpoint, vision=True) or await answers(endpoint.url)
-
-    up = await asyncio.gather(*map(is_up, allowed))
-    partial: tuple[ClothingTags, str] | None = None
-    error: Exception = NoAIError("No AI answers")
-    for endpoint in (e for e, ok in zip(allowed, up, strict=True) if ok):
-        is_local = runs_locally(endpoint, vision=True)
-        # One at a time, so it is known who answered. The call checks the privacy class again.
-        service._endpoints = [endpoint]
-        try:
-            tags = await asyncio.wait_for(
-                service.analyze_image(
-                    path, locale=DEFAULT_LOCALE, privacy_class=privacy, describe=False
-                ),
-                LOCAL_LIMIT_S if is_local else CLOUD_LIMIT_S,
-            )
-        except Exception as e:
-            logger.warning("In-store check via %s failed: %s", endpoint.name, loggable(e, privacy))
-            error = e
-            continue
-        answer = (tags, "local" if is_local else "cloud")
-        if is_complete(tags):
-            return answer
-        partial = partial or answer
-    if partial:
-        return partial
-    raise error
+    allowed = endpoints_for(PRIVACY, service._endpoints, vision=True)
+    up = await asyncio.gather(*(answers(endpoint.url) for endpoint in allowed))
+    service._endpoints = [endpoint for endpoint, ok in zip(allowed, up, strict=True) if ok]
+    if not service._endpoints:
+        raise NoAIError("No local AI answers")
+    return await service.analyze_image(
+        path, locale=DEFAULT_LOCALE, privacy_class=PRIVACY, describe=False
+    )
 
 
 def _columns(item: ClothingItem) -> dict:
@@ -227,7 +184,6 @@ async def _run_reader(check_id: UUID, token: datetime) -> None:
         if check is None or check.started_at != token:
             return
         path = photo_path(check.user_id, check.photo)
-        privacy = PrivacyClass.personal if check.shows_me else PrivacyClass.garment
         endpoints = await db.scalar(
             select(UserPreference.ai_endpoints).where(UserPreference.user_id == check.user_id)
         )
@@ -239,12 +195,11 @@ async def _run_reader(check_id: UUID, token: datetime) -> None:
             )
         )
 
-    tags = engine = error = None
+    tags = error = None
     try:
-        tags, engine = await asyncio.wait_for(
-            read_photo(path, privacy, endpoints, occasions), TOTAL_LIMIT_S
-        )
+        tags = await asyncio.wait_for(read_photo(path, endpoints, occasions), TIME_LIMIT_S)
     except Exception as e:
+        logger.warning("In-store photo not read: %s", loggable(e, PRIVACY))
         failure = _failure_code(e)
         error = {"code": failure["error_code"], "params": failure["error_params"]}
 
@@ -256,7 +211,7 @@ async def _run_reader(check_id: UUID, token: datetime) -> None:
         user = await db.get(User, check.user_id)
         if tags is not None:
             check.tags = await _from_ai(db, user, tags)
-            check.engine = engine
+            check.engine = "local"
         if tags is not None and is_complete(tags):
             await judge(db, user, check)
         else:

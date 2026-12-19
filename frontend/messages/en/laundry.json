@@ -346,8 +346,8 @@
     "choose": "Choose a photo",
     "yourPhoto": "Your photo",
     "showsMe": "I'm in this photo",
-    "showsMeOn": "Only your Mac reads it. It never goes to the cloud.",
-    "showsMeOff": "Your Mac reads it, or the cloud when the Mac is off. Turn this on for mirror photos.",
+    "showsMeOn": "It never becomes the wardrobe photo. Only your Mac reads it.",
+    "showsMeOff": "Only your Mac reads it. Turn this on for mirror photos, so they stay out of your wardrobe.",
     "price": "Price (optional)",
     "size": "Size (optional)",
     "badPrice": "Enter a number, such as 59.90.",
@@ -356,8 +356,7 @@
     "loadError": "Could not load your checks.",
     "reading": "Looking at the photo. This usually takes less than 30 seconds.",
     "whatIsIt": "What is it?",
-    "noAi": "No AI answered. Say what it is, and the rules do the rest.",
-    "macAsleepPrivate": "Your Mac is off or asleep, and this photo goes nowhere else. Say what it is, and the rules do the rest.",
+    "noAi": "Your Mac is off or asleep. Say what it is, and the rules do the rest.",
     "unreadable": "The AI could not tell what this is. Say what it is, and the rules do the rest.",
     "readAgain": "Read the photo again",
     "getVerdict": "Get the verdict",
@@ -384,7 +383,6 @@
     },
     "engine": {
       "local": "Read by your Mac, judged by the rules",
-      "cloud": "Read by the cloud, judged by the rules",
       "rules": "Described by you, judged by the rules"
     },
     "unknownItem": "Unknown item",

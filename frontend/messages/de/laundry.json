@@ -346,8 +346,8 @@
     "choose": "Foto auswählen",
     "yourPhoto": "Dein Foto",
     "showsMe": "Ich bin auf dem Foto",
-    "showsMeOn": "Nur dein Mac liest es. Es geht nie in die Cloud.",
-    "showsMeOff": "Dein Mac liest es, oder die Cloud, wenn der Mac aus ist. Für Spiegelfotos einschalten.",
+    "showsMeOn": "Es wird nie zum Foto im Kleiderschrank. Nur dein Mac liest es.",
+    "showsMeOff": "Nur dein Mac liest es. Für Spiegelfotos einschalten, damit sie nicht im Kleiderschrank landen.",
     "price": "Preis (optional)",
     "size": "Größe (optional)",
     "badPrice": "Gib eine Zahl ein, zum Beispiel 59,90.",
@@ -356,8 +356,7 @@
     "loadError": "Deine Prüfungen konnten nicht geladen werden.",
     "reading": "Das Foto wird gelesen. Das dauert meist weniger als 30 Sekunden.",
     "whatIsIt": "Was ist es?",
-    "noAi": "Keine KI hat geantwortet. Gib an, was es ist, den Rest machen die Regeln.",
-    "macAsleepPrivate": "Dein Mac ist aus oder schläft, und dieses Foto geht nirgendwo anders hin. Gib an, was es ist, den Rest machen die Regeln.",
+    "noAi": "Dein Mac ist aus oder schläft. Gib an, was es ist, den Rest machen die Regeln.",
     "unreadable": "Die KI konnte nicht erkennen, was das ist. Gib es an, den Rest machen die Regeln.",
     "readAgain": "Foto noch einmal lesen",
     "getVerdict": "Ergebnis anzeigen",
@@ -384,7 +383,6 @@
     },
     "engine": {
       "local": "Vom Mac gelesen, von den Regeln bewertet",
-      "cloud": "Von der Cloud gelesen, von den Regeln bewertet",
       "rules": "Von dir beschrieben, von den Regeln bewertet"
     },
     "unknownItem": "Unbekanntes Teil",

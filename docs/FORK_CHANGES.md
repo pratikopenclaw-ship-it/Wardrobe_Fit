@@ -48,7 +48,6 @@ New files of our own do not need a row. Mark changes in code with `# FORK:` or `
 | 2026-12-19 | 3 | `frontend/lib/hooks/{query-keys,cache-invalidation}.ts` | Cache keys for the gap report | It refreshes after every item change and wear |
 | 2026-12-19 | 3 | `frontend/messages/*/errors.json` | `SHOPPING_ENTRY_NOT_FOUND` | Upstream checks need every error code |
 | 2026-12-19 | 3 | `frontend/tests/cache-invalidation.test.ts`, `frontend/tests/item-remove-background.test.tsx` | The new cache key | Follow the changes above |
-| 2026-12-19 | 4 | `backend/app/config.py` | `OLLAMA_API_KEY`, `AI_CLOUD_BASE_URL`, `AI_CLOUD_VISION_MODEL` | SPEC §2 cloud fallback, for the in-store check |
 | 2026-12-19 | 4 | `backend/app/services/ai_service.py` | The key depends on the address (`api_key_for`); `analyze_image(describe=False)` skips the description | One key went to every endpoint; an answer in the shop has to be quick |
 | 2026-12-19 | 4 | `backend/app/api/router.py`, `backend/app/models/__init__.py` | Our router and model | SPEC §11 |
 | 2026-12-19 | 4 | `frontend/app/dashboard/page.tsx`, `frontend/components/{sidebar,mobile-sidebar}.tsx`, `frontend/messages/*/nav.json` | Shop check button and entry | SPEC §11. The phone's bottom bar is full |

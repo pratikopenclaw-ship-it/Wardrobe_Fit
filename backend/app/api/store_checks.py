@@ -124,7 +124,7 @@ async def create_check(
     current_user: CurrentUser,
     tasks: BackgroundTasks,
     image: Annotated[UploadFile, File()],
-    # No default: a client that forgets it must fail, not send a photo of the user to the cloud.
+    # No default: a client that forgets it must fail, or a photo of the user could end up in the wardrobe.
     shows_me: Annotated[bool, Form()],
     price: Annotated[Price | None, Form()] = None,
     size: Annotated[Size | None, Form()] = None,
@@ -239,7 +239,7 @@ async def buy(
     if image is not None:
         content, filename = await _read_image(image), image.filename or "photo.jpg"
     elif check.shows_me:
-        # Wardrobe photos have links that work without a login, and may be read by the cloud.
+        # Wardrobe photos have links that work without a login, and other rules than these.
         raise CodedHTTPException(
             status.HTTP_400_BAD_REQUEST,
             "STORE_CHECK_NEEDS_PHOTO",

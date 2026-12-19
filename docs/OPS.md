@@ -103,14 +103,12 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 - Body data only goes to local AI: private and Tailscale addresses, `localhost`, `*.ts.net`, and any hostname listed in `AI_LOCAL_HOSTS` in the server's `.env`. With no such address, those features fail instead of using the cloud.
 - Suggestions: rules build the outfits, the AI only ranks them. Without an answer in 25 seconds the rules' order is used. `OUTFIT_ENGINE_ENABLED=false` in `.env` goes back to upstream's AI-built outfits.
 - Body photo analysis waits while the Mac is off and tries again after 5, 10, 20, 40, then every 60 minutes.
-- Keys: `AI_API_KEY` only goes to `AI_BASE_URL` and local addresses, `OLLAMA_API_KEY` only to `https://ollama.com`. Any other address added under Settings → AI gets no key.
+- `AI_API_KEY` only goes to `AI_BASE_URL` and local addresses. Any other address added under Settings → AI gets no key.
 
 ## Shop check
 
-- Switch the cloud fallback on: create a key at `https://ollama.com/settings/keys`, put it into the server's `.env` as `OLLAMA_API_KEY=...`, then `sudo docker compose up -d backend` and `sudo docker compose restart nginx`. Without a key only the Mac is asked.
-- Order: the Mac (a 3 second test, then up to 45 seconds), the cloud (up to 40 seconds), then you pick type and colour. Every result says who read the photo.
-- Photos with "I'm in this photo" switched on only go to the Mac. Nothing can tell whether the switch was forgotten.
-- A cloud error 404 or 410 means that the model is gone. Pick another one with vision from `https://ollama.com/api/tags` and set `AI_CLOUD_VISION_MODEL`.
+- Only the Mac reads the photos: a 3 second test whether it is awake, then up to 100 seconds. If it does not answer, you pick type and colour. Nothing goes to the cloud, not even to an address added under Settings → AI.
+- "I'm in this photo" keeps a photo out of the wardrobe: buying then asks for one of the item alone.
 - The photos are in `private/`, next to the body photos. They stay until you delete the check.
 - The verdict counts points: a twin in the wardrobe −4, no new outfit −2, a colour to avoid near the face −2, a bad fit or shoes for occasions that have some −1, enough new outfits +2, a gap filled +2, a best colour or a good fit +1. From 2 it says Buy, from −1 down Skip.
 - Limits are rows in `scoring_weights`: `duplicate_delta_e`, `check_min_outfits` and `wears_...` (expected wears a year, for the cost per wear).

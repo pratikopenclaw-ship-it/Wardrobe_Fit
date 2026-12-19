@@ -97,7 +97,7 @@ class CheckResponse(BaseModel):
     size: str | None
     status: Literal["reading", "needs_tags", "done"]
     error: CheckError | None
-    engine: Literal["local", "cloud", "rules"] | None
+    engine: Literal["local", "rules"] | None
     tags: SeenTags
     result: CheckResult | None
     item_id: UUID | None

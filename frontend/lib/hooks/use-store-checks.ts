@@ -40,7 +40,7 @@ export interface StoreCheck {
   size: string | null;
   status: 'reading' | 'needs_tags' | 'done';
   error: { code: string; params: Record<string, string | number> } | null;
-  engine: 'local' | 'cloud' | 'rules' | null;
+  engine: 'local' | 'rules' | null;
   tags: CheckTags;
   result: CheckResult | null;
   item_id: string | null;

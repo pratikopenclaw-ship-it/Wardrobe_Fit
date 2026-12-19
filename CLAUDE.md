@@ -24,7 +24,7 @@ The full product spec is in `docs/SPEC.md`. Read it before any feature work. If 
 - **Database migrations do NOT run automatically:** after every image update, run `docker compose exec backend alembic upgrade head`.
 - **AI:** Ollama on this Mac, reached from containers via the Mac's home LAN IP: `http://192.168.2.111:11434/v1`.
   - Vision model: `qwen3-vl:8b-instruct`. Text model: `qwen2.5:14b`.
-  - Fallback: Ollama Cloud (`https://ollama.com/v1`, `OLLAMA_API_KEY` in the server env only).
+  - No cloud AI (decided 19 December 2026): everything runs on the Mac.
   - When the Mac is away from home or asleep, the AI is offline. The design must handle this (see SPEC §2).
 - **Images:** backend, worker, image-worker and frontend are built on the server from `src/backend` and `src/frontend`, so our fork's code runs.
 - **Deploy:** commit and push `main` on the Mac, then Pratik runs the commands under Commands **on the server**. `./scripts/deploy.sh` on the Mac does the same over SSH, but the server is the preferred way. Setup of the folder: `docs/OPS.md`.

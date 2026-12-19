@@ -76,15 +76,11 @@ def runs_locally(endpoint: _Endpoint, *, vision: bool) -> bool:
 
 
 def api_key_for(url: str) -> str | None:
-    """The key for this address, and only this one. A key never goes to another provider."""
+    """The key belongs to AI_BASE_URL. Local addresses may have it too, anyone else gets none."""
     settings = get_settings()
     target = _origin(url)
     if target is None:
         return None
-    if target == _origin(settings.ai_cloud_base_url):
-        is_main = target == _origin(settings.ai_base_url)
-        key = settings.ollama_api_key or (settings.ai_api_key if is_main else None)
-        return key if target[0] == "https" else None
     if target == _origin(settings.ai_base_url) or is_local_url(url):
         return settings.ai_api_key
     return None

@@ -25,19 +25,19 @@ Rule: **extend, don't rewrite.** Reuse Wardrowbe's items, outfits, wear history,
 |---|---|---|
 | Vision (tag clothes, read body/face photo, in-store photo) | `qwen3-vl:8b-instruct` (default). Upgrade option: `qwen3-vl:30b` (MoE, about 14–16 GB) | Ollama on MacBook Pro M4 Pro, 32 GB |
 | Text (ranking, explanations, gap report wording) | `qwen2.5:14b` (already installed) | Same Mac |
-| Fallback when the Mac is asleep | Ollama Cloud direct API (`https://ollama.com/v1`, `OLLAMA_API_KEY`), vision model `gemma4:31b` (`qwen3-vl:235b` was retired in June 2026). Used by the in-store check (§11) only; wardrobe photos wait for the Mac. Verify the current name via `https://ollama.com/api/tags` | Internet |
+| Cloud fallback | None. Decided on 19 December 2026: AI runs on the Mac only | – |
 | Last-resort fallback | Rules engine only (no LLM): colour and formality matching | Server |
 
 Connection: `AI_BASE_URL=http://<mac-tailscale-name>:11434/v1`. The Mac's Ollama must listen on the Tailscale interface (`OLLAMA_HOST=0.0.0.0`) and be firewalled to the tailnet.
 
-**Privacy rule (hard requirement, with a test):** body photos, face photos and body measurements are **never** sent to any cloud provider. Only garment-only photos (wardrobe items, in-store items) may use the cloud fallback. Enforce this in code with a `privacy_class` on every AI call (`personal` → local only, `garment` → local preferred, cloud allowed).
+**Privacy rule (hard requirement, with a test):** body photos, face photos and body measurements are **never** sent to any cloud provider. No cloud provider is set up. Photos from the in-store check are treated as personal too. Enforce this in code with a `privacy_class` on every AI call (`personal` → local only, `garment` → local preferred, cloud allowed).
 
-Ollama Cloud models may not support structured outputs. Parse JSON leniently, validate it with Pydantic, and retry once with a "return only JSON" prompt.
+Parse JSON leniently, validate it with Pydantic, and retry once with a "return only JSON" prompt.
 
 **Mac-asleep strategy:**
 - Tagging jobs stay queued in arq and retry with backoff until `GET <mac>/api/tags` answers.
 - Tomorrow's outfit is **pre-generated at 22:00** using the weather forecast, while the Mac is likely awake. The 07:00 push only reads the stored result, with no AI needed. If nothing was pre-generated, the rules engine produces the 07:00 suggestion.
-- The in-store check tries local first, then the cloud fallback, then the rules engine. The UI shows which engine answered.
+- The in-store check asks the Mac. If it does not answer, the user picks type and colour and the rules engine does the rest. The UI shows which engine answered.
 
 ## 3. Item model (extend Wardrowbe's item)
 
@@ -154,7 +154,7 @@ Settings: `active_region` = DE now. Allow viewing both, with DE first until the 
 ## 11. In-store check ("should I buy this?")
 
 Flow on the phone: camera → photo of the item (plus optional price and size) → result in under 30 s when the Mac is online.
-1. Vision-tag the photo (same schema as §3). Privacy class `garment`, or `personal` when the "I'm in this photo" switch is on (mirror photos): local AI only, and buying then needs a photo of the item alone. If no AI answers, the user picks type and colour and the rules do the rest.
+1. Vision-tag the photo (same schema as §3). Privacy class `personal` for every photo: local AI only. With the "I'm in this photo" switch on (mirror photos), buying needs a photo of the item alone. If no AI answers, the user picks type and colour and the rules do the rest.
 2. Compute:
    - **Duplicate check:** existing items with the same subcategory and a similar colour (ΔE < 10 in Lab). Show thumbnails.
    - **New outfits unlocked:** simulate adding the item and count new valid outfits per occasion.
@@ -162,7 +162,7 @@ Flow on the phone: camera → photo of the item (plus optional price and size) �
    - **Body-shape fit** notes.
    - **Fills a gap?** Does it match an open item in §8?
    - **Cost per wear** estimate if a price is given (price ÷ expected wears in a year).
-3. Verdict: **Buy** / **Maybe** / **Skip** with 2–4 bullet reasons and which engine answered (local / cloud / rules).
+3. Verdict: **Buy** / **Maybe** / **Skip** with 2–4 bullet reasons and which engine answered (local / rules).
 4. If bought: "Add to wardrobe" converts the check into an item without re-upload.
 
 ## 12. Non-goals for v1
@@ -175,5 +175,5 @@ Virtual try-on, multiple users, social features, price tracking or scraping, and
 1. Item schema extensions, occasions, wash tracker
 2. Body profile, palette and body-shape rules, scoring engine and repeat rules
 3. Gap analysis, store links, reuse candidates
-4. In-store check and the cloud fallback with the privacy guard
+4. In-store check, local AI only
 5. 22:00 pre-generation, 07:00 ntfy push, backups and restore test, PWA polish

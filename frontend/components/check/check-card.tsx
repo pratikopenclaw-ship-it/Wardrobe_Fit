@@ -205,7 +205,7 @@ export function CheckCard({ check, onDeleted }: { check: StoreCheck; onDeleted: 
   const name = nameOf(check);
 
   const why = () => {
-    if (error?.code === 'AI_UNREACHABLE') return t(check.shows_me ? 'macAsleepPrivate' : 'noAi');
+    if (error?.code === 'AI_UNREACHABLE') return t('noAi');
     return translateCode(error?.code, error?.params, te) ?? t('unreadable');
   };
 

@@ -44,7 +44,7 @@ def photo(size=(1200, 900)) -> bytes:
 
 
 class Network:
-    """Stands in for the Mac and the cloud, and records every request."""
+    """Stands in for the Mac and for a cloud that must never be asked, and records every request."""
 
     def __init__(self):
         self.up = {MAC, CLOUD}
@@ -86,7 +86,7 @@ def network(monkeypatch, session_maker, tmp_path) -> Network:
     settings = get_settings()
     for name, value in {
         "ai_base_url": LOCAL, "ai_vision_model": "qwen3-vl:8b-instruct", "ai_api_key": "mac-key",
-        "ollama_api_key": "cloud-key", "private_storage_path": str(tmp_path),
+        "private_storage_path": str(tmp_path),
     }.items():  # fmt: skip
         monkeypatch.setattr(settings, name, value)
     return net
@@ -158,22 +158,10 @@ async def test_the_mac_answers_first(check, network):
     assert network.asked() == [MAC]
 
 
-@pytest.mark.parametrize("how", ["asleep", "broken"])
-async def test_the_cloud_takes_over_for_a_photo_of_the_item(check, network, how):
-    if how == "asleep":
-        network.up.discard(MAC)
-    else:
-        network.status[MAC] = 500
-    found = await check()
-    assert (found["status"], found["engine"]) == ("done", "cloud")
-    assert network.asked()[-1] == CLOUD
-    if how == "asleep":
-        assert network.asked() == [CLOUD]
-
-
+@pytest.mark.parametrize("shows_me", [True, False])
 @pytest.mark.parametrize("how", ["asleep", "broken", "unreadable"])
-async def test_a_photo_of_the_user_never_reaches_the_cloud(
-    check, call, network, db_session, test_user, how
+async def test_no_photo_ever_reaches_the_cloud(
+    check, call, network, db_session, test_user, how, shows_me
 ):
     # Not even one that was added under Settings.
     cloud = {"url": "https://ollama.com/v1", "name": "mine", "vision_model": "m", "enabled": True}
@@ -185,16 +173,10 @@ async def test_a_photo_of_the_user_never_reaches_the_cloud(
         network.status[MAC] = 500
     else:
         network.answers[MAC] = "I see a person"
-    found = await check(shows_me=True)
+    found = await check(shows_me=shows_me)
     await call("POST", f"/{found['id']}/read")
     assert found["status"] == "needs_tags"
     assert found["error"]["code"]
-    assert {request.url.host for request in network.seen} == {MAC}
-
-
-async def test_a_photo_of_the_user_is_read_by_the_mac(check, network):
-    found = await check(shows_me=True)
-    assert (found["status"], found["engine"]) == ("done", "local")
     assert {request.url.host for request in network.seen} == {MAC}
 
 
@@ -204,19 +186,11 @@ async def test_the_client_has_to_say_whether_the_user_is_in_the_photo(call, netw
     assert network.seen == []
 
 
-async def test_without_a_cloud_key_the_cloud_is_never_asked(check, network, monkeypatch):
-    monkeypatch.setattr(get_settings(), "ollama_api_key", None)
+async def test_a_sleeping_mac_is_noticed_without_sending_the_photo(check, network):
     network.up.discard(MAC)
     found = await check()
     assert (found["status"], found["error"]["code"]) == ("needs_tags", "AI_UNREACHABLE")
     assert network.asked() == []
-
-
-async def test_each_key_goes_to_its_own_address(check, network):
-    network.status[MAC] = 500
-    await check()
-    sent = {r.url.host: r.headers.get("authorization") for r in network.seen if r.method == "POST"}
-    assert sent == {MAC: "Bearer mac-key", CLOUD: "Bearer cloud-key"}
 
 
 @pytest.mark.parametrize(
@@ -224,8 +198,7 @@ async def test_each_key_goes_to_its_own_address(check, network):
     [
         (LOCAL, "mac-key"),
         ("http://localhost:11434/v1", "mac-key"),
-        ("https://ollama.com/v1", "cloud-key"),
-        ("http://ollama.com/v1", None),
+        ("https://ollama.com/v1", None),
         ("https://ollama.com.evil.com/v1", None),
         ("https://api.openai.com/v1", None),
         ("http://[bad", None),
@@ -236,11 +209,10 @@ def test_no_key_for_strangers(network, url, key):
     assert api_key_for(url) == key
 
 
-async def test_a_retired_cloud_model_is_reported(check, network):
-    network.up.discard(MAC)
-    network.status[CLOUD] = 410
+async def test_a_missing_model_is_reported(check, network):
+    network.status[MAC] = 404
     found = await check()
-    assert found["error"] == {"code": "AI_HTTP_ERROR", "params": {"status": 410}}
+    assert found["error"] == {"code": "AI_HTTP_ERROR", "params": {"status": 404}}
 
 
 # --- no AI: the user says what it is ---

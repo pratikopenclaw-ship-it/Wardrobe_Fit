@@ -19,7 +19,7 @@ class StoreCheck(Base):
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    # The user is in the photo, so it is `personal`: local AI only, and never a wardrobe photo.
+    # The user is in the photo, so it never becomes a wardrobe photo. No check photo leaves home.
     shows_me: Mapped[bool] = mapped_column(Boolean, nullable=False)
     # File name inside PRIVATE_STORAGE_PATH/<user_id>/
     photo: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -33,7 +33,7 @@ class StoreCheck(Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Why the AI gave no answer: {code, params}
     error: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
-    # Who said what the item is: local, cloud or rules (the user did, and rules did the rest)
+    # Who said what the item is: local or rules (the user did, and rules did the rest)
     engine: Mapped[str | None] = mapped_column(String(10))
     # Columns of the item this would become
     tags: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
