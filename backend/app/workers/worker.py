@@ -9,6 +9,7 @@ from app.config import get_settings
 from app.logging_config import configure_logging
 from app.models.item import ClothingItem, ItemStatus
 from app.services.ai_service import AIService
+from app.workers.body_profile import analyse_body_profile, resume_body_profiles  # FORK
 from app.workers.db import close_db, get_db_session, init_db
 from app.workers.notifications import (
     check_scheduled_notifications,
@@ -147,6 +148,7 @@ class WorkerSettings:
         process_scheduled_notification,
         check_wash_reminders,
         update_learning_profiles,
+        analyse_body_profile,  # FORK
     ]
 
     cron_jobs = [
@@ -155,6 +157,7 @@ class WorkerSettings:
         cron(check_wash_reminders, minute=15, hour={0, 6, 12, 18}),
         cron(update_learning_profiles, minute=30, hour=None),
         cron(recover_stale_processing_items, minute={0, 15, 30, 45}),
+        cron(resume_body_profiles, minute=set(range(2, 60, 5))),  # FORK
     ]
 
     on_startup = startup

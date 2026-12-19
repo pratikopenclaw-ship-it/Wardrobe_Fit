@@ -575,7 +575,8 @@ function OutfitResultsView({
           />
 
           {/* Action buttons */}
-          <div className="flex gap-3 justify-center">
+          {/* FORK: wraps, or the reject button is off-screen on a phone */}
+          <div className="flex flex-wrap gap-3 justify-center">
             <Button variant="outline" size="lg" onClick={onTryAnother} className="gap-2">
               <RefreshCw className="h-4 w-4" />
               {outfits.length > 1 ? t('options.generateNew') : t('tryAnother')}

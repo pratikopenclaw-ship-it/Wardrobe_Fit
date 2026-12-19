@@ -64,14 +64,15 @@
   },
   "settings": {
     "cardTitle": "Wardrobe rules",
-    "cardDescription": "Occasions, wash limits and your region.",
+    "cardDescription": "Body profile, occasions, wash limits and your region.",
     "occasions": "Occasions",
     "washing": "Washing",
     "back": "Back to settings",
     "save": "Save",
     "saved": "Saved",
     "saveError": "Could not save.",
-    "loadError": "Could not load the settings."
+    "loadError": "Could not load the settings.",
+    "profile": "Body profile"
   },
   "occasionSettings": {
     "title": "Occasions",
@@ -130,5 +131,113 @@
       "shown": "You have seen the others today already.",
       "wardrobe": "Your clean clothes make no more outfits for this occasion and weather."
     }
+  },
+  "profile": {
+    "title": "Body profile",
+    "description": "Helps the app pick colours and fits that suit you. It stays at home: only your own AI ever sees it.",
+    "loadError": "Could not load your profile.",
+    "measurements": "Measurements",
+    "measurementsHint": "All optional. Chest, waist and hips decide the body shape.",
+    "saveMeasurements": "Save measurements",
+    "saved": "Saved",
+    "saveError": "Could not save.",
+    "notANumber": "{field} must be a number above 0.",
+    "fields": {
+      "height": "Height",
+      "weight": "Weight",
+      "neck": "Neck",
+      "shoulder": "Shoulder width",
+      "chest": "Chest",
+      "waist": "Waist",
+      "hips": "Hips",
+      "sleeve": "Sleeve",
+      "inseam": "Inseam",
+      "shoe_size_eu": "Shoe size EU",
+      "shoe_size_uk": "Shoe size UK/IN",
+      "shirt_size": "Shirt size",
+      "pants_size": "Trouser size"
+    },
+    "photos": {
+      "title": "Photos",
+      "description": "Optional. Location data is removed, and you can delete them at any time.",
+      "face": "Face",
+      "faceHint": "In daylight, without a filter.",
+      "body": "Full length",
+      "bodyHint": "From the front, in fitted clothes. Only used when measurements are missing.",
+      "add": "Add",
+      "replace": "Replace",
+      "delete": "Delete photo: {photo}",
+      "error": "That did not work. Please try again."
+    },
+    "analysis": {
+      "start": "Analyse",
+      "again": "Analyse again",
+      "queued": "Your AI is looking at it. This can take a minute or two.",
+      "waiting": "Waiting for the Mac. It continues by itself once the Mac is on.",
+      "error": "The analysis failed."
+    },
+    "profile": "Your profile",
+    "inUse": "In use for outfit suggestions.",
+    "notInUse": "Not in use yet.",
+    "draft": "This is a suggestion and can be wrong, above all the undertone. Check it, change what does not fit, then use it.",
+    "choose": "Choose",
+    "measuredShape": "Your measurements say: {shape}",
+    "good": "Good",
+    "bad": "Better not",
+    "ratios": {
+      "chest_waist": "Chest to waist",
+      "shoulder_waist": "Shoulders to waist",
+      "hip_chest": "Hips to chest"
+    },
+    "traits": {
+      "shape": "Body shape",
+      "skin_depth": "Skin tone",
+      "undertone": "Undertone",
+      "contrast": "Contrast of skin and hair"
+    },
+    "shape": {
+      "inverted_triangle": "Inverted triangle",
+      "trapezoid": "Trapezoid",
+      "rectangle": "Rectangle",
+      "triangle": "Triangle",
+      "oval": "Oval"
+    },
+    "skin_depth": {
+      "fair": "Fair",
+      "light": "Light",
+      "medium": "Medium",
+      "tan": "Tan",
+      "deep": "Deep"
+    },
+    "undertone": {
+      "warm": "Warm",
+      "cool": "Cool",
+      "neutral": "Neutral"
+    },
+    "contrast": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "season": "Colour type: {season}",
+    "seasons": {
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "winter": "Winter"
+    },
+    "colors": {
+      "best": "Colours that suit you",
+      "avoid": "Colours to avoid",
+      "fill": "Fill in the matching palette",
+      "add": "Add a colour",
+      "new": "New colour",
+      "pick": "Pick colour: {name}",
+      "name": "Colour name",
+      "remove": "Remove {name}",
+      "error": "Could not load the palette."
+    },
+    "use": "Use this profile",
+    "confirmed": "Your profile is in use now."
   }
 }

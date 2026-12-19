@@ -150,6 +150,8 @@ class Settings(BaseSettings):
     smtp_from_email: str | None = None
     # Storage
     storage_path: str = Field(default="/data/wardrobe")
+    # FORK: body and face photos, outside the folder that /images serves from
+    private_storage_path: str = Field(default="/data/private")
     max_upload_size_mb: int = Field(default=50, ge=1)
     max_bulk_upload_count: int = Field(default=20)
     # Byte size is a poor proxy for decode cost: a 3.8MB JPEG can be 108MP,

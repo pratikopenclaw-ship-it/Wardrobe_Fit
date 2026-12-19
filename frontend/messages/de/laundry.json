@@ -64,14 +64,15 @@
   },
   "settings": {
     "cardTitle": "Garderobenregeln",
-    "cardDescription": "Anlässe, Waschlimits und deine Region.",
+    "cardDescription": "Körperprofil, Anlässe, Waschgrenzen und deine Region.",
     "occasions": "Anlässe",
     "washing": "Waschen",
     "back": "Zurück zu den Einstellungen",
     "save": "Speichern",
     "saved": "Gespeichert",
     "saveError": "Speichern fehlgeschlagen.",
-    "loadError": "Die Einstellungen konnten nicht geladen werden."
+    "loadError": "Die Einstellungen konnten nicht geladen werden.",
+    "profile": "Körperprofil"
   },
   "occasionSettings": {
     "title": "Anlässe",
@@ -130,5 +131,113 @@
       "shown": "Die anderen hast du heute schon gesehen.",
       "wardrobe": "Deine sauberen Sachen ergeben für diesen Anlass und dieses Wetter keine weiteren Outfits."
     }
+  },
+  "profile": {
+    "title": "Körperprofil",
+    "description": "Hilft der App, Farben und Schnitte zu wählen, die dir stehen. Es bleibt zu Hause: Nur deine eigene KI sieht es.",
+    "loadError": "Dein Profil konnte nicht geladen werden.",
+    "measurements": "Maße",
+    "measurementsHint": "Alles freiwillig. Brust, Taille und Hüfte bestimmen die Körperform.",
+    "saveMeasurements": "Maße speichern",
+    "saved": "Gespeichert",
+    "saveError": "Speichern hat nicht geklappt.",
+    "notANumber": "{field} muss eine Zahl über 0 sein.",
+    "fields": {
+      "height": "Größe",
+      "weight": "Gewicht",
+      "neck": "Hals",
+      "shoulder": "Schulterbreite",
+      "chest": "Brust",
+      "waist": "Taille",
+      "hips": "Hüfte",
+      "sleeve": "Ärmel",
+      "inseam": "Schrittlänge",
+      "shoe_size_eu": "Schuhgröße EU",
+      "shoe_size_uk": "Schuhgröße UK/IN",
+      "shirt_size": "Hemdgröße",
+      "pants_size": "Hosengröße"
+    },
+    "photos": {
+      "title": "Fotos",
+      "description": "Freiwillig. Standortdaten werden entfernt, und du kannst sie jederzeit löschen.",
+      "face": "Gesicht",
+      "faceHint": "Bei Tageslicht, ohne Filter.",
+      "body": "Ganzer Körper",
+      "bodyHint": "Von vorn, in anliegender Kleidung. Wird nur genutzt, wenn Maße fehlen.",
+      "add": "Hinzufügen",
+      "replace": "Ersetzen",
+      "delete": "Foto löschen: {photo}",
+      "error": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+    },
+    "analysis": {
+      "start": "Analysieren",
+      "again": "Neu analysieren",
+      "queued": "Deine KI sieht es sich an. Das kann ein bis zwei Minuten dauern.",
+      "waiting": "Wartet auf den Mac. Es geht von selbst weiter, sobald er an ist.",
+      "error": "Die Analyse ist fehlgeschlagen."
+    },
+    "profile": "Dein Profil",
+    "inUse": "Wird für Outfit-Vorschläge genutzt.",
+    "notInUse": "Noch nicht in Gebrauch.",
+    "draft": "Das ist ein Vorschlag und kann falsch sein, vor allem der Unterton. Prüfe ihn, ändere, was nicht passt, und übernimm ihn dann.",
+    "choose": "Auswählen",
+    "measuredShape": "Deine Maße sagen: {shape}",
+    "good": "Gut",
+    "bad": "Lieber nicht",
+    "ratios": {
+      "chest_waist": "Brust zu Taille",
+      "shoulder_waist": "Schultern zu Taille",
+      "hip_chest": "Hüfte zu Brust"
+    },
+    "traits": {
+      "shape": "Körperform",
+      "skin_depth": "Hautton",
+      "undertone": "Unterton",
+      "contrast": "Kontrast von Haut und Haar"
+    },
+    "shape": {
+      "inverted_triangle": "Umgekehrtes Dreieck",
+      "trapezoid": "Trapez",
+      "rectangle": "Rechteck",
+      "triangle": "Dreieck",
+      "oval": "Oval"
+    },
+    "skin_depth": {
+      "fair": "Sehr hell",
+      "light": "Hell",
+      "medium": "Mittel",
+      "tan": "Gebräunt",
+      "deep": "Dunkel"
+    },
+    "undertone": {
+      "warm": "Warm",
+      "cool": "Kühl",
+      "neutral": "Neutral"
+    },
+    "contrast": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    },
+    "season": "Farbtyp: {season}",
+    "seasons": {
+      "spring": "Frühling",
+      "summer": "Sommer",
+      "autumn": "Herbst",
+      "winter": "Winter"
+    },
+    "colors": {
+      "best": "Farben, die dir stehen",
+      "avoid": "Farben, die du meiden solltest",
+      "fill": "Passende Palette einsetzen",
+      "add": "Farbe hinzufügen",
+      "new": "Neue Farbe",
+      "pick": "Farbe wählen: {name}",
+      "name": "Name der Farbe",
+      "remove": "{name} entfernen",
+      "error": "Die Palette konnte nicht geladen werden."
+    },
+    "use": "Dieses Profil nutzen",
+    "confirmed": "Dein Profil wird jetzt genutzt."
   }
 }

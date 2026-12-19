@@ -12,8 +12,8 @@ Paths are shortened: `models/`, `api/`, `services/`, `workers/`, `data/` are und
 |---|---|---|
 | §3 Item model | partial → built in Phase 1 | Upstream had no occasions, colour hex/share, care, 1–5 formality, ethnic types or wardrobe status |
 | §4 Occasions | partial → built in Phase 1 | Now a table with a settings page. Suggestions use the colour and category rules from Phase 2 |
-| §5 Suggestion engine | partial | Items are scored by rules, but only the LLM builds outfits. Nothing works with AI off |
-| §6 Body profile | partial | Six measurements and four sizes. No photos, shape, skin tone or palette |
+| §5 Suggestion engine | partial → built in Phase 2 | Rules build, filter and score the outfits, with AI off too. The LLM only re-ranks and explains |
+| §6 Body profile | partial → built in Phase 2 | Own page with measurements, two private photos, shape, palette and fit rules. Counts after you confirm it |
 | §7 Wash tracker | partial → built in Phase 1 | Laundry page, bulk wash, climate and care type added. The optional weekly reminder is still upstream's daily one |
 | §8 Gap analysis | missing | Only a "more tops than bottoms" hint in Analytics |
 | §9 Reuse candidates | missing | Archive with a reason is the closest |
@@ -53,6 +53,8 @@ The wardrobe status needs its own new column, because worker, API and UI all dep
 
 ### §5 Suggestion engine: partial
 
+**Built in Phase 2** (`services/outfit_engine/`). The table shows upstream before that.
+
 `services/recommendation_service.py`, `services/item_scorer.py`. Endpoints `POST /outfits/suggest`, `POST /outfits/suggest-options`. UI: `suggest/page.tsx`.
 
 | Spec step | Upstream | Status |
@@ -71,6 +73,8 @@ The wardrobe status needs its own new column, because worker, API and UI all dep
 | Top 3 with Wear / Reject / Swap | 3 options with accept and reject. No swap | partial |
 
 ### §6 Body profile: partial
+
+**Built in Phase 2** (`services/body_profile.py`, `/dashboard/profile`). The list shows upstream before that.
 
 `users.body_measurements` JSONB (`models/user.py:59`), `PATCH /users/me`, form in `settings/page.tsx:59`.
 

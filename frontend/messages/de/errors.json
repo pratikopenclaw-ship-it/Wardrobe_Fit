@@ -2,6 +2,7 @@
   "ACCESS_DENIED": "Dafür hast du keinen Zugriff.",
   "ACCOUNT_INACTIVE": "Dieses Konto ist inaktiv.",
   "NO_OUTFIT_LEFT": "Alle Outfits für diesen Anlass wurden kürzlich getragen oder abgelehnt. Wähle einen anderen Anlass oder füge Kleidung hinzu.",
+  "NOTHING_TO_ANALYSE": "Füge zuerst ein Foto hinzu oder gib Brust, Taille und Hüfte ein.",
   "NO_SWAP_LEFT": "Nichts anderes in deinem Kleiderschrank passt hier.",
   "AI_LOCAL_ONLY": "Dafür wird deine lokale KI benötigt, es ist aber keine eingerichtet. Diese Daten gehen nie in die Cloud.",
   "AI_ANALYSIS_FAILED": "Beim Analysieren dieses Fotos ist etwas schiefgelaufen. Starte die Analyse erneut.",

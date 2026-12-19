@@ -39,6 +39,8 @@ OCCASION_FORMALITY: dict[str, tuple[str, ...]] = {
     entry["value"]: tuple(entry["formality"]) for entry in _DATA["occasions"]
 }
 COLORS: tuple[str, ...] = tuple(entry["value"] for entry in _DATA["colors"])
+# FORK: for colour distances
+COLOR_HEX: dict[str, str] = {entry["value"]: entry["hex"] for entry in _DATA["colors"]}
 COLOR_ALIASES: dict[str, str] = dict(_DATA["color_aliases"])
 
 

@@ -20,6 +20,7 @@ x-backend-env: &backend-env
   AI_BASE_URL: http://192.168.2.111:11434/v1
   AI_API_KEY: ollama
   AI_LOCAL_HOSTS: ${AI_LOCAL_HOSTS:-}  # extra hostnames allowed to see body data
+  OUTFIT_ENGINE_ENABLED: ${OUTFIT_ENGINE_ENABLED:-true}  # false = upstream's LLM-built outfits
   AI_VISION_MODEL: qwen3-vl:8b-instruct
   AI_TEXT_MODEL: qwen2.5:14b
   AI_TIMEOUT: "300"
@@ -119,6 +120,7 @@ services:
       TRUSTED_PROXY_COUNT: "2"
     volumes:
       - /mnt/ssd1/appdata/wardrobe/uploads:/data/uploads
+      - /mnt/ssd1/appdata/wardrobe/private:/data/private  # body and face photos
     depends_on:
       postgres:
         condition: service_healthy
@@ -141,6 +143,7 @@ services:
       <<: *backend-env
     volumes:
       - /mnt/ssd1/appdata/wardrobe/uploads:/data/uploads
+      - /mnt/ssd1/appdata/wardrobe/private:/data/private  # body and face photos
     depends_on:
       postgres:
         condition: service_healthy

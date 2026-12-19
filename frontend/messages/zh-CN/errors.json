@@ -2,6 +2,7 @@
   "ACCESS_DENIED": "你没有权限访问此内容。",
   "ACCOUNT_INACTIVE": "此账号已停用。",
   "NO_OUTFIT_LEFT": "适合此场合的搭配最近都穿过或已被拒绝。请选择其他场合或添加衣物。",
+  "NOTHING_TO_ANALYSE": "请先添加照片，或填写胸围、腰围和臀围。",
   "NO_SWAP_LEFT": "衣橱中没有其他适合这里的衣物。",
   "AI_LOCAL_ONLY": "此操作需要本地 AI，但尚未配置。这些数据绝不会发送到云端。",
   "AI_ANALYSIS_FAILED": "分析这张照片时出了问题，请重新分析。",

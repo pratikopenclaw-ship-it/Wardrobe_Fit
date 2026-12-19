@@ -326,3 +326,8 @@ class TestAnswerParsing:
     )
     def test_rubbish_is_refused(self, content):
         assert parse_answer(content, 3) is None
+
+
+def test_headline_names_the_top_first_in_any_order():
+    items = (make("pants", "gray"), make("blazer", "navy"), make("shirt", "white"))
+    assert headline(items) == "White shirt with gray trousers"

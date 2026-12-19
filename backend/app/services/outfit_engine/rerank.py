@@ -55,6 +55,8 @@ class _Answer(BaseModel):
     ranking: list[_Choice] = Field(min_length=1)
 
 
+# Asks for little text: a local 14B model writes about 15 tokens a second, and loading it first
+# takes another 10 seconds of TIME_LIMIT_S.
 def _prompt(outfits: list[ScoredOutfit], context: EngineContext) -> str:
     options = []
     for number, outfit in enumerate(outfits, 1):
@@ -66,8 +68,8 @@ def _prompt(outfits: list[ScoredOutfit], context: EngineContext) -> str:
     return (
         f"You are a menswear stylist. Occasion: {context.occasion.name}. "
         f"Weather: {round(day_temperature(context))} °C, {context.weather.condition}.\n"
-        "Rank these outfits from best to worst. For each, write one short sentence on why it "
-        "works, about its colours, texture or occasion. Mention only pieces that are listed.\n\n"
+        "Pick the best three, best first. For each, say in at most 12 words why it works, about "
+        "its colours, texture or occasion. Mention only pieces that are listed.\n\n"
         + "\n".join(options)
         + '\n\nAnswer with JSON only: {"ranking": [{"option": 1, "why": "..."}]}'
     )

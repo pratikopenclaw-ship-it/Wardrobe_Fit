@@ -95,6 +95,7 @@ export const queryKeys = {
 
   // FORK
   laundry: ['laundry'] as const,
+  bodyProfile: ['body-profile'] as const,
   occasionRules: ['occasion-rules'] as const,
   washRules: ['wash-rules'] as const,
   wardrobeSettings: ['wardrobe-settings'] as const,

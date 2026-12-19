@@ -1,0 +1,21 @@
+[
+  {"shape": "rectangle", "role": "outer_layer", "attribute": "type", "value": "blazer", "effect": 0.25, "advice": "Structured shoulders, such as a blazer, add shape on top."},
+  {"shape": "rectangle", "role": "mid_layer", "attribute": "any", "value": null, "effect": 0.15, "advice": "Layers build up the chest and shoulders."},
+  {"shape": "rectangle", "role": "base_top", "attribute": "fit", "value": "slim", "effect": 0.1, "advice": "Slim or regular tops show more shape than loose ones."},
+  {"shape": "rectangle", "role": "base_top", "attribute": "fit", "value": "oversized", "effect": -0.2, "advice": "Oversized tops hide the waist."},
+  {"shape": "oval", "role": "bottom", "attribute": "shade", "value": "dark", "effect": 0.2, "advice": "Dark trousers keep the lower half calm."},
+  {"shape": "oval", "role": "outer_layer", "attribute": "any", "value": null, "effect": 0.15, "advice": "An open jacket makes a long vertical line."},
+  {"shape": "oval", "role": "base_top", "attribute": "fit", "value": "slim", "effect": -0.3, "advice": "Avoid tops that are tight at the waist."},
+  {"shape": "oval", "role": "base_top", "attribute": "fit", "value": "regular", "effect": 0.1, "advice": "A regular fit skims the body without clinging."},
+  {"shape": "oval", "role": "base_top", "attribute": "shade", "value": "dark", "effect": 0.1, "advice": "Darker tops look leaner."},
+  {"shape": "triangle", "role": "bottom", "attribute": "shade", "value": "dark", "effect": 0.2, "advice": "Dark trousers move the attention up."},
+  {"shape": "triangle", "role": "base_top", "attribute": "shade", "value": "light", "effect": 0.15, "advice": "Lighter tops widen the chest and shoulders."},
+  {"shape": "triangle", "role": "outer_layer", "attribute": "type", "value": "blazer", "effect": 0.2, "advice": "Structured shoulders balance the hips."},
+  {"shape": "triangle", "role": "bottom", "attribute": "fit", "value": "slim", "effect": -0.15, "advice": "Very slim trousers make the hips look wider."},
+  {"shape": "inverted_triangle", "role": "bottom", "attribute": "fit", "value": "regular", "effect": 0.15, "advice": "Regular trousers balance broad shoulders."},
+  {"shape": "inverted_triangle", "role": "bottom", "attribute": "fit", "value": "slim", "effect": -0.15, "advice": "Very slim trousers make the top look heavier."},
+  {"shape": "inverted_triangle", "role": "base_top", "attribute": "shade", "value": "dark", "effect": 0.1, "advice": "Darker tops and lighter trousers even out the proportions."},
+  {"shape": "trapezoid", "role": "base_top", "attribute": "fit", "value": "slim", "effect": 0.15, "advice": "Slim and tailored fits follow your natural shape."},
+  {"shape": "trapezoid", "role": "base_top", "attribute": "fit", "value": "tailored", "effect": 0.15, "advice": "Tailored shirts suit you well."},
+  {"shape": "trapezoid", "role": "base_top", "attribute": "fit", "value": "oversized", "effect": -0.15, "advice": "Oversized tops hide your proportions."}
+]

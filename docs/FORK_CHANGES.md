@@ -36,3 +36,9 @@ New files of our own do not need a row. Mark changes in code with `# FORK:` or `
 | 2026-12-19 | 2 | `backend/tests/conftest.py` | The engine is off unless a test asks for `outfit_engine` | Upstream's tests describe its LLM-built outfits |
 | 2026-12-19 | 2 | `frontend/app/dashboard/suggest/page.tsx`, `frontend/lib/types.ts` | Wear in one tap, reject with undo, swap button, engine note | SPEC §5 step 6 |
 | 2026-12-19 | 2 | `frontend/messages/*/errors.json` | `NO_OUTFIT_LEFT`, `NO_SWAP_LEFT` | Upstream checks need every error code |
+| 2026-12-19 | 2 | `backend/app/config.py`, `backend/Dockerfile`, `backend/docker-entrypoint.sh`, `docker-compose.yml` | `PRIVATE_STORAGE_PATH` and its folder, for backend and worker only | SPEC §6: body photos stay out of `/images` |
+| 2026-12-19 | 2 | `backend/app/workers/worker.py`, `backend/tests/test_notification_workers.py` | Photo analysis job and its retry cron | Waits for the Mac |
+| 2026-12-19 | 2 | `backend/app/api/router.py`, `backend/app/models/__init__.py`, `backend/app/utils/garment_vocabulary.py` | Body profile router and models; `COLOR_HEX` | SPEC §6 |
+| 2026-12-19 | 2 | `frontend/app/dashboard/settings/page.tsx` | Measurement form removed, `RulesCard` links to `/dashboard/profile` | Saving the old form would wipe the new fields. On an upstream merge, keep our side |
+| 2026-12-19 | 2 | `frontend/app/dashboard/suggest/page.tsx` | Action buttons wrap | Reject was off-screen on a phone |
+| 2026-12-19 | 2 | `frontend/lib/api.ts`, `frontend/lib/hooks/query-keys.ts`, `frontend/messages/*/errors.json` | `api.put`, one query key, `NOTHING_TO_ANALYSE` | Body profile page |

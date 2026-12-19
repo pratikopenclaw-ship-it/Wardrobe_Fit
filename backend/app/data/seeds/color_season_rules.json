@@ -1,0 +1,10 @@
+[
+  {"undertone": "warm", "contrast": null, "depths": ["fair", "light"], "season": "spring"},
+  {"undertone": "warm", "contrast": null, "depths": [], "season": "autumn"},
+  {"undertone": "cool", "contrast": "high", "depths": [], "season": "winter"},
+  {"undertone": "cool", "contrast": null, "depths": ["tan", "deep"], "season": "winter"},
+  {"undertone": "cool", "contrast": null, "depths": [], "season": "summer"},
+  {"undertone": "neutral", "contrast": "high", "depths": [], "season": "winter"},
+  {"undertone": "neutral", "contrast": null, "depths": ["medium", "tan", "deep"], "season": "autumn"},
+  {"undertone": "neutral", "contrast": null, "depths": [], "season": "summer"}
+]

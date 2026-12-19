@@ -1,0 +1,7 @@
+[
+  {"shape": "oval", "chest_waist_min": null, "chest_waist_max": 1.02, "shoulder_waist_min": null, "hip_chest_min": null},
+  {"shape": "triangle", "chest_waist_min": null, "chest_waist_max": null, "shoulder_waist_min": null, "hip_chest_min": 1.04},
+  {"shape": "inverted_triangle", "chest_waist_min": 1.28, "chest_waist_max": null, "shoulder_waist_min": 0.56, "hip_chest_min": null},
+  {"shape": "trapezoid", "chest_waist_min": 1.14, "chest_waist_max": null, "shoulder_waist_min": null, "hip_chest_min": null},
+  {"shape": "rectangle", "chest_waist_min": null, "chest_waist_max": null, "shoulder_waist_min": null, "hip_chest_min": null}
+]

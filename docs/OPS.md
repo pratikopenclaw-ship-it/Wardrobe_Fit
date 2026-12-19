@@ -23,7 +23,7 @@ backend, worker ── Ollama on the Mac, 192.168.2.111:11434 (home LAN)
 | wardrobe-ts | Tailscale sidecar. Ends HTTPS and passes 443 to nginx |
 | nginx | Shares wardrobe-ts's network. Sends `/api/` to the backend and the rest to the frontend |
 | backend | API |
-| worker | AI tagging, scheduled notifications, wash reminders |
+| worker | AI tagging, body photo analysis, scheduled notifications, wash reminders |
 | image-worker | Rotation and background removal |
 | frontend | Web app |
 | postgres, redis | Database and job queue |
@@ -32,6 +32,7 @@ backend, worker ── Ollama on the Mac, 192.168.2.111:11434 (home LAN)
 |---|---|---|
 | `postgres/` | Database | yes, with `pg_dump` |
 | `uploads/` | Photos | yes |
+| `private/` | Body and face photos. Mounted in backend and worker only | yes, encrypted or at home only |
 | `.env` | Secrets, from the first switch on | yes, in a password manager |
 | `ts-config/`, `ts-state/` | Tailscale config and identity | no |
 | `redis/`, `rembg_models/` | Queue and models | no |
@@ -114,6 +115,8 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 - Keep the Mac's IP fixed in the router. If it changes, update `AI_BASE_URL`.
 - With the Mac asleep or away, photos are saved but tagging fails after a few tries. Use "Re-analyze with AI" on the item later.
 - Body data only goes to local AI: private and Tailscale addresses, `localhost`, `*.ts.net`, and any hostname listed in `AI_LOCAL_HOSTS` in the server's `.env`. With no such address, those features fail instead of using the cloud.
+- Suggestions: rules build the outfits, the AI only ranks them. Without an answer in 25 seconds the rules' order is used. `OUTFIT_ENGINE_ENABLED=false` in `.env` goes back to upstream's AI-built outfits.
+- Body photo analysis waits while the Mac is off and tries again after 5, 10, 20, 40, then every 60 minutes.
 - A cloud endpoint under Settings → AI now gets clothing data only. Wait for Phase 4 all the same, because upstream sends the one `AI_API_KEY` to every endpoint.
 
 ## Problems

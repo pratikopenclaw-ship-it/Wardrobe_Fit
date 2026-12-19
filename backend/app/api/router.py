@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from app.api.analytics import router as analytics_router
 from app.api.auth import router as auth_router
+from app.api.body_profile import router as body_profile_router  # FORK
 from app.api.families import router as families_router
 from app.api.health import router as health_router
 from app.api.images import router as images_router
@@ -36,5 +37,6 @@ api_router.include_router(pairings_router)
 api_router.include_router(notifications_router, prefix="/notifications", tags=["notifications"])
 api_router.include_router(analytics_router)
 api_router.include_router(learning_router)
+api_router.include_router(body_profile_router)  # FORK
 api_router.include_router(outfit_engine_router)  # FORK: swap, undo a rejection
 api_router.include_router(wardrobe_router)  # FORK: occasions, wash rules, laundry

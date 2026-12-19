@@ -95,6 +95,7 @@ services:
       TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-0}
     volumes:
       - wardrobe_data:/data/wardrobe
+      - private_data:/data/private # FORK: body and face photos
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     depends_on:
@@ -146,6 +147,7 @@ services:
       <<: *backend-env
     volumes:
       - wardrobe_data:/data/wardrobe
+      - private_data:/data/private # FORK: body and face photos
     depends_on:
       postgres:
         condition: service_healthy
@@ -179,4 +181,5 @@ volumes:
   postgres_data:
   redis_data:
   wardrobe_data:
+  private_data: # FORK
   rembg_models:

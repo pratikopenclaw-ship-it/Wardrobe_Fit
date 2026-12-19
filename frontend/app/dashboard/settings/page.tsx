@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { Loader2, Save, RotateCcw, Check, Plus, Trash2, ChevronUp, ChevronDown, Server, MapPin, Navigation, Ruler } from 'lucide-react';
+import { Loader2, Save, RotateCcw, Check, Plus, Trash2, ChevronUp, ChevronDown, Server, MapPin, Navigation } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RulesCard } from '@/components/laundry/rules-card'; // FORK
@@ -42,31 +42,6 @@ import { useTranslations } from 'next-intl';
 // Kept out of the catalogs because model names are example input, identical in every locale.
 const EXAMPLE_VISION_MODEL = 'moondream';
 const EXAMPLE_TEXT_MODEL = 'phi3:mini';
-
-const CM_TO_IN = 0.393701;
-const IN_TO_CM = 2.54;
-const KG_TO_LBS = 2.20462;
-const LBS_TO_KG = 0.453592;
-
-function convertMeasurement(value: number, key: string, from: string, to: string): number {
-  if (from === to) return value;
-  const isWeight = key === 'weight';
-  if (from === 'metric' && to === 'imperial') {
-    return Math.round((isWeight ? value * KG_TO_LBS : value * CM_TO_IN) * 10) / 10;
-  }
-  return Math.round((isWeight ? value * LBS_TO_KG : value * IN_TO_CM) * 10) / 10;
-}
-
-const BODY_MEASUREMENT_FIELDS = [
-  { key: 'height', unitMetric: 'cm', unitImperial: 'in', exampleMetric: '178', exampleImperial: '70' },
-  { key: 'weight', unitMetric: 'kg', unitImperial: 'lbs', exampleMetric: '75', exampleImperial: '165' },
-  { key: 'chest', unitMetric: 'cm', unitImperial: 'in', exampleMetric: '96', exampleImperial: '38' },
-  { key: 'waist', unitMetric: 'cm', unitImperial: 'in', exampleMetric: '82', exampleImperial: '32' },
-  { key: 'hips', unitMetric: 'cm', unitImperial: 'in', exampleMetric: '98', exampleImperial: '39' },
-  { key: 'inseam', unitMetric: 'cm', unitImperial: 'in', exampleMetric: '81', exampleImperial: '32' },
-] as const;
-
-const NUMERIC_MEASUREMENT_KEYS: readonly string[] = BODY_MEASUREMENT_FIELDS.map((f) => f.key);
 
 interface EndpointTestResult {
   status: 'connected' | 'error' | 'testing' | null;
@@ -202,42 +177,12 @@ export default function SettingsPage() {
   const [timezone, setTimezone] = useState('UTC');
   const [isGettingLocation, setIsGettingLocation] = useState(false);
 
-  // Body measurements state
-  type UnitSystem = 'metric' | 'imperial';
-  const [measurements, setMeasurements] = useState<Record<string, string>>({});
-  const [measurementsDirty, setMeasurementsDirty] = useState(false);
-  const [unitSystem, setUnitSystem] = useState<UnitSystem>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('wardrowbe_unit_system') as UnitSystem) || 'metric';
-    }
-    return 'metric';
-  });
-  const unitSystemRef = useRef(unitSystem);
-
-  useEffect(() => {
-    unitSystemRef.current = unitSystem;
-  }, [unitSystem]);
-
   useEffect(() => {
     if (userProfile) {
       setLocationName(userProfile.location_name || '');
       setLocationLat(userProfile.location_lat?.toString() || '');
       setLocationLon(userProfile.location_lon?.toString() || '');
       setTimezone(userProfile.timezone || 'UTC');
-
-      if (userProfile.body_measurements) {
-        const initial: Record<string, string> = {};
-        const displayUnitSystem = unitSystemRef.current;
-        for (const [key, value] of Object.entries(userProfile.body_measurements)) {
-          if (NUMERIC_MEASUREMENT_KEYS.includes(key) && typeof value === 'number') {
-            const converted = convertMeasurement(value, key, 'metric', displayUnitSystem);
-            initial[key] = String(converted);
-          } else {
-            initial[key] = String(value);
-          }
-        }
-        setMeasurements(initial);
-      }
     }
   }, [userProfile]);
 
@@ -371,7 +316,7 @@ export default function SettingsPage() {
     timezone !== (userProfile.timezone || 'UTC')
   );
 
-  const isDirty = hasChanges || measurementsDirty || !!hasLocationChanges;
+  const isDirty = hasChanges || !!hasLocationChanges;
 
   useEffect(() => {
     if (!isDirty) return;
@@ -391,58 +336,6 @@ export default function SettingsPage() {
       history.pushState = origPush;
     };
   }, [isDirty]);
-
-  const handleToggleUnits = () => {
-    const newSystem: UnitSystem = unitSystem === 'metric' ? 'imperial' : 'metric';
-    const converted: Record<string, string> = {};
-    for (const [key, value] of Object.entries(measurements)) {
-      const trimmed = value.trim();
-      if (!trimmed) { converted[key] = value; continue; }
-      if (NUMERIC_MEASUREMENT_KEYS.includes(key)) {
-        const num = parseFloat(trimmed);
-        if (!isNaN(num)) {
-          converted[key] = String(convertMeasurement(num, key, unitSystem, newSystem));
-          continue;
-        }
-      }
-      converted[key] = value;
-    }
-    setMeasurements(converted);
-    setUnitSystem(newSystem);
-    localStorage.setItem('wardrowbe_unit_system', newSystem);
-  };
-
-  const handleMeasurementChange = (key: string, value: string) => {
-    setMeasurements((prev) => ({ ...prev, [key]: value }));
-    setMeasurementsDirty(true);
-  };
-
-  const handleSaveMeasurements = async () => {
-    const parsed: Record<string, number | string> = {};
-    for (const [key, value] of Object.entries(measurements)) {
-      const trimmed = value.trim();
-      if (!trimmed) continue;
-      if (NUMERIC_MEASUREMENT_KEYS.includes(key)) {
-        const num = parseFloat(trimmed);
-        if (isNaN(num) || num <= 0) {
-          toast.error(t('body.errors.positiveNumber', { field: t(`body.fields.${key}`) }));
-          return;
-        }
-        parsed[key] = convertMeasurement(num, key, unitSystem, 'metric');
-      } else {
-        parsed[key] = trimmed;
-      }
-    }
-    try {
-      await updateUserProfile.mutateAsync({
-        body_measurements: Object.keys(parsed).length > 0 ? parsed : null,
-      });
-      setMeasurementsDirty(false);
-      toast.success(t('body.saved'));
-    } catch (error) {
-      toast.error(describeError(error, t('body.saveError')));
-    }
-  };
 
   const handleTestEndpoint = async (index: number, url: string) => {
     setEndpointTests((prev) => ({ ...prev, [index]: { status: 'testing' } }));
@@ -678,86 +571,7 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        {/* Body Measurements */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Ruler className="h-5 w-5" />
-              {t('body.title')}
-            </CardTitle>
-            <CardDescription>{t('body.description')}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="flex items-center justify-between">
-              <Label>{t('body.unitSystem')}</Label>
-              <Button variant="outline" size="sm" onClick={handleToggleUnits}>
-                {unitSystem === 'metric' ? t('body.metric') : t('body.imperial')}
-              </Button>
-            </div>
-
-            <div>
-              <Label className="text-muted-foreground mb-3 block">{t('body.bodyLabel')}</Label>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {BODY_MEASUREMENT_FIELDS.map((field) => {
-                  const unit = unitSystem === 'metric' ? field.unitMetric : field.unitImperial;
-                  const placeholder = tc('example', { value: unitSystem === 'metric' ? field.exampleMetric : field.exampleImperial });
-                  return (
-                    <div key={field.key} className="space-y-1">
-                      <Label className="text-sm">{t(`body.fields.${field.key}`)}</Label>
-                      <div className="flex items-center gap-2">
-                        <Input
-                          type="number"
-                          step="0.1"
-                          min="0"
-                          value={measurements[field.key] ?? ''}
-                          onChange={(e) => handleMeasurementChange(field.key, e.target.value)}
-                          placeholder={placeholder}
-                          className="flex-1"
-                        />
-                        <span className="text-sm text-muted-foreground min-w-[2rem] text-center">{unit}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <Label className="text-muted-foreground mb-3 block">{t('body.sizesLabel')}</Label>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {Object.entries({
-                  shirt_size: t('body.sizeFields.shirtSize'),
-                  pants_size: t('body.sizeFields.pantsSize'),
-                  dress_size: t('body.sizeFields.dressSize'),
-                  shoe_size: t('body.sizeFields.shoeSize'),
-                }).map(([key, label]) => (
-                  <div key={key} className="space-y-1">
-                    <Label className="text-sm">{label}</Label>
-                    <Input
-                      value={measurements[key] ?? ''}
-                      onChange={(e) => handleMeasurementChange(key, e.target.value)}
-                      placeholder={t(`body.sizePlaceholders.${key}`)}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {measurementsDirty && (
-              <Button
-                onClick={handleSaveMeasurements}
-                disabled={updateUserProfile.isPending}
-                size="sm"
-              >
-                {updateUserProfile.isPending ? (
-                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{tc('saving')}</>
-                ) : (
-                  <><Save className="mr-2 h-4 w-4" />{t('body.saveMeasurements')}</>
-                )}
-              </Button>
-            )}
-          </CardContent>
-        </Card>
+        {/* FORK: body measurements moved to /dashboard/profile, linked from RulesCard */}
 
         {/* Color Preferences */}
         <Card>

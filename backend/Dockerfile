@@ -40,7 +40,8 @@ COPY . .
 
 # Create non-root user and storage directory
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
-RUN mkdir -p /data/wardrobe /data/uploads && chown -R appuser:appuser /data
+# FORK: /data/private holds body and face photos
+RUN mkdir -p /data/wardrobe /data/uploads /data/private && chown -R appuser:appuser /data
 
 # Entrypoint drops to appuser (remapped to PUID/PGID when set); when the
 # container is started as a non-root uid (e.g. k8s runAsUser) it execs directly

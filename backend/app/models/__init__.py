@@ -1,3 +1,11 @@
+# FORK: body profile and its rules
+from app.models.body import (
+    BodyProfile,
+    BodyShapeRule,
+    ColorPalette,
+    ColorSeasonRule,
+    FitRule,
+)
 from app.models.family import Family, FamilyInvite
 from app.models.identity import UserIdentity
 from app.models.item import ClothingItem, ItemHistory, ItemImage, WashHistory
@@ -45,6 +53,11 @@ __all__ = [
     "OutfitItem",
     "UserFeedback",
     "Notification",
+    "BodyProfile",
+    "BodyShapeRule",
+    "ColorPalette",
+    "ColorSeasonRule",
+    "FitRule",
     "ClimateProfile",
     "ColorRule",
     "OccasionRule",

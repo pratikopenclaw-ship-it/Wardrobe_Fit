@@ -17,6 +17,7 @@ from app.models.user import User
 from app.models.wardrobe import ColorRule, OccasionRule, RejectedCombination, ScoringWeight
 from app.services.item_scorer import get_season
 from app.services.outfit_engine.colors import ColorRules
+from app.services.outfit_engine.personal import PersonalRules, load_personal
 from app.services.weather_service import WeatherData
 from app.utils.garment_vocabulary import ITEM_ROLE, OCCASION_FORMALITY
 from app.utils.timezone import get_user_today
@@ -103,6 +104,7 @@ class EngineContext:
     rejected: set[frozenset[UUID]] = field(default_factory=set)
     item_rejections: Counter[UUID] = field(default_factory=Counter)
     shown: set[frozenset[UUID]] = field(default_factory=set)
+    personal: PersonalRules | None = None
 
 
 async def load_occasion(db: AsyncSession, key: str) -> Occasion:
@@ -152,6 +154,7 @@ async def load_context(
         colors=colors,
         learned=learned or {},
         good_pairs=good_pairs or {},
+        personal=await load_personal(db, user.id),
     )
 
     days = max(int(weights["outfit_repeat_days"]), occasion.top_repeat_days)

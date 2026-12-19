@@ -145,8 +145,8 @@ class Scorer:
             "freshness": sum(v[1] * w for v, w in zip(values, top_weight, strict=True))
             / sum(top_weight),
             "occasion": self._occasion_colour(clothes),
-            "palette": None,
-            "body": None,
+            "palette": context.personal.palette(clothes) if context.personal else None,
+            "body": context.personal.body(clothes) if context.personal else None,
         }
         known = {
             name: value
@@ -231,6 +231,7 @@ def describe(item: ClothingItem) -> str:
 
 def headline(items: Combo) -> str:
     main = [item for item in items if role_of(item) in CORE_ROLES and role_of(item) != "footwear"]
-    main.sort(key=lambda item: role_of(item) == "outer_layer")
+    # Top first, also after a swap changed the order.
+    main.sort(key=lambda item: {"bottom": 1, "outer_layer": 2}.get(role_of(item), 0))
     names = [describe(item) for item in main[:2]]
     return " with ".join(names)[:1].upper() + " with ".join(names)[1:]
