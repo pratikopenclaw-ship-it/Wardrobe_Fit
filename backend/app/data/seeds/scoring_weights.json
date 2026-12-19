@@ -1,0 +1,11 @@
+[
+  {"key": "weather", "value": 25, "description": "Weather and season"},
+  {"key": "harmony", "value": 25, "description": "Colours and patterns that go together"},
+  {"key": "freshness", "value": 20, "description": "Not worn recently, or rarely worn"},
+  {"key": "occasion", "value": 10, "description": "Colours and categories the occasion prefers or avoids"},
+  {"key": "palette", "value": 10, "description": "Your best and avoid colours, tops count most"},
+  {"key": "body", "value": 10, "description": "Fit rules for your body shape"},
+  {"key": "outfit_repeat_days", "value": 14, "description": "Days before the same full outfit may be suggested again"},
+  {"key": "shown_hold_hours", "value": 12, "description": "Hours before an outfit you were only shown may come back"},
+  {"key": "rejected_item_factor", "value": 0.85, "description": "Score factor per rejection of an item for that occasion"}
+]

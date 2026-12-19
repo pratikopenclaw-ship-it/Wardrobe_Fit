@@ -28,6 +28,7 @@ export interface OccasionRule {
   notes: string | null;
   position: number;
   is_active: boolean;
+  top_repeat_days: number;
 }
 
 export type OccasionRuleEdits = Partial<Omit<OccasionRule, 'key' | 'name' | 'parent' | 'position'>>;

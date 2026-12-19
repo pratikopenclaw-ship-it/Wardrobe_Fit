@@ -59,6 +59,8 @@ import { ClothingTypeValue, CurrentWeather, Item, Outfit, SuggestRequest } from 
 import { useWeather } from '@/lib/hooks/use-weather';
 import { toast } from 'sonner'; // FORK
 import { useSubmitFeedback } from '@/lib/hooks/use-outfits'; // FORK
+import { EngineNote } from '@/components/outfit-engine/engine-note'; // FORK
+import { SwapButton, useSwapItem } from '@/components/outfit-engine/swap-button'; // FORK
 import { usePreferences } from '@/lib/hooks/use-preferences';
 import { cn, formatShortDate } from '@/lib/utils';
 import { TempUnit, formatTemp, displayValue, toF, toCelsius } from '@/lib/temperature';
@@ -281,6 +283,8 @@ function OutfitCard({
   t,
   onAccept,
   onReject,
+  onSwap, // FORK
+  swappingId,
   showActions = true,
   badgeLabel,
 }: {
@@ -290,10 +294,13 @@ function OutfitCard({
   t: Translator;
   onAccept?: () => void;
   onReject?: () => void;
+  onSwap?: (itemId: string) => void; // FORK
+  swappingId?: string | null;
   showActions?: boolean;
   badgeLabel?: string;
 }) {
   const typeLabel = useTypeLabel();
+  const tl = useTranslations('laundry.engine'); // FORK
   return (
     <Card className="overflow-hidden flex flex-col h-full">
       <div className="bg-gradient-to-r from-primary/10 to-primary/5 p-4 border-b">
@@ -327,11 +334,11 @@ function OutfitCard({
           {outfit.items.map((item) => {
             const isBase = !!baseItemId && item.id === baseItemId;
             return (
+              <div key={item.id} className="relative">{/* FORK: holds the swap button */}
               <Link
-                key={item.id}
                 href={`/dashboard/wardrobe?item=${item.id}`}
                 className={cn(
-                  'group relative rounded-xl border overflow-hidden bg-muted/30 hover:shadow-md transition-all',
+                  'group relative block rounded-xl border overflow-hidden bg-muted/30 hover:shadow-md transition-all',
                   isBase && 'border-primary/60 ring-2 ring-primary/20'
                 )}
               >
@@ -366,6 +373,15 @@ function OutfitCard({
                   )}
                 </div>
               </Link>
+              {onSwap && !isBase && (
+                <SwapButton
+                  name={item.name || typeLabel(item.type)}
+                  busy={swappingId === item.id}
+                  disabled={!!swappingId}
+                  onClick={() => onSwap(item.id)}
+                />
+              )}
+              </div>
             );
           })}
         </div>
@@ -384,7 +400,7 @@ function OutfitCard({
                 size="sm"
                 onClick={onReject}
                 className="h-8 px-2.5 text-muted-foreground hover:text-destructive"
-                aria-label={t('dismissOutfit')}
+                aria-label={tl('reject')} // FORK
               >
                 <ThumbsDown className="h-4 w-4" />
               </Button>
@@ -392,7 +408,7 @@ function OutfitCard({
             {onAccept && (
               <Button size="sm" onClick={onAccept} className="gap-1.5 text-xs h-8">
                 <ThumbsUp className="h-3.5 w-3.5" />
-                {t('options.chooseThis')}
+                {tl('wear')}{/* FORK */}
               </Button>
             )}
           </div>
@@ -413,6 +429,8 @@ function OutfitResultsView({
   onToggleCompareAll,
   onAccept,
   onReject,
+  onSwap, // FORK
+  swappingId,
   onTryAnother,
   onNewRequest,
   t,
@@ -427,11 +445,14 @@ function OutfitResultsView({
   onToggleCompareAll: () => void;
   onAccept: (outfit?: Outfit) => void;
   onReject: (outfit?: Outfit) => void;
+  onSwap: (outfit: Outfit, itemId: string) => void; // FORK
+  swappingId: string | null;
   onTryAnother: () => void;
   onNewRequest: () => void;
   t: Translator;
 }) {
   const locale = useLocale();
+  const tl = useTranslations('laundry.engine'); // FORK
   const conditionLabel = useWeatherConditionLabel();
   const occasionLabel = useOccasionLabel();
   const currentOutfit = outfits[activeOptionIndex] || outfits[0];
@@ -524,6 +545,8 @@ function OutfitResultsView({
                 badgeLabel={t('options.optionNumber', { number: idx + 1 })}
                 onAccept={() => onAccept(opt)}
                 onReject={() => onReject(opt)}
+                onSwap={(itemId) => onSwap(opt, itemId)} // FORK
+                swappingId={swappingId}
                 showActions={true}
               />
             ))}
@@ -546,6 +569,8 @@ function OutfitResultsView({
             badgeLabel={outfits.length > 1 ? t('options.optionNumber', { number: activeOptionIndex + 1 }) : undefined}
             onAccept={() => onAccept(currentOutfit)}
             onReject={() => onReject(currentOutfit)}
+            onSwap={(itemId) => onSwap(currentOutfit, itemId)} // FORK
+            swappingId={swappingId}
             showActions={false}
           />
 
@@ -557,14 +582,15 @@ function OutfitResultsView({
             </Button>
             <Button size="lg" onClick={() => onAccept(currentOutfit)} className="gap-2">
               <ThumbsUp className="h-4 w-4" />
-              {t('loveIt')}
+              {tl('wear')}{/* FORK */}
             </Button>
-            <Button variant="ghost" size="lg" onClick={() => onReject(currentOutfit)} className="px-3" aria-label={t('dismissOutfit')}>
+            <Button variant="ghost" size="lg" onClick={() => onReject(currentOutfit)} className="px-3" aria-label={tl('reject')}>
               <ThumbsDown className="h-4 w-4" />
             </Button>
           </div>
         </div>
       )}
+      {currentOutfit && <EngineNote outfit={currentOutfit} />}{/* FORK */}
     </div>
   );
 }
@@ -646,7 +672,8 @@ function SuggestContent() {
       }
 
       const result = await api.post<Outfit[]>('/outfits/suggest-options', request);
-      setOutfits(result);
+      // FORK: keeps an outfit that an undo brought back in the meantime
+      setOutfits((previous) => [...previous, ...result]);
       setActiveOptionIndex(0);
     } catch (err) {
       setError(describeError(err, t('error')));
@@ -656,49 +683,55 @@ function SuggestContent() {
     }
   };
 
-  // FORK: accepting does not count as wearing, so ask, and log it through the feedback endpoint
-  const [acceptedId, setAcceptedId] = useState<string | null>(null);
-  const tl = useTranslations('laundry.suggest');
+  // FORK: one tap accepts the outfit and logs the wear
+  const tl = useTranslations('laundry.engine');
   const submitFeedback = useSubmitFeedback();
-  const handleWore = () => {
-    if (!acceptedId) return;
-    applySessionToken(session);
-    submitFeedback.mutate(
-      { outfitId: acceptedId, feedback: { worn: true } },
-      {
-        onSuccess: () => {
-          toast.success(tl('logged'));
-          setAcceptedId(null);
-        },
-        onError: () => toast.error(tl('logError')),
-      },
-    );
-  };
+  const { swap, swappingId } = useSwapItem((swapped) =>
+    setOutfits((previous) => previous.map((o) => (o.id === swapped.id ? swapped : o))),
+  );
 
   const handleAccept = async (targetOutfit?: Outfit) => {
     const outfitToAccept = targetOutfit || outfits[activeOptionIndex];
-    if (!outfitToAccept) return;
+    if (!outfitToAccept || submitFeedback.isPending) return;
 
     applySessionToken(session);
 
     try {
-      await api.post(`/outfits/${outfitToAccept.id}/accept`);
-      // Every look was already persisted, so the ones left over are marked skipped rather
-      // than rejected: rejecting would auto-exclude their items from today's suggestions,
-      // and those items mostly overlap with the outfit just accepted.
-      await discardAlternatives(outfits, outfitToAccept.id);
-      setAcceptedId(outfitToAccept.id); // FORK
-      setOutfits([]);
-      setSelectedOccasion(null);
+      await submitFeedback.mutateAsync({
+        outfitId: outfitToAccept.id,
+        feedback: { accepted: true, worn: true },
+      });
     } catch (err) {
-      console.error('Accept error:', err);
+      console.error('Wear error:', err);
+      toast.error(describeError(err, tl('wearError')));
+      return;
     }
+    // Every look was already persisted, so the ones left over are marked skipped, not rejected.
+    await discardAlternatives(outfits, outfitToAccept.id);
+    toast.success(tl('logged'));
+    setOutfits([]);
+    setSelectedOccasion(null);
   };
 
   const handleTryAnother = async () => {
     await discardAlternatives(outfits);
     setOutfits([]);
     handleGenerate();
+  };
+
+  // FORK: a rejection is for good, so a failed one keeps the outfit and a done one can be undone
+  const undoReject = async (outfit: Outfit) => {
+    applySessionToken(session);
+    try {
+      const restored = await api.delete<Outfit>(`/outfits/${outfit.id}/rejection`);
+      setOutfits((previous) => [restored, ...previous]);
+      setActiveOptionIndex(0);
+      setSelectedOccasion(restored.occasion);
+      toast.success(tl('undone'));
+    } catch (err) {
+      console.error('Undo error:', err);
+      toast.error(describeError(err, tl('undoError')));
+    }
   };
 
   const handleReject = async (targetOutfit?: Outfit) => {
@@ -711,16 +744,18 @@ function SuggestContent() {
       await api.post(`/outfits/${outfitToReject.id}/reject`);
     } catch (err) {
       console.error('Reject error:', err);
+      toast.error(describeError(err, tl('rejectError')));
+      return;
     }
+    toast(tl('rejected'), {
+      duration: 10000,
+      action: { label: tl('undo'), onClick: () => undoReject(outfitToReject) },
+    });
 
     const remaining = outfits.filter((o) => o.id !== outfitToReject.id);
-    if (remaining.length > 0) {
-      setOutfits(remaining);
-      setActiveOptionIndex((prev) => Math.min(prev, remaining.length - 1));
-    } else {
-      setOutfits([]);
-      handleGenerate();
-    }
+    setOutfits(remaining);
+    setActiveOptionIndex((prev) => Math.max(0, Math.min(prev, remaining.length - 1)));
+    if (remaining.length === 0) handleGenerate();
   };
 
   const handleNewRequest = async () => {
@@ -752,21 +787,6 @@ function SuggestContent() {
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>{error}</AlertDescription>
         </Alert>
-      )}
-
-      {/* FORK */}
-      {acceptedId && outfits.length === 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
-          <p className="text-sm">{tl('saved')}</p>
-          <div className="flex gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setAcceptedId(null)}>
-              {tl('dismiss')}
-            </Button>
-            <Button size="sm" onClick={handleWore} disabled={submitFeedback.isPending}>
-              {tl('wore')}
-            </Button>
-          </div>
-        </div>
       )}
 
       {outfits.length === 0 ? (
@@ -925,6 +945,8 @@ function SuggestContent() {
           baseItemId={selectedItem?.id}
           onAccept={handleAccept}
           onReject={handleReject}
+          onSwap={swap} // FORK
+          swappingId={swappingId}
           onTryAnother={handleTryAnother}
           onNewRequest={handleNewRequest}
           t={t}

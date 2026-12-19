@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
@@ -42,6 +43,7 @@ function OccasionForm({ rule, onDone }: { rule: OccasionRule; onDone: () => void
     preferred_color_families: rule.preferred_color_families,
     avoid_color_families: rule.avoid_color_families,
     notes: rule.notes ?? '',
+    top_repeat_days: rule.top_repeat_days,
   });
   const set = (edits: OccasionRuleEdits) => setDraft((previous) => ({ ...previous, ...edits }));
 
@@ -109,6 +111,24 @@ function OccasionForm({ rule, onDone }: { rule: OccasionRule; onDone: () => void
               ))}
           </SelectContent>
         </Select>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor={`repeat-${rule.key}`}>{t('topRepeat')}</Label>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Input
+            id={`repeat-${rule.key}`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={60}
+            className="w-20"
+            value={draft.top_repeat_days ?? 0}
+            onChange={(e) =>
+              set({ top_repeat_days: Math.min(60, Math.max(0, Math.trunc(Number(e.target.value)) || 0)) })
+            }
+          />
+          {t('topRepeatUnit')}
+        </div>
       </div>
       <div className="space-y-2">
         <Label htmlFor={`notes-${rule.key}`}>{t('notes')}</Label>

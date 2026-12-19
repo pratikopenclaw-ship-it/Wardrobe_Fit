@@ -10,6 +10,7 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.config import get_settings  # FORK
 from app.models.item import ClothingItem, ItemStatus
 from app.models.learning import ItemPairScore, UserLearningProfile
 from app.models.outfit import (
@@ -34,6 +35,7 @@ from app.services.item_scorer import (
     stays_above_hot_threshold,
     temperature_band,
 )
+from app.services.outfit_engine.service import suggest  # FORK
 from app.services.suggestion_cache import pop_suggestion, push_suggestions
 from app.services.wash_rules import LIFECYCLE_STATUSES  # FORK
 from app.services.weather_service import (
@@ -784,7 +786,10 @@ class RecommendationService:
         scheduled_date: date | None = None,
     ) -> list[Outfit]:
         # Guard first so deferral is unconditional, before any location/weather work.
-        require_internal_ai("text")
+        # FORK: our engine needs no AI, so only upstream's path is guarded
+        use_engine = get_settings().outfit_engine_enabled
+        if not use_engine:
+            require_internal_ai("text")
 
         exclude_items = exclude_items or []
         include_items = include_items or []
@@ -796,7 +801,10 @@ class RecommendationService:
         use_cache = not exclude_items and not single_outfit
 
         # Auto-exclude today's rejected items for this occasion
-        rejected_ids = await self._get_today_rejected_item_ids(user, occasion)
+        # FORK: the engine blocks the rejected combination instead of all its items
+        rejected_ids = (
+            set() if use_engine else await self._get_today_rejected_item_ids(user, occasion)
+        )
         if rejected_ids:
             exclude_items = list(set(exclude_items) | rejected_ids)
             logger.info(f"Auto-excluding {len(rejected_ids)} rejected items for user {user.id}")
@@ -832,6 +840,20 @@ class RecommendationService:
                     "Could not fetch weather data. Please try again or provide weather manually.",
                     code="WEATHER_UNAVAILABLE",
                 ) from e
+
+        # FORK: rules build and score the outfits, the LLM only re-ranks them (spec §5)
+        if use_engine:
+            return await suggest(
+                self,
+                user,
+                occasion,
+                weather,
+                exclude_items,
+                include_items,
+                source,
+                1 if single_outfit else count,
+                scheduled_date,
+            )
 
         preferences = user.preferences
         hot_day = stays_above_hot_threshold(weather, preferences)

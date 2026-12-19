@@ -41,6 +41,7 @@ from app.services.ai_service import AIDisabledError
 from app.services.external_outfit_service import ExternalOutfitService
 from app.services.item_service import ItemService
 from app.services.learning_service import LearningService
+from app.services.outfit_engine.service import forget_rejection, record_rejection  # FORK
 from app.services.outfit_service import (
     OutfitListFilters,
     OutfitService,
@@ -188,6 +189,9 @@ class OutfitResponse(BaseModel):
     palette: list[str] | None = None
     notes: str | None = None
     highlights: list[str] | None = None
+    # FORK: who ranked it (local, cloud or rules), and why fewer outfits than asked came out
+    engine: str | None = None
+    limits: list[str] = Field(default_factory=list)
     weather: dict | None = None
     items: list[OutfitItemResponse]
     feedback: FeedbackSummary | None = None
@@ -431,6 +435,7 @@ def outfit_to_response(
                 sum(r.rating for r in outfit.family_ratings) / family_rating_count
             )
 
+    raw = outfit.ai_raw_response if isinstance(outfit.ai_raw_response, dict) else {}  # FORK
     return OutfitResponse(
         id=outfit.id,
         occasion=outfit.occasion,
@@ -447,6 +452,8 @@ def outfit_to_response(
         palette=outfit.palette,
         notes=outfit.notes,
         highlights=highlights,
+        engine=raw.get("_engine"),  # FORK
+        limits=raw.get("_limits") or [],  # FORK
         weather=outfit.weather_data,
         items=items,
         feedback=feedback_summary,
@@ -828,6 +835,7 @@ async def accept_outfit(
     outfit = await get_outfit_awaiting_response(db, outfit_id, current_user.id)
     outfit.status = OutfitStatus.accepted
     outfit.responded_at = datetime.utcnow()
+    await forget_rejection(db, outfit)  # FORK
     await db.commit()
 
     return outfit_to_response(
@@ -844,6 +852,7 @@ async def reject_outfit(
     outfit = await get_outfit_awaiting_response(db, outfit_id, current_user.id)
     outfit.status = OutfitStatus.rejected
     outfit.responded_at = datetime.utcnow()
+    await record_rejection(db, outfit)  # FORK: never suggest this combination again
     await db.commit()
 
     await clear_suggestions(current_user.id, outfit.occasion)
@@ -920,6 +929,8 @@ async def submit_feedback(
         feedback.accepted = request.accepted
         outfit.status = OutfitStatus.accepted if request.accepted else OutfitStatus.rejected
         outfit.responded_at = datetime.utcnow()
+        # FORK
+        await (forget_rejection if request.accepted else record_rejection)(db, outfit)
 
     if request.rating is not None:
         feedback.rating = request.rating

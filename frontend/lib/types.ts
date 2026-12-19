@@ -379,6 +379,8 @@ export interface Outfit {
   palette: string[] | null;
   notes: string | null;
   highlights: string[] | null;
+  engine?: string | null; // FORK
+  limits?: string[]; // FORK
   weather: WeatherData | null;
   items: OutfitItem[];
   feedback: FeedbackSummary | null;

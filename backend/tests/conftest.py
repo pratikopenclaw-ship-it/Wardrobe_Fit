@@ -126,6 +126,18 @@ def _restore_app_logger():
     logger.handlers = saved_handlers
 
 
+# FORK: upstream's tests describe its LLM-built outfits. Ours ask for `outfit_engine`.
+@pytest.fixture(autouse=True)
+def _upstream_outfits(request, monkeypatch):
+    uses_engine = "outfit_engine" in request.fixturenames
+    monkeypatch.setattr(get_settings(), "outfit_engine_enabled", uses_engine)
+
+
+@pytest.fixture
+def outfit_engine():
+    """Marks a test that runs with our outfit engine on."""
+
+
 @pytest_asyncio.fixture(autouse=True)
 async def _clear_rate_limits():
     settings = get_settings()

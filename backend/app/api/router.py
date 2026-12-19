@@ -10,6 +10,7 @@ from app.api.images import router as images_router
 from app.api.items import router as items_router
 from app.api.learning import router as learning_router
 from app.api.notifications import router as notifications_router
+from app.api.outfit_engine import router as outfit_engine_router  # FORK
 from app.api.outfits import router as outfits_router
 from app.api.pairings import router as pairings_router
 from app.api.preferences import router as preferences_router
@@ -35,4 +36,5 @@ api_router.include_router(pairings_router)
 api_router.include_router(notifications_router, prefix="/notifications", tags=["notifications"])
 api_router.include_router(analytics_router)
 api_router.include_router(learning_router)
+api_router.include_router(outfit_engine_router)  # FORK: swap, undo a rejection
 api_router.include_router(wardrobe_router)  # FORK: occasions, wash rules, laundry

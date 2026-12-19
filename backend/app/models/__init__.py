@@ -14,7 +14,15 @@ from app.models.schedule import Schedule
 from app.models.user import User
 
 # FORK: occasion, wash and region tables, imported so Alembic and relationships see them
-from app.models.wardrobe import ClimateProfile, OccasionRule, WardrobeSettings, WashRule
+from app.models.wardrobe import (
+    ClimateProfile,
+    ColorRule,
+    OccasionRule,
+    RejectedCombination,
+    ScoringWeight,
+    WardrobeSettings,
+    WashRule,
+)
 
 __all__ = [
     "Family",
@@ -38,7 +46,10 @@ __all__ = [
     "UserFeedback",
     "Notification",
     "ClimateProfile",
+    "ColorRule",
     "OccasionRule",
+    "RejectedCombination",
+    "ScoringWeight",
     "WardrobeSettings",
     "WashRule",
 ]

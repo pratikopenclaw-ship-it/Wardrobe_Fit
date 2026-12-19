@@ -41,6 +41,7 @@ class OccasionResponse(BaseModel):
     notes: str | None
     position: int
     is_active: bool
+    top_repeat_days: int
 
 
 class OccasionUpdate(BaseModel):
@@ -55,6 +56,7 @@ class OccasionUpdate(BaseModel):
     avoid_color_families: ColorFamilyList | None = None
     notes: str | None = Field(None, max_length=500)
     is_active: bool | None = None
+    top_repeat_days: int | None = Field(None, ge=0, le=60)
 
 
 class WashRuleResponse(BaseModel):

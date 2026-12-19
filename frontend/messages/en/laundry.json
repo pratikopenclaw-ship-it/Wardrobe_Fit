@@ -45,13 +45,6 @@
     "looksGood": "Looks good",
     "none": "Not set"
   },
-  "suggest": {
-    "wore": "I wore this",
-    "saved": "Outfit accepted. Are you wearing it?",
-    "logged": "Wear logged for every item.",
-    "logError": "Could not log the wear.",
-    "dismiss": "Not yet"
-  },
   "categories": {
     "top": "Top",
     "bottom": "Bottom",
@@ -96,7 +89,9 @@
     "avoidColors": "Avoid these colours",
     "notes": "Notes",
     "edit": "Edit {name}",
-    "add": "Add a type"
+    "add": "Add a type",
+    "topRepeat": "Same top again after",
+    "topRepeatUnit": "days (0 = no limit)"
   },
   "washSettings": {
     "title": "Washing",
@@ -109,5 +104,31 @@
     "limit": "Wears for {name}",
     "careFor": "Care for {name}",
     "effective": "{count, plural, =0 {never} one {# wear here} other {# wears here}}"
+  },
+  "engine": {
+    "wear": "Wear this",
+    "logged": "Enjoy! The wear is logged for every item.",
+    "wearError": "Could not log the wear.",
+    "reject": "Never suggest this outfit again",
+    "rejected": "You won't see this outfit again.",
+    "rejectError": "Could not reject the outfit.",
+    "undo": "Undo",
+    "undone": "The outfit is back.",
+    "undoError": "Could not undo.",
+    "swap": "Swap {name}",
+    "swapError": "Could not swap the item.",
+    "fewer": "Fewer than three outfits this time",
+    "by": {
+      "local": "Built by your rules, ranked by your own AI",
+      "cloud": "Built by your rules, ranked by cloud AI",
+      "rules": "Built and ranked by your rules, without AI"
+    },
+    "limits": {
+      "top_repeat": "Some tops were worn too recently for this occasion.",
+      "outfit_repeat": "Some outfits were worn in the last two weeks.",
+      "rejected": "Some outfits were rejected by you.",
+      "shown": "You have seen the others today already.",
+      "wardrobe": "Your clean clothes make no more outfits for this occasion and weather."
+    }
   }
 }

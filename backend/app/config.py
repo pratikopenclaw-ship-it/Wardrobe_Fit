@@ -98,6 +98,8 @@ class Settings(BaseSettings):
     ai_base_url: str = Field(default="")
     # FORK: extra hostnames, comma-separated, that personal data may be sent to (ai_privacy.py)
     ai_local_hosts: str = Field(default="")
+    # FORK: our rules engine builds the outfits; false goes back to upstream's LLM-built ones
+    outfit_engine_enabled: bool = Field(default=True)
     ai_api_key: str | None = Field(default=None)
     ai_vision_model: str = Field(default="gpt-4o")  # comma-separated for model rotation
     ai_text_model: str = Field(default="gpt-4o")  # comma-separated for model rotation

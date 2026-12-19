@@ -1,0 +1,22 @@
+[
+  {"family": "black", "is_neutral": true, "goes_with": [], "clashes_with": []},
+  {"family": "white", "is_neutral": true, "goes_with": [], "clashes_with": []},
+  {"family": "gray", "is_neutral": true, "goes_with": [], "clashes_with": []},
+  {"family": "navy", "is_neutral": true, "goes_with": [], "clashes_with": []},
+  {"family": "brown", "is_neutral": true, "goes_with": [], "clashes_with": []},
+  {"family": "tan", "is_neutral": true, "goes_with": [], "clashes_with": []},
+  {"family": "beige", "is_neutral": true, "goes_with": [], "clashes_with": []},
+  {"family": "cream", "is_neutral": true, "goes_with": [], "clashes_with": []},
+  {"family": "silver", "is_neutral": true, "goes_with": [], "clashes_with": []},
+  {"family": "blue", "is_neutral": false, "goes_with": ["light-blue", "orange", "yellow", "gold", "burgundy", "olive", "purple", "pink"], "clashes_with": []},
+  {"family": "light-blue", "is_neutral": false, "goes_with": ["blue", "burgundy", "olive", "pink", "orange", "purple"], "clashes_with": []},
+  {"family": "red", "is_neutral": false, "goes_with": ["gold", "blue", "green"], "clashes_with": ["pink", "orange", "purple", "burgundy"]},
+  {"family": "burgundy", "is_neutral": false, "goes_with": ["gold", "olive", "pink", "blue", "light-blue", "green"], "clashes_with": ["red", "orange"]},
+  {"family": "pink", "is_neutral": false, "goes_with": ["burgundy", "olive", "blue", "light-blue", "green", "purple"], "clashes_with": ["red", "orange"]},
+  {"family": "green", "is_neutral": false, "goes_with": ["gold", "yellow", "olive", "burgundy", "pink", "red"], "clashes_with": ["orange"]},
+  {"family": "olive", "is_neutral": false, "goes_with": ["orange", "yellow", "burgundy", "light-blue", "green", "gold", "pink", "blue"], "clashes_with": ["purple"]},
+  {"family": "yellow", "is_neutral": false, "goes_with": ["blue", "green", "olive", "orange", "purple", "gold"], "clashes_with": []},
+  {"family": "orange", "is_neutral": false, "goes_with": ["blue", "light-blue", "olive", "yellow", "gold"], "clashes_with": ["red", "pink", "green", "burgundy", "purple"]},
+  {"family": "purple", "is_neutral": false, "goes_with": ["gold", "yellow", "blue", "light-blue", "pink"], "clashes_with": ["red", "orange", "olive"]},
+  {"family": "gold", "is_neutral": false, "goes_with": ["red", "burgundy", "green", "blue", "purple", "yellow", "olive", "orange"], "clashes_with": []}
+]

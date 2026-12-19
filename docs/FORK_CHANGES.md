@@ -30,3 +30,9 @@ New files of our own do not need a row. Mark changes in code with `# FORK:` or `
 | 2026-12-19 | 2 | `backend/app/services/export_service.py` | No measurements in the export | The file is made for outside assistants |
 | 2026-12-19 | 2 | `frontend/messages/*/errors.json` | `AI_LOCAL_ONLY` | Upstream checks need every error code |
 | 2026-12-19 | 2 | `backend/tests/` (10 files) | Pass a privacy class; the export has no measurements | Follow the changes above |
+| 2026-12-19 | 2 | `backend/app/services/recommendation_service.py` | `generate_recommendations` hands over to `services/outfit_engine/` once the weather is known; `OUTFIT_ENGINE_ENABLED=false` brings upstream's path back | SPEC §5: rules build, the LLM only re-ranks |
+| 2026-12-19 | 2 | `backend/app/api/outfits.py`, `backend/app/api/router.py` | Rejecting stores the combination, accepting removes it; `engine` and `limits` in the response; our router | SPEC §5 repeat rules |
+| 2026-12-19 | 2 | `backend/app/config.py`, `backend/app/models/__init__.py` | `OUTFIT_ENGINE_ENABLED`; register our models | Switch for the line above |
+| 2026-12-19 | 2 | `backend/tests/conftest.py` | The engine is off unless a test asks for `outfit_engine` | Upstream's tests describe its LLM-built outfits |
+| 2026-12-19 | 2 | `frontend/app/dashboard/suggest/page.tsx`, `frontend/lib/types.ts` | Wear in one tap, reject with undo, swap button, engine note | SPEC §5 step 6 |
+| 2026-12-19 | 2 | `frontend/messages/*/errors.json` | `NO_OUTFIT_LEFT`, `NO_SWAP_LEFT` | Upstream checks need every error code |

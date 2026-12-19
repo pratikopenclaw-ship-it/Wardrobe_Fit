@@ -45,13 +45,6 @@
     "looksGood": "Passt so",
     "none": "Nicht gesetzt"
   },
-  "suggest": {
-    "wore": "Das trage ich",
-    "saved": "Outfit angenommen. Trägst du es?",
-    "logged": "Für jedes Teil wurde einmal Tragen gezählt.",
-    "logError": "Das Tragen konnte nicht gespeichert werden.",
-    "dismiss": "Noch nicht"
-  },
   "categories": {
     "top": "Oberteil",
     "bottom": "Unterteil",
@@ -96,7 +89,9 @@
     "avoidColors": "Diese Farben meiden",
     "notes": "Notizen",
     "edit": "{name} bearbeiten",
-    "add": "Typ hinzufügen"
+    "add": "Typ hinzufügen",
+    "topRepeat": "Gleiches Oberteil wieder nach",
+    "topRepeatUnit": "Tagen (0 = keine Grenze)"
   },
   "washSettings": {
     "title": "Waschen",
@@ -109,5 +104,31 @@
     "limit": "Tragelimit für {name}",
     "careFor": "Pflege für {name}",
     "effective": "{count, plural, =0 {nie} one {hier #-mal} other {hier #-mal}}"
+  },
+  "engine": {
+    "wear": "Ziehe ich an",
+    "logged": "Viel Spaß! Das Tragen ist für alle Teile eingetragen.",
+    "wearError": "Das Tragen konnte nicht eingetragen werden.",
+    "reject": "Dieses Outfit nie wieder vorschlagen",
+    "rejected": "Dieses Outfit siehst du nicht mehr.",
+    "rejectError": "Das Outfit konnte nicht abgelehnt werden.",
+    "undo": "Rückgängig",
+    "undone": "Das Outfit ist wieder da.",
+    "undoError": "Das ließ sich nicht rückgängig machen.",
+    "swap": "{name} tauschen",
+    "swapError": "Das Teil konnte nicht getauscht werden.",
+    "fewer": "Diesmal weniger als drei Outfits",
+    "by": {
+      "local": "Nach deinen Regeln erstellt, von deiner eigenen KI sortiert",
+      "cloud": "Nach deinen Regeln erstellt, von Cloud-KI sortiert",
+      "rules": "Nach deinen Regeln erstellt und sortiert, ohne KI"
+    },
+    "limits": {
+      "top_repeat": "Einige Oberteile wurden für diesen Anlass erst kürzlich getragen.",
+      "outfit_repeat": "Einige Outfits wurden in den letzten zwei Wochen getragen.",
+      "rejected": "Einige Outfits hast du abgelehnt.",
+      "shown": "Die anderen hast du heute schon gesehen.",
+      "wardrobe": "Deine sauberen Sachen ergeben für diesen Anlass und dieses Wetter keine weiteren Outfits."
+    }
   }
 }
