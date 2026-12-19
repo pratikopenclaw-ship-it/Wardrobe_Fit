@@ -144,7 +144,7 @@ If E5 works: **Part 1 is done.** 🎉
 ```
 cd ~/Documents/Projects/Wardrowbe_Fit
 git init
-git remote add origin https://github.com/YOUR_GITHUB_NAME/wardrowbe.git
+git remote add origin https://github.com/pratikopenclaw-ship-it/wardrowbe.git
 git remote add upstream https://github.com/Anyesh/wardrowbe.git
 git fetch origin
 git checkout -t origin/main
