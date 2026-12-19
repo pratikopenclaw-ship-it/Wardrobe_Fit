@@ -1,0 +1,23 @@
+[
+  {"key": "zalando", "name": "Zalando", "country": "DE", "search_url": "https://www.zalando.de/herren/?q={query}", "categories": ["western", "footwear"]},
+  {"key": "about-you", "name": "About You", "country": "DE", "search_url": "https://en.aboutyou.de/search?term={query}", "categories": ["western", "footwear"]},
+  {"key": "hm-de", "name": "H&M", "country": "DE", "search_url": "https://www2.hm.com/de_de/search-results.html?q={query}", "categories": ["western", "footwear"]},
+  {"key": "uniqlo-de", "name": "Uniqlo", "country": "DE", "search_url": "https://www.uniqlo.com/de/de/search?q={query}", "categories": ["western"]},
+  {"key": "zara-de", "name": "Zara", "country": "DE", "search_url": "https://www.zara.com/de/de/search?searchTerm={query}&section=MAN", "categories": ["western", "footwear"]},
+  {"key": "c-and-a", "name": "C&A", "country": "DE", "search_url": "https://www.c-and-a.com/de/de/shop/search?q={query}", "categories": ["western", "footwear"]},
+  {"key": "peek-cloppenburg", "name": "Peek & Cloppenburg", "country": "DE", "search_url": "https://www.peek-cloppenburg.de/de/search?q={query}", "categories": ["western", "footwear"]},
+  {"key": "amazon-de", "name": "Amazon.de", "country": "DE", "search_url": "https://www.amazon.de/s?k={query}", "categories": ["western", "ethnic", "footwear"]},
+  {"key": "myntra", "name": "Myntra", "country": "IN", "search_url": "https://www.myntra.com/x?rawQuery={query}", "categories": ["western", "ethnic", "footwear"]},
+  {"key": "ajio", "name": "Ajio", "country": "IN", "search_url": "https://www.ajio.com/search/?text={query}", "categories": ["western", "ethnic", "footwear"]},
+  {"key": "tata-cliq", "name": "Tata CLiQ", "country": "IN", "search_url": "https://www.tatacliq.com/search/?searchCategory=all&text={query}", "categories": ["western", "ethnic", "footwear"]},
+  {"key": "nykaa-fashion", "name": "Nykaa Fashion", "country": "IN", "search_url": "https://www.nykaafashion.com/catalogsearch/result/?q={query}", "categories": ["western", "ethnic", "footwear"]},
+  {"key": "amazon-in", "name": "Amazon.in", "country": "IN", "search_url": "https://www.amazon.in/s?k={query}", "categories": ["western", "ethnic", "footwear"]},
+  {"key": "manyavar", "name": "Manyavar", "country": "IN", "search_url": "https://www.manyavar.com/en-in/search?q={query}", "categories": ["ethnic"]},
+  {"key": "fabindia", "name": "Fabindia", "country": "IN", "search_url": "https://www.fabindia.com/search?q={query}", "categories": ["ethnic"]},
+  {"key": "louis-philippe", "name": "Louis Philippe", "country": "IN", "search_url": "https://louisphilippe.abfrl.in/c/search?search_query={query}", "categories": ["western", "footwear"]},
+  {"key": "van-heusen", "name": "Van Heusen", "country": "IN", "search_url": "https://vanheusenindia.abfrl.in/c/search?search_query={query}", "categories": ["western"]},
+  {"key": "allen-solly", "name": "Allen Solly", "country": "IN", "search_url": "https://allensolly.abfrl.in/c/search?search_query={query}", "categories": ["western"]},
+  {"key": "raymond", "name": "Raymond", "country": "IN", "search_url": "https://myraymond.com/search?q={query}", "categories": ["western"]},
+  {"key": "uniqlo-in", "name": "Uniqlo", "country": "IN", "search_url": "https://www.uniqlo.com/in/en/search?q={query}", "categories": ["western"]},
+  {"key": "hm-in", "name": "H&M", "country": "IN", "search_url": "https://www2.hm.com/en_in/search-results.html?q={query}", "categories": ["western", "footwear"]}
+]

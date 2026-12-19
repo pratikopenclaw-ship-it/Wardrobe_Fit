@@ -19,6 +19,9 @@ from app.models.notification import Notification, NotificationSettings
 from app.models.outfit import FamilyOutfitRating, Outfit, OutfitItem, UserFeedback
 from app.models.preference import UserPreference
 from app.models.schedule import Schedule
+
+# FORK: gap report, stores and reuse
+from app.models.shopping import Essential, PaletteCategory, ReuseSnooze, Store
 from app.models.user import User
 
 # FORK: occasion, wash and region tables, imported so Alembic and relationships see them
@@ -33,6 +36,10 @@ from app.models.wardrobe import (
 )
 
 __all__ = [
+    "Essential",
+    "PaletteCategory",
+    "ReuseSnooze",
+    "Store",
     "Family",
     "FamilyInvite",
     "User",

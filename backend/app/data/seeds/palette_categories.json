@@ -1,0 +1,6 @@
+[
+  {"key": "shirts", "name": "Shirts", "types": ["shirt"], "formality": "smart-casual", "colors": ["black", "white", "gray", "navy", "blue", "light-blue", "burgundy", "pink", "green", "olive", "purple", "beige", "cream"]},
+  {"key": "trousers", "name": "Trousers", "types": ["pants"], "formality": "smart-casual", "colors": ["black", "gray", "navy", "olive", "brown", "tan", "beige", "cream"]},
+  {"key": "knitwear", "name": "Knitwear", "types": ["sweater", "cardigan"], "formality": "smart-casual", "colors": ["black", "white", "gray", "navy", "blue", "light-blue", "red", "burgundy", "green", "olive", "yellow", "orange", "purple", "brown", "tan", "beige", "cream"]},
+  {"key": "kurtas", "name": "Kurtas", "types": ["kurta", "kurta-set"], "formality": "smart-casual", "colors": ["black", "white", "gray", "navy", "blue", "light-blue", "red", "burgundy", "pink", "green", "olive", "yellow", "orange", "purple", "brown", "tan", "beige", "cream"]}
+]

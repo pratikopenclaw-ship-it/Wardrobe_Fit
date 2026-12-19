@@ -7,5 +7,10 @@
   {"key": "body", "value": 10, "description": "Fit rules for your body shape"},
   {"key": "outfit_repeat_days", "value": 14, "description": "Days before the same full outfit may be suggested again"},
   {"key": "shown_hold_hours", "value": 12, "description": "Hours before an outfit you were only shown may come back"},
-  {"key": "rejected_item_factor", "value": 0.85, "description": "Score factor per rejection of an item for that occasion"}
+  {"key": "rejected_item_factor", "value": 0.85, "description": "Score factor per rejection of an item for that occasion"},
+  {"key": "min_harmony", "value": 0.45, "description": "Colour score an outfit needs to count in the gap report"},
+  {"key": "coverage_min", "value": 5, "description": "Outfits an occasion should have at least"},
+  {"key": "reuse_min_outfits", "value": 2, "description": "An item in fewer outfits than this may be a reuse candidate"},
+  {"key": "reuse_idle_days", "value": 120, "description": "Days without a wear before an item may be a reuse candidate"},
+  {"key": "reuse_snooze_days", "value": 90, "description": "Days an item you keep stays off the reuse list"}
 ]

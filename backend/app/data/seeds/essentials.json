@@ -1,0 +1,19 @@
+[
+  {"key": "white-shirt", "name": "White shirt", "types": ["shirt"], "subtype": null, "colors": ["white"], "pattern": null, "formality": "business-casual"},
+  {"key": "light-blue-shirt", "name": "Light blue shirt", "types": ["shirt"], "subtype": null, "colors": ["light-blue"], "pattern": null, "formality": "business-casual"},
+  {"key": "navy-blazer", "name": "Navy blazer", "types": ["blazer"], "subtype": null, "colors": ["navy"], "pattern": null, "formality": "business-casual"},
+  {"key": "grey-trousers", "name": "Grey trousers", "types": ["pants"], "subtype": null, "colors": ["gray"], "pattern": null, "formality": "business-casual"},
+  {"key": "indigo-jeans", "name": "Dark indigo jeans", "types": ["jeans"], "subtype": null, "colors": ["navy"], "pattern": null, "formality": "smart-casual"},
+  {"key": "beige-chinos", "name": "Beige chinos", "types": ["pants"], "subtype": "chinos", "colors": ["beige", "tan", "cream"], "pattern": null, "formality": "smart-casual"},
+  {"key": "white-t-shirt", "name": "Plain white T-shirt", "types": ["t-shirt"], "subtype": null, "colors": ["white"], "pattern": "solid", "formality": "casual"},
+  {"key": "navy-t-shirt", "name": "Plain navy T-shirt", "types": ["t-shirt"], "subtype": null, "colors": ["navy"], "pattern": "solid", "formality": "casual"},
+  {"key": "white-sneakers", "name": "White sneakers", "types": ["sneakers"], "subtype": null, "colors": ["white"], "pattern": null, "formality": "smart-casual"},
+  {"key": "brown-shoes", "name": "Brown leather shoes", "types": ["shoes", "boots"], "subtype": null, "colors": ["brown", "tan"], "pattern": null, "formality": "business-casual"},
+  {"key": "black-shoes", "name": "Black formal shoes", "types": ["shoes"], "subtype": null, "colors": ["black"], "pattern": null, "formality": "formal"},
+  {"key": "brown-belt", "name": "Brown belt", "types": ["belt"], "subtype": null, "colors": ["brown", "tan"], "pattern": null, "formality": "smart-casual"},
+  {"key": "black-belt", "name": "Black belt", "types": ["belt"], "subtype": null, "colors": ["black"], "pattern": null, "formality": "smart-casual"},
+  {"key": "kurta-set", "name": "Neutral kurta set", "types": ["kurta-set"], "subtype": null, "colors": ["beige", "cream", "white", "tan", "navy", "gray"], "pattern": null, "formality": "smart-casual"},
+  {"key": "nehru-jacket", "name": "Nehru jacket", "types": ["nehru-jacket", "bandhgala"], "subtype": null, "colors": [], "pattern": null, "formality": "business-casual"},
+  {"key": "wedding-set", "name": "Ethnic set for weddings", "types": ["sherwani", "kurta-set"], "subtype": null, "colors": [], "pattern": null, "formality": "very-formal"},
+  {"key": "winter-coat", "name": "Winter coat", "types": ["coat"], "subtype": null, "colors": [], "pattern": null, "formality": "smart-casual"}
+]
