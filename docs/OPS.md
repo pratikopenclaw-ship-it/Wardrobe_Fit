@@ -74,9 +74,11 @@ Until 19 December 2026 the app ran upstream images from `/mnt/ssd1/appdata/wardr
 
 ## Deploying
 
-Commit and push to `main`, then run `./scripts/deploy.sh` on the Mac. It asks for the server's sudo password once.
+Commit and push to `main`, back up the database, then run the deploy commands from `CLAUDE.md` (Commands) on the server.
 
-It checks that everything is committed and pushed, pulls on the server, builds, starts, migrates, restarts nginx and checks health. If the build fails, the running app is not touched. If a migration fails, the new containers are already running, so fix it or go back.
+Or run `./scripts/deploy.sh` on the Mac. It does the same over SSH and asks for the server's sudo password once.
+
+The script checks that everything is committed and pushed, pulls on the server, builds, starts, migrates, restarts nginx and checks health. If the build fails, the running app is not touched. If a migration fails, the new containers are already running, so fix it or go back.
 
 `deploy.sh` overwrites `compose.yml` on the server. Change `deploy/docker-compose.build.yml` in the repo instead.
 
