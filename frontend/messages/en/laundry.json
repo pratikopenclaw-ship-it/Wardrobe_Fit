@@ -337,5 +337,87 @@
       "ethnic": "Ethnic",
       "footwear": "Shoes"
     }
+  },
+  "check": {
+    "title": "Shop check",
+    "subtitle": "Take a photo in the shop and find out if it's worth buying.",
+    "take": "Take a photo",
+    "retake": "Take another",
+    "choose": "Choose a photo",
+    "yourPhoto": "Your photo",
+    "showsMe": "I'm in this photo",
+    "showsMeOn": "Only your Mac reads it. It never goes to the cloud.",
+    "showsMeOff": "Your Mac reads it, or the cloud when the Mac is off. Turn this on for mirror photos.",
+    "price": "Price (optional)",
+    "size": "Size (optional)",
+    "badPrice": "Enter a number, such as 59.90.",
+    "submit": "Check it",
+    "error": "That did not work. Please try again.",
+    "loadError": "Could not load your checks.",
+    "reading": "Looking at the photo. This usually takes less than 30 seconds.",
+    "whatIsIt": "What is it?",
+    "noAi": "No AI answered. Say what it is, and the rules do the rest.",
+    "macAsleepPrivate": "Your Mac is off or asleep, and this photo goes nowhere else. Say what it is, and the rules do the rest.",
+    "unreadable": "The AI could not tell what this is. Say what it is, and the rules do the rest.",
+    "readAgain": "Read the photo again",
+    "getVerdict": "Get the verdict",
+    "correct": "Something wrong? Correct it",
+    "delete": "Delete this check",
+    "pick": "Choose",
+    "unsure": "Not sure",
+    "fields": {
+      "type": "Type",
+      "primary_color": "Main colour",
+      "pattern": "Pattern",
+      "formality": "Formality",
+      "fit": "Fit"
+    },
+    "verdict": {
+      "buy": "Buy",
+      "maybe": "Maybe",
+      "skip": "Skip"
+    },
+    "state": {
+      "reading": "Reading",
+      "needs_tags": "Needs your help",
+      "done": "Done"
+    },
+    "engine": {
+      "local": "Read by your Mac, judged by the rules",
+      "cloud": "Read by the cloud, judged by the rules",
+      "rules": "Described by you, judged by the rules"
+    },
+    "unknownItem": "Unknown item",
+    "itemName": "{type}, {color}",
+    "for": "For:",
+    "against": "Against:",
+    "reasons": {
+      "duplicate": "{count, plural, one {You own one that looks the same.} other {You own # that look the same.}}",
+      "nothing_like_it": "You own nothing that looks the same.",
+      "outfits": "{count, plural, one {Makes # new outfit possible.} other {Makes # new outfits possible.}}",
+      "few_outfits": "{count, plural, one {Makes only # new outfit possible.} other {Makes only # new outfits possible.}}",
+      "no_outfits": "Makes no new outfit with what you own.",
+      "completes": "{count, plural, one {Completes # outfit that has no shoes yet.} other {Completes # outfits that have no shoes yet.}}",
+      "shoes_covered": "You already have shoes for these occasions.",
+      "accessory": "An accessory, so it doesn't change how many outfits you have.",
+      "gap": "Fills a gap in your wardrobe.",
+      "color_best": "The colour suits you.",
+      "color_neutral": "A neutral colour that goes with a lot.",
+      "color_other": "The colour is not one of your best, but not one to avoid.",
+      "color_avoid": "This colour is on your list to avoid.",
+      "color_avoid_far": "This colour is on your list to avoid, but it is not near your face."
+    },
+    "youOwn": "You already own",
+    "newOutfits": "New outfits",
+    "fills": "Fills",
+    "costPerWear": "Cost per wear",
+    "cost": "About {cost}: {price} over {count} wears a year",
+    "fit": "Fit for your body shape",
+    "bought": "Bought it, add to wardrobe",
+    "boughtWithPhoto": "Bought it, add with a new photo",
+    "boughtWithPhotoHint": "You are in this photo, so the wardrobe needs one of just the item.",
+    "added": "Added to your wardrobe",
+    "inWardrobe": "See it in your wardrobe",
+    "earlier": "Earlier checks"
   }
 }

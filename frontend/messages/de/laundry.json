@@ -337,5 +337,87 @@
       "ethnic": "Indisch",
       "footwear": "Schuhe"
     }
+  },
+  "check": {
+    "title": "Kaufberater",
+    "subtitle": "Mach im Laden ein Foto und finde heraus, ob sich der Kauf lohnt.",
+    "take": "Foto machen",
+    "retake": "Neues Foto",
+    "choose": "Foto auswählen",
+    "yourPhoto": "Dein Foto",
+    "showsMe": "Ich bin auf dem Foto",
+    "showsMeOn": "Nur dein Mac liest es. Es geht nie in die Cloud.",
+    "showsMeOff": "Dein Mac liest es, oder die Cloud, wenn der Mac aus ist. Für Spiegelfotos einschalten.",
+    "price": "Preis (optional)",
+    "size": "Größe (optional)",
+    "badPrice": "Gib eine Zahl ein, zum Beispiel 59,90.",
+    "submit": "Prüfen",
+    "error": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    "loadError": "Deine Prüfungen konnten nicht geladen werden.",
+    "reading": "Das Foto wird gelesen. Das dauert meist weniger als 30 Sekunden.",
+    "whatIsIt": "Was ist es?",
+    "noAi": "Keine KI hat geantwortet. Gib an, was es ist, den Rest machen die Regeln.",
+    "macAsleepPrivate": "Dein Mac ist aus oder schläft, und dieses Foto geht nirgendwo anders hin. Gib an, was es ist, den Rest machen die Regeln.",
+    "unreadable": "Die KI konnte nicht erkennen, was das ist. Gib es an, den Rest machen die Regeln.",
+    "readAgain": "Foto noch einmal lesen",
+    "getVerdict": "Ergebnis anzeigen",
+    "correct": "Stimmt etwas nicht? Korrigieren",
+    "delete": "Diese Prüfung löschen",
+    "pick": "Auswählen",
+    "unsure": "Nicht sicher",
+    "fields": {
+      "type": "Art",
+      "primary_color": "Hauptfarbe",
+      "pattern": "Muster",
+      "formality": "Formalität",
+      "fit": "Passform"
+    },
+    "verdict": {
+      "buy": "Kaufen",
+      "maybe": "Vielleicht",
+      "skip": "Lassen"
+    },
+    "state": {
+      "reading": "Wird gelesen",
+      "needs_tags": "Braucht deine Hilfe",
+      "done": "Fertig"
+    },
+    "engine": {
+      "local": "Vom Mac gelesen, von den Regeln bewertet",
+      "cloud": "Von der Cloud gelesen, von den Regeln bewertet",
+      "rules": "Von dir beschrieben, von den Regeln bewertet"
+    },
+    "unknownItem": "Unbekanntes Teil",
+    "itemName": "{type}, {color}",
+    "for": "Dafür:",
+    "against": "Dagegen:",
+    "reasons": {
+      "duplicate": "{count, plural, one {Du hast schon eins, das gleich aussieht.} other {Du hast schon #, die gleich aussehen.}}",
+      "nothing_like_it": "Du hast nichts, das gleich aussieht.",
+      "outfits": "{count, plural, one {Macht # neues Outfit möglich.} other {Macht # neue Outfits möglich.}}",
+      "few_outfits": "{count, plural, one {Macht nur # neues Outfit möglich.} other {Macht nur # neue Outfits möglich.}}",
+      "no_outfits": "Ergibt mit deinen Sachen kein neues Outfit.",
+      "completes": "{count, plural, one {Vervollständigt # Outfit, dem noch Schuhe fehlen.} other {Vervollständigt # Outfits, denen noch Schuhe fehlen.}}",
+      "shoes_covered": "Für diese Anlässe hast du schon Schuhe.",
+      "accessory": "Ein Accessoire, es ändert also nichts an der Zahl deiner Outfits.",
+      "gap": "Füllt eine Lücke in deinem Kleiderschrank.",
+      "color_best": "Die Farbe steht dir.",
+      "color_neutral": "Eine neutrale Farbe, die zu vielem passt.",
+      "color_other": "Die Farbe gehört nicht zu deinen besten, ist aber auch keine zum Meiden.",
+      "color_avoid": "Diese Farbe willst du eher meiden.",
+      "color_avoid_far": "Diese Farbe willst du eher meiden, sie ist aber nicht nah am Gesicht."
+    },
+    "youOwn": "Hast du schon",
+    "newOutfits": "Neue Outfits",
+    "fills": "Füllt",
+    "costPerWear": "Kosten pro Tragen",
+    "cost": "Etwa {cost}: {price} bei {count} Mal Tragen im Jahr",
+    "fit": "Passform für deine Körperform",
+    "bought": "Gekauft, in den Kleiderschrank",
+    "boughtWithPhoto": "Gekauft, mit neuem Foto hinzufügen",
+    "boughtWithPhotoHint": "Du bist auf diesem Foto, deshalb braucht der Kleiderschrank eines nur vom Kleidungsstück.",
+    "added": "Zum Kleiderschrank hinzugefügt",
+    "inWardrobe": "Im Kleiderschrank ansehen",
+    "earlier": "Frühere Prüfungen"
   }
 }

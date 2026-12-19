@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Shirt,
+  ScanSearch, // FORK
   Sparkles,
   Plus,
   TrendingUp,
@@ -591,6 +592,7 @@ function FamilyFeedCard() {
 
 function QuickActionsCard() {
   const t = useTranslations('dashboard');
+  const tNav = useTranslations('nav'); // FORK
   const aiUiEnabled = useAiUiEnabled();
 
   return (
@@ -614,6 +616,13 @@ function QuickActionsCard() {
             </Link>
           </Button>
         )}
+        {/* FORK */}
+        <Button asChild variant="outline" className="w-full justify-start">
+          <Link href="/dashboard/check">
+            <ScanSearch className="mr-2 h-4 w-4" />
+            {tNav('shopCheck')}
+          </Link>
+        </Button>
       </CardContent>
     </Card>
   );

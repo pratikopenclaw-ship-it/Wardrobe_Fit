@@ -102,6 +102,7 @@ export const queryKeys = {
     essentials: ['shopping', 'essentials'] as const,
     stores: ['shopping', 'stores'] as const,
   },
+  storeChecks: ['store-checks'] as const,
   bodyProfile: ['body-profile'] as const,
   occasionRules: ['occasion-rules'] as const,
   washRules: ['wash-rules'] as const,
