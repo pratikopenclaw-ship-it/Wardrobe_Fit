@@ -36,7 +36,7 @@ CATEGORY (required, pick one; activewear only for clothes made for sport):
 
 COLORS (required): 1-4 colours that cover the item, biggest first. For each give the visible hex value, a short name, a family from the PRIMARY_COLOR list and its share in percent. The shares add up to 100.
 
-OCCASIONS (pick all that suit):
+OCCASIONS (pick only those this garment is a typical choice for, not every one where it is possible; gym is for sportswear):
 <<OCCASIONS>>
 
 CARE (optional, only when the fabric or a care label makes it clear, otherwise null):

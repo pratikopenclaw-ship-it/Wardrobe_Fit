@@ -450,6 +450,7 @@ async def tag_item_image(
                 item,
                 tags.garment,
                 await WashPolicy.load(db, item.user_id),
+                list(await db.scalars(select(OccasionRule))),
                 may_set=lambda field, current, value: _ai_may_set(
                     field, current, value, replace=replace, kept=kept
                 ),

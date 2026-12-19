@@ -4,16 +4,17 @@ Model output is untrusted: every value is checked on its own, so one bad value i
 rest is kept.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from pydantic import BaseModel, Field, field_validator
 
 from app.models.item import ClothingItem
+from app.models.wardrobe import OccasionRule
 from app.services.garment_colors import parse_color_details, sync_color_details
 from app.services.wash_rules import WashPolicy
 from app.utils.garment_vocabulary import OCCASIONS
-from app.utils.wardrobe_vocabulary import CARE, CATEGORIES, category_for
+from app.utils.wardrobe_vocabulary import CARE, CATEGORIES, FORMALITY_LEVELS, category_for
 
 if TYPE_CHECKING:
     from app.services.ai_service import ClothingTags
@@ -116,10 +117,29 @@ def resolve_category(item_type: str | None, seen: str | None) -> str | None:
     return derived
 
 
+def fitting_occasions(
+    item: ClothingItem, suggested: Iterable[str], rules: Iterable[OccasionRule]
+) -> list[str]:
+    """The suggested occasions whose own rule allows the item, e.g. no jeans for the gym."""
+    by_key = {rule.key: rule for rule in rules}
+    level = FORMALITY_LEVELS.get(item.formality or "")
+
+    def fits(rule: OccasionRule | None) -> bool:
+        return (
+            rule is not None
+            and item.type not in rule.excluded_types
+            and (item.category is None or item.category in rule.allowed_categories)
+            and (level is None or rule.formality_min <= level <= rule.formality_max)
+        )
+
+    return [key for key in suggested if fits(by_key.get(key))]
+
+
 def apply_garment_tags(
     item: ClothingItem,
     garment: GarmentTags,
     policy: WashPolicy,
+    rules: Iterable[OccasionRule],
     *,
     may_set: Callable[[str, Any, Any], bool],
 ) -> None:
@@ -127,8 +147,9 @@ def apply_garment_tags(
     category = resolve_category(item.type, garment.category)
     if may_set("category", item.category, category):
         item.category = category
-    if may_set("occasions", item.occasions, garment.occasions):
-        item.occasions = garment.occasions
+    occasions = fitting_occasions(item, garment.occasions, rules)
+    if may_set("occasions", item.occasions, occasions):
+        item.occasions = occasions
     # A photo rarely shows how to wash something, so a guess may only ask for more care than the
     # rule does: a blazer must not end up in the machine because the model said so.
     rule_care = policy.evaluate(item.type, item.subtype, item.category).care

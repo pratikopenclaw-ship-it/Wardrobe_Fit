@@ -7,10 +7,15 @@ from unittest.mock import patch
 import pytest
 
 from app.models.item import ClothingItem
-from app.models.wardrobe import WashRule
+from app.models.wardrobe import OccasionRule, WashRule
 from app.services.ai_service import AIService, AIUnusableResponseError
 from app.services.garment_colors import parse_color_details, sync_color_details
-from app.services.garment_tags import GarmentTags, apply_garment_tags, resolve_category
+from app.services.garment_tags import (
+    GarmentTags,
+    apply_garment_tags,
+    fitting_occasions,
+    resolve_category,
+)
 from app.services.wash_rules import WashPolicy
 from app.utils.wardrobe_vocabulary import load_seed
 
@@ -166,9 +171,32 @@ async def test_only_active_occasions_are_offered():
     assert "office, haldi\n" in prompt and "sangeet" not in prompt and "<<" not in prompt
 
 
+def _occasion_rules():
+    columns = OccasionRule.__table__.columns.keys()
+    return [
+        OccasionRule(**{k: v for k, v in row.items() if k in columns})
+        for row in load_seed("occasions")
+    ]
+
+
+@pytest.mark.parametrize(
+    "fields,kept",
+    [
+        ({"type": "jeans", "category": "bottom", "formality": "casual"}, ["daily"]),
+        ({"type": "shirt", "category": "top", "formality": "smart-casual"}, ["daily", "office"]),
+        ({"type": "shorts", "category": "bottom", "formality": "smart-casual"}, ["daily"]),
+        ({"type": "leggings", "category": "activewear", "formality": "casual"}, ["daily", "gym"]),
+        ({"type": "unknown"}, ["daily", "office", "gym"]),
+    ],
+)
+def test_suggested_occasions_must_fit_their_own_rule(fields, kept):
+    suggested = ["daily", "office", "gym", "moon"]
+    assert fitting_occasions(ClothingItem(**fields), suggested, _occasion_rules()) == kept
+
+
 def _apply(item, garment, allowed=True):
     policy = WashPolicy([WashRule(**row) for row in load_seed("wash_rules")], Decimal(1))
-    apply_garment_tags(item, garment, policy, may_set=lambda *_: allowed)
+    apply_garment_tags(item, garment, policy, _occasion_rules(), may_set=lambda *_: allowed)
     return item
 
 
