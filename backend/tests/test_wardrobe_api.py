@@ -105,7 +105,7 @@ async def test_send_by_hand_take_out_and_wash(api, db_session, test_user):
     await api("POST", "/laundry/send", item_ids=[coat], sent=False)
     assert (await api("GET", "/laundry"))["dry_clean"] == []
     await api("POST", "/laundry/send", item_ids=[coat])
-    washed = await api("POST", f"/items/{coat}/wash")
+    washed = await api("POST", f"/items/{coat}/wash", notes="by hand")
     assert (washed["wardrobe_status"], washed["sent_to_laundry"]) == ("clean", False)
     assert washed["wears_left"] is None
 
