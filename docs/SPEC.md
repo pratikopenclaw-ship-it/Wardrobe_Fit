@@ -25,7 +25,7 @@ Rule: **extend, don't rewrite.** Reuse Wardrowbe's items, outfits, wear history,
 |---|---|---|
 | Vision (tag clothes, read body/face photo, in-store photo) | `qwen3-vl:8b-instruct` (default). Upgrade option: `qwen3-vl:30b` (MoE, about 14–16 GB) | Ollama on MacBook Pro M4 Pro, 32 GB |
 | Text (ranking, explanations, gap report wording) | `qwen2.5:14b` (already installed) | Same Mac |
-| Fallback when the Mac is asleep | Ollama Cloud direct API (`https://ollama.com/v1`, `OLLAMA_API_KEY`), vision model e.g. `qwen3-vl:235b`. Verify the current name via `https://ollama.com/api/tags` | Internet |
+| Fallback when the Mac is asleep | Ollama Cloud direct API (`https://ollama.com/v1`, `OLLAMA_API_KEY`), vision model `gemma4:31b` (`qwen3-vl:235b` was retired in June 2026). Used by the in-store check (§11) only; wardrobe photos wait for the Mac. Verify the current name via `https://ollama.com/api/tags` | Internet |
 | Last-resort fallback | Rules engine only (no LLM): colour and formality matching | Server |
 
 Connection: `AI_BASE_URL=http://<mac-tailscale-name>:11434/v1`. The Mac's Ollama must listen on the Tailscale interface (`OLLAMA_HOST=0.0.0.0`) and be firewalled to the tailnet.
@@ -154,7 +154,7 @@ Settings: `active_region` = DE now. Allow viewing both, with DE first until the 
 ## 11. In-store check ("should I buy this?")
 
 Flow on the phone: camera → photo of the item (plus optional price and size) → result in under 30 s when the Mac is online.
-1. Vision-tag the photo (same schema as §3). Privacy class `garment`.
+1. Vision-tag the photo (same schema as §3). Privacy class `garment`, or `personal` when the "I'm in this photo" switch is on (mirror photos): local AI only, and buying then needs a photo of the item alone. If no AI answers, the user picks type and colour and the rules do the rest.
 2. Compute:
    - **Duplicate check:** existing items with the same subcategory and a similar colour (ΔE < 10 in Lab). Show thumbnails.
    - **New outfits unlocked:** simulate adding the item and count new valid outfits per occasion.

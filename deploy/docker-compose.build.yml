@@ -115,6 +115,9 @@ services:
     environment:
       <<: *backend-env
       TRUSTED_PROXY_COUNT: "2"
+      # Cloud fallback of the in-store check, off without a key
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
+      AI_CLOUD_VISION_MODEL: ${AI_CLOUD_VISION_MODEL:-gemma4:31b}
     volumes:
       - ./uploads:/data/uploads
       - ./private:/data/private  # body and face photos

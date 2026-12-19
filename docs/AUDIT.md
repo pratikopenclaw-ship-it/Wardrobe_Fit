@@ -18,7 +18,7 @@ Paths are shortened: `models/`, `api/`, `services/`, `workers/`, `data/` are und
 | §8 Gap analysis | missing | Only a "more tops than bottoms" hint in Analytics |
 | §9 Reuse candidates | missing | Archive with a reason is the closest |
 | §10 Stores | missing | Nothing |
-| §11 In-store check | missing | Photo tagging can be reused |
+| §11 In-store check | missing → built in Phase 4 | Own page, Mac first, then cloud, then by hand. Photos of you stay local |
 
 The details below describe upstream before our changes. What we changed is in `FORK_CHANGES.md`.
 

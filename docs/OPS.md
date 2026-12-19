@@ -22,7 +22,7 @@ backend, worker ── Ollama on the Mac, 192.168.2.111:11434 (home LAN)
 |---|---|
 | wardrobe-ts | Tailscale sidecar. Ends HTTPS and passes 443 to nginx |
 | nginx | Shares wardrobe-ts's network. Sends `/api/` to the backend and the rest to the frontend |
-| backend | API |
+| backend | API, and reading the photos of the shop check |
 | worker | AI tagging, body photo analysis, scheduled notifications, wash reminders |
 | image-worker | Rotation and background removal |
 | frontend | Web app |
@@ -32,7 +32,7 @@ backend, worker ── Ollama on the Mac, 192.168.2.111:11434 (home LAN)
 |---|---|---|
 | `postgres/` | Database | yes, with `pg_dump` |
 | `uploads/` | Photos | yes |
-| `private/` | Body and face photos. Mounted in backend and worker only | yes, encrypted or at home only |
+| `private/` | Body, face and shop check photos. Mounted in backend and worker only | yes, encrypted or at home only |
 | `.env` | Secrets, from `.env.example` | yes, in a password manager |
 | `ts-config/`, `ts-state/` | Tailscale config and identity | no |
 | `redis/`, `rembg_models/` | Queue and models | no |
@@ -103,7 +103,17 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 - Body data only goes to local AI: private and Tailscale addresses, `localhost`, `*.ts.net`, and any hostname listed in `AI_LOCAL_HOSTS` in the server's `.env`. With no such address, those features fail instead of using the cloud.
 - Suggestions: rules build the outfits, the AI only ranks them. Without an answer in 25 seconds the rules' order is used. `OUTFIT_ENGINE_ENABLED=false` in `.env` goes back to upstream's AI-built outfits.
 - Body photo analysis waits while the Mac is off and tries again after 5, 10, 20, 40, then every 60 minutes.
-- A cloud endpoint under Settings → AI now gets clothing data only. Wait for Phase 4 all the same, because upstream sends the one `AI_API_KEY` to every endpoint.
+- Keys: `AI_API_KEY` only goes to `AI_BASE_URL` and local addresses, `OLLAMA_API_KEY` only to `https://ollama.com`. Any other address added under Settings → AI gets no key.
+
+## Shop check
+
+- Switch the cloud fallback on: create a key at `https://ollama.com/settings/keys`, put it into the server's `.env` as `OLLAMA_API_KEY=...`, then `sudo docker compose up -d backend` and `sudo docker compose restart nginx`. Without a key only the Mac is asked.
+- Order: the Mac (a 3 second test, then up to 45 seconds), the cloud (up to 40 seconds), then you pick type and colour. Every result says who read the photo.
+- Photos with "I'm in this photo" switched on only go to the Mac. Nothing can tell whether the switch was forgotten.
+- A cloud error 404 or 410 means that the model is gone. Pick another one with vision from `https://ollama.com/api/tags` and set `AI_CLOUD_VISION_MODEL`.
+- The photos are in `private/`, next to the body photos. They stay until you delete the check.
+- The verdict counts points: a twin in the wardrobe −4, no new outfit −2, a colour to avoid near the face −2, a bad fit or shoes for occasions that have some −1, enough new outfits +2, a gap filled +2, a best colour or a good fit +1. From 2 it says Buy, from −1 down Skip.
+- Limits are rows in `scoring_weights`: `duplicate_delta_e`, `check_min_outfits` and `wears_...` (expected wears a year, for the cost per wear).
 
 ## Gaps and reuse
 
