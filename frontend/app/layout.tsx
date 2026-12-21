@@ -25,6 +25,8 @@ export const metadata: Metadata = {
       { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
     ],
   },
+  // FORK: full screen from the iPhone home screen (spec §1)
+  appleWebApp: { capable: true, title: 'Wardrowbe', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {
@@ -32,6 +34,11 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: 'cover', // FORK: lets the bottom bar keep clear of the home indicator
+  themeColor: [ // FORK
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+  ],
 };
 
 export default async function RootLayout({

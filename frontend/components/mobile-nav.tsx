@@ -22,8 +22,9 @@ export function MobileNav() {
     { name: t('settings'), href: '/dashboard/settings', icon: Settings },
   ].filter((item) => aiUiEnabled || !isAiRoute(item.href));
 
+  // FORK: pb keeps the bar clear of the iPhone home indicator in the home screen app
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background lg:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden">
       <div className="flex h-16 items-center justify-around">
         {navigation.map((item) => {
           const isActive = item.href === '/dashboard'
