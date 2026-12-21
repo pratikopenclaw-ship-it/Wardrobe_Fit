@@ -1,0 +1,2 @@
+# Every night at 02:00 UTC, then a check of what was written. Output: docker compose logs backup
+0 2 * * * /scripts/backup.sh > /proc/1/fd/1 2>&1 && /scripts/restore.sh check > /proc/1/fd/1 2>&1

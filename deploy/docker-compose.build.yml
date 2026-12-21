@@ -110,6 +110,28 @@ services:
       - wardrobe_net
     restart: unless-stopped
 
+  # Nightly backup to BACKUP_DIR, for example the NAS. Scripts: src/scripts/{backup,restore}.sh
+  backup:
+    image: wardrobe-backup:local
+    build: ./src/deploy/backup
+    environment:
+      PGHOST: postgres
+      PGUSER: wardrobe
+      PGDATABASE: wardrobe
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+    volumes:
+      - ./src/scripts:/scripts:ro
+      - ${BACKUP_DIR:-./backups}:/backup
+      - ./uploads:/data/uploads
+      - ./private:/data/private
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - wardrobe_net
+    restart: unless-stopped
+
   backend:
     <<: *backend-image
     environment:
