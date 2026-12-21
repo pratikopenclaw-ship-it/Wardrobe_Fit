@@ -62,4 +62,4 @@ The full product spec is in `docs/SPEC.md`. Read it before any feature work. If 
   sudo docker compose exec -T backend alembic upgrade head
   sudo docker compose restart nginx
   ```
-- Backup: `./scripts/backup.sh` / restore: `./scripts/restore.sh` (Phase 5)
+- Backup (on the server, nightly by itself): `sudo docker compose exec backup /scripts/backup.sh`. Check: `... /scripts/restore.sh check`. Restore: see `docs/OPS.md` → Backups

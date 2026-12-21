@@ -52,3 +52,7 @@ New files of our own do not need a row. Mark changes in code with `# FORK:` or `
 | 2026-12-19 | 4 | `backend/app/api/router.py`, `backend/app/models/__init__.py` | Our router and model | SPEC §11 |
 | 2026-12-19 | 4 | `frontend/app/dashboard/page.tsx`, `frontend/components/{sidebar,mobile-sidebar}.tsx`, `frontend/messages/*/nav.json` | Shop check button and entry | SPEC §11. The phone's bottom bar is full |
 | 2026-12-19 | 4 | `frontend/lib/hooks/query-keys.ts`, `frontend/messages/*/errors.json` | One query key, four `STORE_CHECK_` codes | Upstream checks need every error code |
+| 2026-12-21 | 5 | `backend/app/workers/notifications.py` | The 07:00 job sends the outfit made at 22:00 (`pregenerated_outfit`) | SPEC §2: the morning push needs no AI |
+| 2026-12-21 | 5 | `backend/app/workers/worker.py` | Cron entry for `pregenerate_outfits` | SPEC §2, §5 |
+| 2026-12-21 | 5 | `deploy/docker-compose.build.yml`, `deploy/.env.example` | `backup` service, `BACKUP_DIR`, `BACKUP_KEEP` | SPEC §1 backups |
+| 2026-12-21 | 5 | `frontend/app/layout.tsx`, `frontend/app/dashboard/layout.tsx`, `frontend/components/mobile-nav.tsx` | Full screen on iPhone, room for the home indicator | SPEC §1 PWA |

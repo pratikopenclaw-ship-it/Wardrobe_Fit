@@ -23,17 +23,18 @@ backend, worker ── Ollama on the Mac, 192.168.2.111:11434 (home LAN)
 | wardrobe-ts | Tailscale sidecar. Ends HTTPS and passes 443 to nginx |
 | nginx | Shares wardrobe-ts's network. Sends `/api/` to the backend and the rest to the frontend |
 | backend | API, and reading the photos of the shop check |
-| worker | AI tagging, body photo analysis, scheduled notifications, wash reminders |
+| worker | AI tagging, body photo analysis, tomorrow's outfit at 22:00, scheduled notifications, wash reminders |
+| backup | Nightly backup at 02:00 UTC to `BACKUP_DIR`, then a restore check |
 | image-worker | Rotation and background removal |
 | frontend | Web app |
 | postgres, redis | Database and job queue |
 
 | Path in `/mnt/ssd1/appdata/Wardrobe_Fit/` | Content | Back up? |
 |---|---|---|
-| `postgres/` | Database | yes, with `pg_dump` |
-| `uploads/` | Photos | yes |
-| `private/` | Body, face and shop check photos. Mounted in backend and worker only | yes, encrypted or at home only |
-| `.env` | Secrets, from `.env.example` | yes, in a password manager |
+| `postgres/` | Database | nightly, by the backup service |
+| `uploads/` | Photos | nightly |
+| `private/` | Body, face and shop check photos. Mounted in backend, worker and backup only | nightly, to the NAS at home only |
+| `.env` | Secrets, from `.env.example` | by hand, in a password manager. Never into the backup |
 | `ts-config/`, `ts-state/` | Tailscale config and identity | no |
 | `redis/`, `rembg_models/` | Queue and models | no |
 | `src/` | Clone of this repo. nginx config is mounted from here | no |
@@ -87,6 +88,9 @@ The script checks that everything is committed and pushed, pulls on the server, 
 | Task | Command |
 |---|---|
 | Status | `sudo docker compose ps` |
+| Back up now | `sudo docker compose exec backup /scripts/backup.sh` |
+| Check the newest backup | `sudo docker compose exec backup /scripts/restore.sh check` |
+| List backups | `sudo docker compose exec backup /scripts/restore.sh list` |
 | Logs | `sudo docker compose logs --tail 50 backend` |
 | Migrations | `sudo docker compose exec backend alembic upgrade head` |
 | Restart all | `sudo docker compose restart` |
@@ -104,6 +108,27 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 - Suggestions: rules build the outfits, the AI only ranks them. Without an answer in 25 seconds the rules' order is used. `OUTFIT_ENGINE_ENABLED=false` in `.env` goes back to upstream's AI-built outfits.
 - Body photo analysis waits while the Mac is off and tries again after 5, 10, 20, 40, then every 60 minutes.
 - `AI_API_KEY` only goes to `AI_BASE_URL` and local addresses. Any other address added under Settings → AI gets no key.
+
+## Morning outfit
+
+- Set up once under Notifications: add an ntfy channel with server `https://ntfy.sh` and a topic nobody can guess, such as `wardrobe-` and the output of `openssl rand -hex 12`. In the ntfy app on the iPhone, subscribe to the same topic. Anyone who knows the topic can read the pushes, so keep it private.
+- Add one schedule per day at 07:00, not "the day before": Office on weekdays, Daily at weekends.
+- At 22:00 your time the worker makes tomorrow's outfit with the forecast. If the Mac does not answer, it tries again every 15 minutes and at 23:45 uses the rules alone. At 07:00 the push sends that outfit, without AI. If none was made, the rules make one at 07:00.
+- ntfy.sh sees the text of each push, such as "Navy shirt, beige chinos". The link in it only opens on your tailnet. Links from a push open in Safari, not in the home screen app.
+
+## Backups
+
+- `BACKUP_DIR` in `.env` is where they go, for example a folder on the NAS mounted on this VM. Without it they go to `./backups` next to `compose.yml`, which does not survive a broken SSD.
+- The backup container writes as root. On an NFS share with `root_squash`, make the folder writable by everyone, or export it with `no_root_squash`.
+- Each night makes a folder named by its UTC time with `db.dump`, `uploads/`, `private/` and `manifest`. Unchanged photos are hard links to the night before, so 14 backups cost little more than one. The newest 14 are kept (`BACKUP_KEEP`).
+- After each backup, `restore.sh check` restores it into a scratch database, compares the row counts and photos with the manifest, and drops the scratch database. The result is in `restore-check` inside the backup and in `sudo docker compose logs backup`.
+- Restore here: `sudo docker compose stop backend worker image-worker`, then `sudo docker compose exec backup /scripts/restore.sh replace <backup> --yes`, then `sudo docker compose up -d`, migrations, and `sudo docker compose restart nginx`. The replaced database is kept as `wardrobe_before_<time>`, and no photo is deleted.
+- Restore on a new server (the move to India): set up the folder as in "New folder", copy one backup folder to `BACKUP_DIR` there, fill `.env` from the password manager, `sudo docker compose up -d postgres backup`, run `restore.sh replace` as above, then start everything.
+
+## Phone
+
+- In Safari, open the app, Share → Add to Home Screen. It then opens full screen.
+- The home screen app keeps its own login, separate from Safari: log in once inside it.
 
 ## Shop check
 
@@ -129,3 +154,5 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 | NumPy or "illegal instruction" crash | The Proxmox CPU type must be `host` |
 | Items stay untagged | Check that the AI is reachable, then run "Re-analyze with AI" |
 | Site does not open | Check that Tailscale is on, then the `wardrobe-ts` logs |
+| No morning push | `sudo docker compose logs worker \| grep -i schedule`. Check the ntfy topic in the app and on the phone |
+| Backup "not writable" | `BACKUP_DIR` is not mounted, or the NAS refuses root (see Backups) |

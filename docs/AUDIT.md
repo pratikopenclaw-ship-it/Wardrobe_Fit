@@ -157,7 +157,7 @@ Default limits differ from §7:
 
 - `schedules`: one row per weekday with time, occasion and "notify the day before". Times are in the user's timezone, so Berlin to India is a profile change.
 - Channels: ntfy, Mattermost, email, and Expo push for the mobile app. UI: `notifications/page.tsx`.
-- One job **generates and sends** (`workers/notifications.py:157`). Our 22:00 generate and 07:00 send needs two jobs.
+- One job **generates and sends** (`workers/notifications.py:157`). Our 22:00 generate and 07:00 send needs two jobs: Phase 5 added `workers/pregenerate.py`.
 - If the AI is down it retries after 5 and 10 minutes, then gives up. There is no rules fallback.
 - **The push can be missed completely.** The check runs on the same worker as AI tagging, which runs one job at a time (`workers/worker.py:168`). It only fires within one minute of the set time (`check_scheduled_notifications`). A long tagging job at 07:00 can push it past that window. Phase 5 should use its own queue and a "not sent yet today" check.
 
@@ -182,7 +182,7 @@ Default limits differ from §7:
 
 We have no OIDC provider. Using the app later means adding PocketID or Authentik, which also turns off the simple email login. The app would not show our new pages (laundry, body profile, in-store check) in any case.
 
-PWA state: icons exist, but there is no web manifest, service worker or offline page. "Add to Home Screen" still gives an icon. The rest is Phase 5.
+PWA state: icons exist, but there is no web manifest, service worker or offline page. "Add to Home Screen" still gives an icon. Phase 5 added the manifest and full screen mode; no service worker, since the app needs the server anyway.
 
 ## 5. AI and privacy
 
@@ -198,7 +198,7 @@ PWA state: icons exist, but there is no web manifest, service worker or offline 
 | Mac address (§2) | Tailscale name | Home LAN IP `192.168.2.111`, so AI works only when the Mac is at home |
 | Vision model | `qwen3-vl:8b-instruct` | START_HERE.md step A1 pulls `qwen3-vl:8b`, a different tag |
 | Compose file name | `compose.yml` (CLAUDE.md) | `docker-compose.yml` (START_HERE.md) |
-| Backups (§1) | Nightly | None until Phase 5 |
+| Backups (§1) | Nightly | Phase 5: nightly at 02:00 UTC with a restore check, 14 kept |
 
 ## 7. Biggest risks for Phases 1–5
 
