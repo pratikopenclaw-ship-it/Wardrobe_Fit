@@ -101,12 +101,29 @@ async def _answers(endpoint: AIEndpointConfig) -> bool:
         return False
 
 
-async def _ask(outfits: list[ScoredOutfit], context: EngineContext, user: User) -> Reranked | None:
+async def _awake_service(user: User) -> AIService:
+    """An AIService limited to the endpoints that answer now. It may have none."""
     preferences = user.preferences
     service = AIService(endpoints=preferences.ai_endpoints if preferences else None)
     endpoints = endpoints_for(PrivacyClass.garment, service._endpoints, vision=False)
     up = await asyncio.gather(*(_answers(endpoint) for endpoint in endpoints))
     service._endpoints = [endpoint for endpoint, ok in zip(endpoints, up, strict=True) if ok]
+    return service
+
+
+async def ai_awake(user: User) -> bool:
+    """Whether re-ranking could use the AI now. With the AI off there is nothing to wait for."""
+    if not get_settings().effective_ai_text_enabled:
+        return True
+    try:
+        return bool((await _awake_service(user))._endpoints)
+    except Exception as e:
+        logger.info(f"No AI to wait for: {e}")
+        return True
+
+
+async def _ask(outfits: list[ScoredOutfit], context: EngineContext, user: User) -> Reranked | None:
+    service = await _awake_service(user)
     if not service._endpoints:
         logger.info("No AI endpoint answers, keeping the rules order")
         return None

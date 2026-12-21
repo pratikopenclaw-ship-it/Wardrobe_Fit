@@ -18,6 +18,7 @@ from app.workers.notifications import (
     retry_failed_notifications,
     update_learning_profiles,
 )
+from app.workers.pregenerate import pregenerate_outfits  # FORK
 from app.workers.queues import (
     IMAGE_PROCESSING_KINDS,
     TAGGING_QUEUE,
@@ -158,6 +159,7 @@ class WorkerSettings:
         cron(update_learning_profiles, minute=30, hour=None),
         cron(recover_stale_processing_items, minute={0, 15, 30, 45}),
         cron(resume_body_profiles, minute=set(range(2, 60, 5))),  # FORK
+        cron(pregenerate_outfits, minute={0, 15, 30, 45}),  # FORK: spec §2
     ]
 
     on_startup = startup

@@ -23,6 +23,7 @@ from app.services.weather_service import WeatherService
 from app.utils.redis_lock import distributed_lock
 from app.utils.timezone import get_user_timezone
 from app.workers.db import get_db_session
+from app.workers.pregenerate import pregenerated_outfit  # FORK
 from app.workers.queues import WORKER_MAX_TRIES
 
 logger = logging.getLogger(__name__)
@@ -196,6 +197,13 @@ async def process_scheduled_notification(ctx: dict, schedule_id: str):
             )
             if outfit and await _has_notification(db, outfit.id):
                 logger.info(f"Schedule {schedule_id} was already notified for outfit {outfit.id}")
+                return {"status": "sent", "outfit_id": str(outfit.id)}
+
+        # FORK: send the outfit made the evening before (spec §2), and send it only once
+        if outfit is None and not is_for_tomorrow:
+            outfit = await pregenerated_outfit(db, user.id, schedule.occasion, target_date)
+            if outfit and await _has_notification(db, outfit.id):
+                logger.info(f"Schedule {schedule_id} already sent outfit {outfit.id}")
                 return {"status": "sent", "outfit_id": str(outfit.id)}
 
         if outfit is None:
