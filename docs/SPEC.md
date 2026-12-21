@@ -167,7 +167,9 @@ Flow on the phone: camera â†’ photo of the item (plus optional price and size) â
 
 ## 12. Non-goals for v1
 
-Virtual try-on, multiple users, social features, price tracking or scraping, and native iOS app development.
+Multiple users, social features, price tracking or scraping, and native iOS app development.
+
+Virtual try-on is no longer a non-goal (Phase 6). It shows colour and style, not real size or fit.
 
 ## 13. Phases
 
@@ -177,3 +179,6 @@ Virtual try-on, multiple users, social features, price tracking or scraping, and
 3. Gap analysis, store links, reuse candidates
 4. In-store check, local AI only
 5. 22:00 pre-generation, 07:00 ntfy push, backups and restore test, PWA polish
+6. Virtual try-on
+   - 6a: virtual try-on quick test on the Mac, no deploy
+   - 6b: "See it on me" feature, only if 6a looks good, body photos local only
