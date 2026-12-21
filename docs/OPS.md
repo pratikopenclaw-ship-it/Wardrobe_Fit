@@ -33,7 +33,8 @@ backend, worker ── Ollama on the Mac, 192.168.2.111:11434 (home LAN)
 |---|---|---|
 | `postgres/` | Database | nightly, by the backup service |
 | `uploads/` | Photos | nightly |
-| `private/` | Body, face and shop check photos. Mounted in backend, worker and backup only | nightly, to the NAS at home only |
+| `private/` | Body, face and shop check photos. Mounted in backend, worker and backup only | nightly, to `Backup/` |
+| `Backup/` | Nightly backups, the newest 14 | no |
 | `.env` | Secrets, from `.env.example` | by hand, in a password manager. Never into the backup |
 | `ts-config/`, `ts-state/` | Tailscale config and identity | no |
 | `redis/`, `rembg_models/` | Queue and models | no |
@@ -118,7 +119,7 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 
 ## Backups
 
-- `BACKUP_DIR` in `.env` is where they go, for example a folder on the NAS mounted on this VM. Without it they go to `./backups` next to `compose.yml`, which does not survive a broken SSD.
+- They go to `Backup/` in the app folder, `/mnt/ssd1/appdata/Wardrobe_Fit/Backup`, on the NAS. `BACKUP_DIR` in `.env` can point elsewhere. The backups share the NAS with the live data, so they protect against mistakes and bad updates, not against losing the NAS. Before the move to India, copy one backup folder somewhere else as well.
 - The backup container writes as root. On an NFS share with `root_squash`, make the folder writable by everyone, or export it with `no_root_squash`.
 - Each night makes a folder named by its UTC time with `db.dump`, `uploads/`, `private/` and `manifest`. Unchanged photos are hard links to the night before, so 14 backups cost little more than one. The newest 14 are kept (`BACKUP_KEEP`).
 - After each backup, `restore.sh check` restores it into a scratch database, compares the row counts and photos with the manifest, and drops the scratch database. The result is in `restore-check` inside the backup and in `sudo docker compose logs backup`.
@@ -155,4 +156,4 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 | Items stay untagged | Check that the AI is reachable, then run "Re-analyze with AI" |
 | Site does not open | Check that Tailscale is on, then the `wardrobe-ts` logs |
 | No morning push | `sudo docker compose logs worker \| grep -i schedule`. Check the ntfy topic in the app and on the phone |
-| Backup "not writable" | `BACKUP_DIR` is not mounted, or the NAS refuses root (see Backups) |
+| Backup "not writable" | The NAS refuses root on `Backup/` (see Backups) |

@@ -18,6 +18,7 @@ The full product spec is in `docs/SPEC.md`. Read it before any feature work. If 
   - `.env` (secrets and `TS_HOSTNAME`, template in `deploy/.env.example`)
   - `src/` is a git clone of this fork (nginx config is mounted from here)
   - `ts-config/wardrobe.json`, `ts-state/`, `postgres/`, `redis/`, `uploads/`, `private/` (body and face photos, backend and worker only), `rembg_models/`
+  - `Backup/`: nightly backups by the `backup` service (`/mnt/ssd1` is the NAS)
 - **Access:** Tailscale sidecar service `wardrobe-ts` (userspace mode). nginx shares its network and Tailscale Serve proxies 443 → nginx :80. URL: `https://wardrobe-fit.tailffeb2f.ts.net`. No ports are published on the host.
 - **Login:** `DEBUG=true` (backend) and `DEV_MODE=true` (frontend) give simple email login. Acceptable only because the tailnet is the boundary.
 - **Always restart nginx after recreating the backend:** nginx caches the backend container's IP at startup, so after any `docker compose up -d` that recreates the backend, run `docker compose restart nginx` (otherwise every API call returns 502).
@@ -47,7 +48,7 @@ The full product spec is in `docs/SPEC.md`. Read it before any feature work. If 
 - Start each phase in plan mode: read the relevant spec section, inspect the existing code, propose a plan, then implement.
 - Every phase ends with: migrations applied, tests green (`pytest` backend, `npm run lint && npm run build` frontend), a deploy to the VM, and a manual check list shown to Pratik.
 - Commit at the end of each phase with a clear message, plus smaller commits along the way. Don't push to any remote other than Pratik's own fork.
-- Ask before: dropping or renaming columns, changing upstream auth, or anything touching the NAS outside `<NAS_MOUNT>/wardrobe/`.
+- Ask before: dropping or renaming columns, changing upstream auth, or anything touching the NAS outside `/mnt/ssd1/appdata/Wardrobe_Fit/`.
 
 ## Commands
 - Local dev (on the Mac): `docker compose up -d` → frontend :3000, backend :8000, health `GET /api/v1/health`

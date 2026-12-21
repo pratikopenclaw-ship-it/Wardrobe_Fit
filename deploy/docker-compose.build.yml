@@ -110,7 +110,7 @@ services:
       - wardrobe_net
     restart: unless-stopped
 
-  # Nightly backup to BACKUP_DIR, for example the NAS. Scripts: src/scripts/{backup,restore}.sh
+  # Nightly backup to ./Backup in the app folder (on the NAS), or to BACKUP_DIR. Scripts: src/scripts/{backup,restore}.sh
   backup:
     image: wardrobe-backup:local
     build: ./src/deploy/backup
@@ -122,7 +122,7 @@ services:
       BACKUP_KEEP: ${BACKUP_KEEP:-14}
     volumes:
       - ./src/scripts:/scripts:ro
-      - ${BACKUP_DIR:-./backups}:/backup
+      - ${BACKUP_DIR:-./Backup}:/backup
       - ./uploads:/data/uploads
       - ./private:/data/private
     depends_on:
