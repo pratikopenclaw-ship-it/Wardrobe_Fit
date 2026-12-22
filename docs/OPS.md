@@ -96,6 +96,7 @@ The script checks that everything is committed and pushed, pulls on the server, 
 | Migrations | `sudo docker compose exec backend alembic upgrade head` |
 | Restart all | `sudo docker compose restart` |
 | AI reachable? | `sudo docker compose exec backend curl -s http://192.168.2.111:11434/api/tags` |
+| Try-on reachable? | `sudo docker compose exec tryon-worker curl -s http://192.168.2.111:8765/health` |
 
 In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable), `/api/v1/capabilities` (is AI switched on, not whether it answers).
 
@@ -123,7 +124,7 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 - The backup container writes as root. On an NFS share with `root_squash`, make the folder writable by everyone, or export it with `no_root_squash`.
 - Each night makes a folder named by its UTC time with `db.dump`, `uploads/`, `private/` and `manifest`. Unchanged photos are hard links to the night before, so 14 backups cost little more than one. The newest 14 are kept (`BACKUP_KEEP`).
 - After each backup, `restore.sh check` restores it into a scratch database, compares the row counts and photos with the manifest, and drops the scratch database. The result is in `restore-check` inside the backup and in `sudo docker compose logs backup`.
-- Restore here: `sudo docker compose stop backend worker image-worker`, then `sudo docker compose exec backup /scripts/restore.sh replace <backup> --yes`, then `sudo docker compose up -d`, migrations, and `sudo docker compose restart nginx`. The replaced database is kept as `wardrobe_before_<time>`, and no photo is deleted.
+- Restore here: `sudo docker compose stop backend worker image-worker tryon-worker`, then `sudo docker compose exec backup /scripts/restore.sh replace <backup> --yes`, then `sudo docker compose up -d`, migrations, and `sudo docker compose restart nginx`. The replaced database is kept as `wardrobe_before_<time>`, and no photo is deleted.
 - Restore on a new server (the move to India): set up the folder as in "New folder", copy one backup folder to `BACKUP_DIR` there, fill `.env` from the password manager, `sudo docker compose up -d postgres backup`, run `restore.sh replace` as above, then start everything.
 
 ## Phone
@@ -145,6 +146,21 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 - Essentials and stores: Settings → Essentials and stores. Seeds are read once, by the migration. Changing a seed file later changes nothing on the server.
 - Limits are rows in the table `scoring_weights`: `coverage_min`, `min_harmony`, `reuse_min_outfits`, `reuse_idle_days`, `reuse_snooze_days`.
 - A shop link that stops working: open the shop, search for something, and copy the address into the store with `{query}` in place of the words.
+
+## Try-on service on the Mac
+
+"See it on me" puts outfits on your full-length photo with FLUX.2 Klein 4B (see `docs/TRYON_SPIKE.md`). It runs only on the Mac, on port 8765, like Ollama. Your photo never goes anywhere else: the backend refuses any `TRYON_BASE_URL` that is not a local address.
+
+- **Install or update** (in the repo, in your own terminal, not through Claude): `./tryon-service/install.sh`. It copies the service to `~/tryon-service`, makes its venv, moves the weights over from `~/tryon-spike` (or downloads about 16 GB the first time), and starts it with launchd. It starts by itself at every login.
+- **Check:** `curl http://127.0.0.1:8765/health`, which gives `ok` (weights there), `loaded` (model in memory) and `busy`. From the server: `sudo docker compose exec tryon-worker curl -s http://192.168.2.111:8765/health`.
+- **Stop:** `launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/local.wardrobe.tryon.plist`. **Start again:** `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.wardrobe.tryon.plist`. **Remove for good:** stop it, then delete that plist and `~/tryon-service`.
+- **Log:** `~/tryon-service/tryon.log`. It records the passes and their times, never anything about the photos.
+- **Firewall:** the first time, macOS asks whether Python may accept incoming connections: allow it. If you said no, open System Settings → Network → Firewall → Options, and set the `python3.11` from `~/tryon-service/.venv` to "Allow incoming connections". Like Ollama, the service has no login, so anyone on your home network could use it. Don't run it on a network you don't trust.
+- **Memory:** the model needs about 26 GB of the Mac's 32 GB. Before each render the service asks Ollama to unload its models (it loads them again on its next job, a few seconds later). It renders one look at a time, and unloads the model after 10 minutes with nothing to do.
+- **Time:** about 3 minutes per garment, so a top and trousers take about 6 minutes. Shoes and accessories are left out and listed as "Not shown".
+- **Mac asleep or away:** the render waits and is tried again after 5, 10, 20, 40, then every 60 minutes, by the `tryon-worker` container (its own queue, so tagging never waits behind a render).
+- **Results** are stored next to the uploads, in `uploads/<user id>/tryon-....jpg`, and backed up with them. The same photo with the same garments is never rendered twice. A new body photo makes new pictures.
+- **Off:** set `TRYON_BASE_URL=` (empty) in the server's `.env` and recreate the containers. The button disappears.
 
 ## Problems
 

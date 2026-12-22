@@ -21,6 +21,7 @@ import {
   type StoreCheck,
 } from '@/lib/hooks/use-store-checks';
 import { useColorLabel, useOccasionLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
+import { SeeItOnMe } from '@/components/tryon/see-it-on-me';
 import { cn } from '@/lib/utils';
 import { CheckPhoto } from './check-photo';
 import { PhotoButton } from './photo-button';
@@ -263,6 +264,8 @@ export function CheckCard({ check, onDeleted }: { check: StoreCheck; onDeleted: 
           <Reasons result={result} />
           <Details check={check} result={result} />
           <Buy check={check} />
+          {/* The item, worn with the best match from the wardrobe */}
+          <SeeItOnMe request={{ store_check_id: check.id }} />
           {!check.item_id && (
             <Button variant="ghost" size="sm" aria-expanded={editing} onClick={() => setEditing(!editing)}>
               <Pencil className="mr-2 h-4 w-4" />

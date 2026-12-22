@@ -56,3 +56,9 @@ New files of our own do not need a row. Mark changes in code with `# FORK:` or `
 | 2026-12-21 | 5 | `backend/app/workers/worker.py` | Cron entry for `pregenerate_outfits` | SPEC §2, §5 |
 | 2026-12-21 | 5 | `deploy/docker-compose.build.yml`, `deploy/.env.example` | `backup` service, `BACKUP_DIR`, `BACKUP_KEEP` | SPEC §1 backups |
 | 2026-12-21 | 5 | `frontend/app/layout.tsx`, `frontend/app/dashboard/layout.tsx`, `frontend/components/mobile-nav.tsx` | Full screen on iPhone, room for the home indicator | SPEC §1 PWA |
+| 2026-12-23 | 6 | `backend/app/config.py` | `TRYON_BASE_URL`, `TRYON_SECONDS_PER_GARMENT` | "See it on me": the Mac's try-on service, local only |
+| 2026-12-23 | 6 | `backend/app/api/router.py`, `backend/app/models/__init__.py`, `backend/app/workers/queues.py` | Try-on router and model; `arq:tryon` queue | A render takes minutes and must not hold up tagging |
+| 2026-12-23 | 6 | `backend/app/api/health.py` | `tryon` in `/health/features` | The button only shows when the service is set up |
+| 2026-12-23 | 6 | `deploy/docker-compose.build.yml`, `deploy/.env.example` | `tryon-worker` service, `TRYON_BASE_URL` | Its own worker, one render at a time |
+| 2026-12-23 | 6 | `frontend/app/dashboard/suggest/page.tsx`, `frontend/components/check/check-card.tsx` | "See it on me" under the outfit and on a shop check verdict | Spec §13 phase 6 |
+| 2026-12-23 | 6 | `frontend/lib/hooks/{query-keys,use-features}.ts`, `frontend/messages/*/errors.json` | One query key, the `tryon` flag, seven error codes | Upstream checks need every error code |

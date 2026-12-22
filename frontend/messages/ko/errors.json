@@ -159,5 +159,12 @@
   "STORE_CHECK_NOT_FOUND": "이 확인 기록은 더 이상 없습니다.",
   "STORE_CHECK_BOUGHT": "이미 옷장에 있는 아이템입니다.",
   "STORE_CHECK_NOT_READY": "아직 결과가 없습니다. 먼저 어떤 아이템인지 알려 주세요.",
-  "STORE_CHECK_NEEDS_PHOTO": "이 사진에는 본인이 나와 있습니다. 옷장용으로 아이템만 찍어 주세요."
+  "STORE_CHECK_NEEDS_PHOTO": "이 사진에는 본인이 나와 있습니다. 옷장용으로 아이템만 찍어 주세요.",
+  "NO_BODY_PHOTO": "먼저 체형 프로필에 전신 사진을 추가하세요.",
+  "TRYON_DISABLED": "'나에게 입혀 보기'가 설정되지 않았습니다.",
+  "TRYON_NOTHING_TO_SHOW": "이 코디에는 입혀서 보여 줄 수 있는 것이 없습니다.",
+  "TRYON_TOO_MANY_LAYERS": "한 번에 보여 주기에는 레이어가 너무 많습니다.",
+  "TRYON_FAILED": "Mac에서 이미지를 만들지 못했습니다.",
+  "TRYON_GARMENT_GONE": "이 코디의 아이템이 더 이상 옷장에 없습니다.",
+  "TRYON_NOT_FOUND": "이 이미지는 더 이상 없습니다."
 }

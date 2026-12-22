@@ -68,6 +68,7 @@ async def feature_check() -> dict[str, Any]:
         "max_bulk_upload_count": get_settings().max_bulk_upload_count,
         "ai_ui_enabled": get_settings().effective_ai_ui_enabled,
         "scheduled_outfits": get_settings().effective_ai_text_enabled,
+        "tryon": bool(get_settings().tryon_base_url),  # FORK: see it on me
     }
     try:
         get_provider()

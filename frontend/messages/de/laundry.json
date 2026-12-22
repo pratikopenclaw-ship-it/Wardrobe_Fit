@@ -417,5 +417,18 @@
     "added": "Zum Kleiderschrank hinzugefügt",
     "inWardrobe": "Im Kleiderschrank ansehen",
     "earlier": "Frühere Prüfungen"
+  },
+  "tryon": {
+    "button": "An mir ansehen",
+    "again": "Noch einmal",
+    "rendering": "Wird auf deinem Mac angezogen … etwa {minutes, plural, one {# Minute} other {# Minuten}}.",
+    "waiting": "Dein Mac ist nicht da oder schläft. Das Bild entsteht, sobald er wieder da ist.",
+    "failed": "Das Bild konnte nicht erstellt werden.",
+    "alt": "Du in diesem Look",
+    "note": "Zeigt Farbe und Stil, nicht die echte Größe oder Passform.",
+    "notShown": "Nicht gezeigt: {items}",
+    "noPhoto": "Füge deinem Körperprofil ein Ganzkörperfoto hinzu, um es an dir zu sehen.",
+    "addPhoto": "Foto hinzufügen",
+    "close": "Ausblenden"
   }
 }

@@ -61,6 +61,7 @@ import { toast } from 'sonner'; // FORK
 import { useSubmitFeedback } from '@/lib/hooks/use-outfits'; // FORK
 import { EngineNote } from '@/components/outfit-engine/engine-note'; // FORK
 import { SwapButton, useSwapItem } from '@/components/outfit-engine/swap-button'; // FORK
+import { SeeItOnMe } from '@/components/tryon/see-it-on-me'; // FORK
 import { usePreferences } from '@/lib/hooks/use-preferences';
 import { cn, formatShortDate } from '@/lib/utils';
 import { TempUnit, formatTemp, displayValue, toF, toCelsius } from '@/lib/temperature';
@@ -590,6 +591,10 @@ function OutfitResultsView({
             </Button>
           </div>
         </div>
+      )}
+      {/* FORK: see it on me, re-using the picture of this look if there is one */}
+      {currentOutfit && (
+        <SeeItOnMe key={currentOutfit.id} request={{ item_ids: currentOutfit.items.map((item) => item.id) }} />
       )}
       {currentOutfit && <EngineNote outfit={currentOutfit} />}{/* FORK */}
     </div>

@@ -159,5 +159,12 @@
   "STORE_CHECK_NOT_FOUND": "此檢查已不存在。",
   "STORE_CHECK_BOUGHT": "這件已在你的衣櫥中。",
   "STORE_CHECK_NOT_READY": "還沒有結果。請先說明這是什麼單品。",
-  "STORE_CHECK_NEEDS_PHOTO": "這張照片裡有你。請為衣櫥拍一張只有單品的照片。"
+  "STORE_CHECK_NEEDS_PHOTO": "這張照片裡有你。請為衣櫥拍一張只有單品的照片。",
+  "NO_BODY_PHOTO": "請先在身形檔案中加入一張全身照。",
+  "TRYON_DISABLED": "「穿在我身上」尚未設定。",
+  "TRYON_NOTHING_TO_SHOW": "這套搭配中沒有可以穿在你身上展示的單品。",
+  "TRYON_TOO_MANY_LAYERS": "一次要展示的層數太多。",
+  "TRYON_FAILED": "無法在你的 Mac 上產生圖片。",
+  "TRYON_GARMENT_GONE": "這套搭配中的某件單品已不在你的衣櫥裡。",
+  "TRYON_NOT_FOUND": "這張圖片已不存在。"
 }

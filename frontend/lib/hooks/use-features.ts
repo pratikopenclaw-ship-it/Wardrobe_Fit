@@ -13,6 +13,7 @@ interface Features {
   max_bulk_upload_count?: number;
   ai_ui_enabled?: boolean;
   scheduled_outfits?: boolean;
+  tryon?: boolean; // FORK: see it on me
 }
 
 // An upload waits on this request before its first chunk, so a server that never answers
@@ -80,4 +81,10 @@ export async function fetchBulkUploadLimit(queryClient: QueryClient): Promise<nu
     console.warn('Could not read the bulk upload limit from /health/features', error);
     return null;
   }
+}
+
+// FORK: "See it on me" needs the try-on service on the Mac; off until the server says it's set up.
+export function useTryOnEnabled(): boolean {
+  const { data } = useFeatures();
+  return data?.tryon === true;
 }

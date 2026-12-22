@@ -21,6 +21,8 @@ x-backend-env: &backend-env
   AI_BASE_URL: http://192.168.2.111:11434/v1
   AI_API_KEY: ollama
   AI_LOCAL_HOSTS: ${AI_LOCAL_HOSTS:-}  # extra hostnames allowed to see body data
+  # Try-on service on your Mac (tryon-service/). Empty turns "See it on me" off.
+  TRYON_BASE_URL: ${TRYON_BASE_URL:-http://192.168.2.111:8765}
   OUTFIT_ENGINE_ENABLED: ${OUTFIT_ENGINE_ENABLED:-true}  # false = upstream's LLM-built outfits
   AI_VISION_MODEL: qwen3-vl:8b-instruct
   AI_TEXT_MODEL: qwen2.5:14b
@@ -162,6 +164,23 @@ services:
     volumes:
       - ./uploads:/data/uploads
       - ./private:/data/private  # body and face photos
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - wardrobe_net
+    restart: unless-stopped
+
+  tryon-worker:
+    <<: *backend-image
+    command: arq app.workers.tryon_worker.TryOnWorkerSettings
+    environment:
+      <<: *backend-env
+    volumes:
+      - ./uploads:/data/uploads
+      - ./private:/data/private  # reads the body photo, never writes it
     depends_on:
       postgres:
         condition: service_healthy

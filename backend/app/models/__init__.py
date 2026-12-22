@@ -25,6 +25,7 @@ from app.models.shopping import Essential, PaletteCategory, ReuseSnooze, Store
 
 # FORK: in-store checks
 from app.models.store_check import StoreCheck
+from app.models.tryon import TryOnRender
 from app.models.user import User
 
 # FORK: occasion, wash and region tables, imported so Alembic and relationships see them
@@ -44,6 +45,7 @@ __all__ = [
     "ReuseSnooze",
     "Store",
     "StoreCheck",
+    "TryOnRender",
     "Family",
     "FamilyInvite",
     "User",

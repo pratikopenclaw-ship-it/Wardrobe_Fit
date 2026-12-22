@@ -159,5 +159,12 @@
   "STORE_CHECK_NOT_FOUND": "This check no longer exists.",
   "STORE_CHECK_BOUGHT": "This is already in your wardrobe.",
   "STORE_CHECK_NOT_READY": "There is no verdict yet. Say what the item is first.",
-  "STORE_CHECK_NEEDS_PHOTO": "You are in this photo. Take one of just the item for your wardrobe."
+  "STORE_CHECK_NEEDS_PHOTO": "You are in this photo. Take one of just the item for your wardrobe.",
+  "NO_BODY_PHOTO": "Add a full-length photo to your body profile first.",
+  "TRYON_DISABLED": "See it on me is not set up.",
+  "TRYON_NOTHING_TO_SHOW": "Nothing in this look can be shown on you.",
+  "TRYON_TOO_MANY_LAYERS": "Too many layers to show at once.",
+  "TRYON_FAILED": "The picture could not be made on your Mac.",
+  "TRYON_GARMENT_GONE": "An item in this look is no longer in your wardrobe.",
+  "TRYON_NOT_FOUND": "This picture no longer exists."
 }

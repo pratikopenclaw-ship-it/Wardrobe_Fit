@@ -159,5 +159,12 @@
   "STORE_CHECK_NOT_FOUND": "Cette vérification n'existe plus.",
   "STORE_CHECK_BOUGHT": "Cet article est déjà dans votre garde-robe.",
   "STORE_CHECK_NOT_READY": "Pas encore de résultat. Indiquez d'abord de quel article il s'agit.",
-  "STORE_CHECK_NEEDS_PHOTO": "Vous êtes sur cette photo. Prenez-en une de l'article seul pour votre garde-robe."
+  "STORE_CHECK_NEEDS_PHOTO": "Vous êtes sur cette photo. Prenez-en une de l'article seul pour votre garde-robe.",
+  "NO_BODY_PHOTO": "Ajoutez d'abord une photo en pied à votre profil.",
+  "TRYON_DISABLED": "« Voir sur moi » n'est pas configuré.",
+  "TRYON_NOTHING_TO_SHOW": "Rien dans cette tenue ne peut être montré sur vous.",
+  "TRYON_TOO_MANY_LAYERS": "Trop de couches à montrer en une fois.",
+  "TRYON_FAILED": "L'image n'a pas pu être créée sur votre Mac.",
+  "TRYON_GARMENT_GONE": "Un article de cette tenue n'est plus dans votre garde-robe.",
+  "TRYON_NOT_FOUND": "Cette image n'existe plus."
 }

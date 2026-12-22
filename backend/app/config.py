@@ -98,6 +98,9 @@ class Settings(BaseSettings):
     ai_base_url: str = Field(default="")
     # FORK: extra hostnames, comma-separated, that personal data may be sent to (ai_privacy.py)
     ai_local_hosts: str = Field(default="")
+    # FORK: the try-on service on the Mac (spec §13 phase 6). Personal: local addresses only.
+    tryon_base_url: str = Field(default="")
+    tryon_seconds_per_garment: int = Field(default=200, ge=1)
     # FORK: our rules engine builds the outfits; false goes back to upstream's LLM-built ones
     outfit_engine_enabled: bool = Field(default=True)
     ai_api_key: str | None = Field(default=None)

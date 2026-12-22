@@ -417,5 +417,18 @@
     "added": "Added to your wardrobe",
     "inWardrobe": "See it in your wardrobe",
     "earlier": "Earlier checks"
+  },
+  "tryon": {
+    "button": "See it on me",
+    "again": "Try again",
+    "rendering": "Putting it on you on your Mac… about {minutes, plural, one {# minute} other {# minutes}}.",
+    "waiting": "Your Mac is away or asleep. The picture will be made when it's back.",
+    "failed": "The picture could not be made.",
+    "alt": "You wearing this look",
+    "note": "Shows colour and style, not real size or fit.",
+    "notShown": "Not shown: {items}",
+    "noPhoto": "Add a full-length photo to your body profile to see it on you.",
+    "addPhoto": "Add a photo",
+    "close": "Hide"
   }
 }

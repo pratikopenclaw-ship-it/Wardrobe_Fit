@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template: install.sh replaces __HOME__ and copies it to ~/Library/LaunchAgents/. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>local.wardrobe.tryon</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__HOME__/tryon-service/.venv/bin/uvicorn</string>
+    <string>server:app</string>
+    <string>--host</string><string>0.0.0.0</string>
+    <string>--port</string><string>8765</string>
+    <string>--timeout-keep-alive</string><string>30</string>
+  </array>
+  <key>WorkingDirectory</key><string>__HOME__/tryon-service</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PYTORCH_ENABLE_MPS_FALLBACK</key><string>1</string>
+    <key>HF_HUB_OFFLINE</key><string>1</string>
+    <key>TRANSFORMERS_OFFLINE</key><string>1</string>
+    <key>HF_HUB_DISABLE_TELEMETRY</key><string>1</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>__HOME__/tryon-service/tryon.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/tryon-service/tryon.log</string>
+</dict>
+</plist>

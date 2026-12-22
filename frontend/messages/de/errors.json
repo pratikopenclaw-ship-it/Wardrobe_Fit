@@ -159,5 +159,12 @@
   "STORE_CHECK_NOT_FOUND": "Diese Prüfung gibt es nicht mehr.",
   "STORE_CHECK_BOUGHT": "Das ist schon in deinem Kleiderschrank.",
   "STORE_CHECK_NOT_READY": "Es gibt noch kein Ergebnis. Gib zuerst an, was es ist.",
-  "STORE_CHECK_NEEDS_PHOTO": "Du bist auf diesem Foto. Mach für den Kleiderschrank eines nur vom Kleidungsstück."
+  "STORE_CHECK_NEEDS_PHOTO": "Du bist auf diesem Foto. Mach für den Kleiderschrank eines nur vom Kleidungsstück.",
+  "NO_BODY_PHOTO": "Füge zuerst ein Ganzkörperfoto zu deinem Körperprofil hinzu.",
+  "TRYON_DISABLED": "„An mir ansehen“ ist nicht eingerichtet.",
+  "TRYON_NOTHING_TO_SHOW": "Nichts in diesem Look lässt sich an dir zeigen.",
+  "TRYON_TOO_MANY_LAYERS": "Zu viele Lagen auf einmal.",
+  "TRYON_FAILED": "Das Bild konnte auf deinem Mac nicht erstellt werden.",
+  "TRYON_GARMENT_GONE": "Ein Teil dieses Looks ist nicht mehr in deinem Kleiderschrank.",
+  "TRYON_NOT_FOUND": "Dieses Bild gibt es nicht mehr."
 }

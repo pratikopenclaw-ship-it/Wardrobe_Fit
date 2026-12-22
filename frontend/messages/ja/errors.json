@@ -159,5 +159,12 @@
   "STORE_CHECK_NOT_FOUND": "このチェックはもう存在しません。",
   "STORE_CHECK_BOUGHT": "これはすでにワードローブにあります。",
   "STORE_CHECK_NOT_READY": "まだ結果がありません。先にアイテムの種類を指定してください。",
-  "STORE_CHECK_NEEDS_PHOTO": "この写真にはあなたが写っています。ワードローブ用にアイテムだけの写真を撮ってください。"
+  "STORE_CHECK_NEEDS_PHOTO": "この写真にはあなたが写っています。ワードローブ用にアイテムだけの写真を撮ってください。",
+  "NO_BODY_PHOTO": "まず体型プロフィールに全身写真を追加してください。",
+  "TRYON_DISABLED": "「自分に着せてみる」は設定されていません。",
+  "TRYON_NOTHING_TO_SHOW": "このコーデには、あなたに着せて表示できるものがありません。",
+  "TRYON_TOO_MANY_LAYERS": "一度に表示するには重ね着が多すぎます。",
+  "TRYON_FAILED": "Mac で画像を作成できませんでした。",
+  "TRYON_GARMENT_GONE": "このコーデのアイテムはもうワードローブにありません。",
+  "TRYON_NOT_FOUND": "この画像はもう存在しません。"
 }
