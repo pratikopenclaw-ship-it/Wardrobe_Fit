@@ -66,7 +66,9 @@ testing/
 *.review.yml
 *-test.yml
 
+# FORK: local setup notes, live secrets and generated graph, never committed
 _setup/
 deploy/docker-compose.yml
 deploy/*.bak
 .DS_Store
+graphify-out/

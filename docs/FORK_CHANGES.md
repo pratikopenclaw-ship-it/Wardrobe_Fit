@@ -68,3 +68,4 @@ New files of our own do not need a row. Mark changes in code with `# FORK:` or `
 | 2026-12-23 | 4b | `backend/app/models/__init__.py` | Price search budget and cache models | Alembic has to see them |
 | 2026-12-23 | 4b | `deploy/docker-compose.build.yml`, `deploy/.env.example` | `SERPAPI_API_KEY` in the backend env, empty by default | Empty hides the button |
 | 2026-12-23 | 4b | `frontend/lib/hooks/query-keys.ts`, `frontend/messages/*/errors.json` | Four query keys, five `PRICE_SEARCH_` codes | Upstream checks need every error code |
+| 2026-12-23 | ops | `.gitignore` | Ignore `_setup/`, `deploy/docker-compose.yml`, `deploy/*.bak`, `.DS_Store`, `graphify-out/` | Local notes, live secrets and the generated graph stay out of git |
