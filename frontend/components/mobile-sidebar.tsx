@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { X, Home, Shirt, Sparkles, Layers, LayoutGrid, History, BarChart3, Brain, Settings, Users, Bell, HeartHandshake, ScanSearch, ShoppingBag, WashingMachine } from 'lucide-react';
+import { X, Home, Shirt, Sparkles, Layers, LayoutGrid, History, BarChart3, Brain, Settings, Users, Bell, HeartHandshake, ScanSearch, ShoppingBag, UserRound, WashingMachine } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isAiRoute } from '@/lib/ai-routes';
 import { useAiUiEnabled } from '@/lib/hooks/use-features';
@@ -27,6 +27,7 @@ export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
     { name: t('outfits'), href: '/dashboard/outfits', icon: LayoutGrid },
     { name: t('gaps'), href: '/dashboard/gaps', icon: ShoppingBag }, // FORK
     { name: t('shopCheck'), href: '/dashboard/check', icon: ScanSearch }, // FORK
+    { name: t('looks'), href: '/dashboard/looks', icon: UserRound }, // FORK
     { name: t('pairings'), href: '/dashboard/pairings', icon: Layers },
     { name: t('history'), href: '/dashboard/history', icon: History },
     { name: t('familyFeed'), href: '/dashboard/family/feed', icon: HeartHandshake },

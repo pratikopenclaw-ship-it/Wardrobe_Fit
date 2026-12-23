@@ -105,6 +105,9 @@ export const queryKeys = {
   storeChecks: ['store-checks'] as const,
   bodyProfile: ['body-profile'] as const,
   tryon: (id: string) => ['tryon', id] as const, // FORK
+  tryonLookupAll: ['tryon-lookup'] as const, // FORK
+  tryonLookup: (key: string) => ['tryon-lookup', key] as const, // FORK
+  tryonLooks: ['tryon-looks'] as const, // FORK
   occasionRules: ['occasion-rules'] as const,
   washRules: ['wash-rules'] as const,
   wardrobeSettings: ['wardrobe-settings'] as const,

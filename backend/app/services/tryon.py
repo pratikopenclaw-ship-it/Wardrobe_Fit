@@ -14,7 +14,7 @@ from pathlib import Path
 from uuid import UUID
 
 import httpx
-from sqlalchemy import or_, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -188,33 +188,59 @@ async def best_partners(db: AsyncSession, user_id: UUID, check: StoreCheck) -> l
     return picks
 
 
-async def request(
-    db: AsyncSession,
-    user_id: UUID,
-    item_ids: list[UUID],
-    check: StoreCheck | None = None,
-) -> tuple[TryOnRender, bool]:
-    """The render for this look, made if new. Returns it and whether a job has to run."""
+async def _resolve(
+    db: AsyncSession, user_id: UUID, item_ids: list[UUID], check: StoreCheck | None
+) -> tuple[str, Plan, str]:
+    """The body photo, the passes and the look's key for a request."""
     body_photo = await body_photo_of(db, user_id)
     extra = check_garment(user_id, check) if check is not None else None
     items = await _items(db, user_id, item_ids) if item_ids else []
     if check is not None and not item_ids:
         items = await best_partners(db, user_id, check)
     the_plan = plan(items, extra)
-    key = cache_key(body_photo, the_plan.garments)
-    render = await db.scalar(
+    return body_photo, the_plan, cache_key(body_photo, the_plan.garments)
+
+
+async def _by_key(db: AsyncSession, user_id: UUID, key: str) -> TryOnRender | None:
+    return await db.scalar(
         select(TryOnRender).where(TryOnRender.user_id == user_id, TryOnRender.cache_key == key)
     )
-    if render is not None and render.status != "failed":
-        return render, False
+
+
+async def _next_number(db: AsyncSession, user_id: UUID) -> int:
+    highest = await db.scalar(
+        select(func.max(TryOnRender.number)).where(TryOnRender.user_id == user_id)
+    )
+    return (highest or 0) + 1
+
+
+async def request(
+    db: AsyncSession,
+    user_id: UUID,
+    item_ids: list[UUID],
+    check: StoreCheck | None = None,
+    occasion: str | None = None,
+) -> tuple[TryOnRender, bool]:
+    """The render for this look, made if new. Returns it and whether a job has to run."""
+    body_photo, the_plan, key = await _resolve(db, user_id, item_ids, check)
+    render = await _by_key(db, user_id, key)
+    if render is not None:
+        # The shoes and accessories it was last asked with, for wearing it from My looks
+        render.not_shown = the_plan.not_shown
+        render.occasion = render.occasion or occasion
+        if render.status != "failed":
+            await db.flush()
+            return render, False
     if render is None:
         render = TryOnRender(
             id=uuid.uuid4(),
             user_id=user_id,
+            number=await _next_number(db, user_id),
             body_photo=body_photo,
             garments=[g.ref for g in the_plan.garments],
             cache_key=key,
             not_shown=the_plan.not_shown,
+            occasion=occasion,
         )
         db.add(render)
     render.status = "queued"
@@ -223,6 +249,33 @@ async def request(
     render.next_try_at = datetime.now(UTC)
     await db.flush()
     return render, True
+
+
+async def find(db: AsyncSession, user_id: UUID, item_ids: list[UUID]) -> TryOnRender | None:
+    """The saved look for these items, if there is one. Never starts a render."""
+    try:
+        _, _, key = await _resolve(db, user_id, item_ids, None)
+    except ValueError:  # no body photo, nothing to show, an unknown item
+        return None
+    return await _by_key(db, user_id, key)
+
+
+async def looks(db: AsyncSession, user_id: UUID) -> list[TryOnRender]:
+    """Every finished look, newest first."""
+    return list(
+        await db.scalars(
+            select(TryOnRender)
+            .where(TryOnRender.user_id == user_id, TryOnRender.status == "done")
+            .order_by(TryOnRender.number.desc())
+        )
+    )
+
+
+async def delete(db: AsyncSession, render: TryOnRender) -> None:
+    """Only when the user asks: the look and its picture."""
+    if render.image_path:
+        ImageService().delete_images({"tryon": render.image_path})
+    await db.delete(render)
 
 
 # --- the job ---

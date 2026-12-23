@@ -294,3 +294,104 @@ async def test_start_then_poll(client, auth_headers, db_session, test_user, fold
 async def test_an_unknown_render_is_not_found(client, auth_headers):
     response = await client.get(f"{URL}/{uuid4()}", headers=auth_headers)
     assert response.status_code == 404
+
+
+# --- saved looks ---
+
+
+@pytest.mark.asyncio
+async def test_looks_are_numbered_in_order(db_session, test_user, folders):
+    await _body_photo(db_session, test_user, folders)
+    top = await _item(db_session, test_user, folders, "t-shirt")
+    jeans = await _item(db_session, test_user, folders, "jeans", "blue")
+    first, _ = await service.request(db_session, test_user.id, [top.id], occasion="casual")
+    second, _ = await service.request(db_session, test_user.id, [top.id, jeans.id])
+    again, _ = await service.request(db_session, test_user.id, [top.id], occasion="office")
+    assert (first.number, second.number) == (1, 2)
+    assert again.id == first.id and again.number == 1
+    assert again.occasion == "casual"  # the first occasion stays
+
+
+@pytest.mark.asyncio
+async def test_lookup_finds_a_saved_look_and_never_starts_one(
+    client, auth_headers, db_session, test_user, folders, mac, jobs
+):
+    await _body_photo(db_session, test_user, folders)
+    top = await _item(db_session, test_user, folders, "t-shirt")
+    shoes = await _item(db_session, test_user, folders, "sneakers", "white")
+
+    nothing = await client.post(
+        f"{URL}/lookup", json={"item_ids": [str(top.id)]}, headers=auth_headers
+    )
+    assert nothing.status_code == 200 and nothing.json() is None
+    assert jobs == [] and mac.seen == []
+
+    render, _ = await service.request(db_session, test_user.id, [top.id])
+    await db_session.commit()
+    assert await service.run(db_session, render.id) == "done"
+
+    # Other shoes, same picture: shoes are not in it
+    found = await client.post(
+        f"{URL}/lookup", json={"item_ids": [str(top.id), str(shoes.id)]}, headers=auth_headers
+    )
+    body = found.json()
+    assert body["id"] == str(render.id) and body["status"] == "done" and body["number"] == 1
+    assert body["image_url"].startswith(f"/api/v1/images/{test_user.id}/tryon-")
+    assert [i["id"] for i in body["items"]] == [str(top.id)]
+    assert jobs == []
+
+
+@pytest.mark.asyncio
+async def test_lookup_without_a_body_photo_is_null(
+    client, auth_headers, db_session, test_user, folders
+):
+    top = await _item(db_session, test_user, folders, "t-shirt")
+    found = await client.post(
+        f"{URL}/lookup", json={"item_ids": [str(top.id)]}, headers=auth_headers
+    )
+    assert found.status_code == 200 and found.json() is None
+
+
+@pytest.mark.asyncio
+async def test_my_looks_lists_finished_ones_newest_first(
+    client, auth_headers, db_session, test_user, folders, mac
+):
+    await _body_photo(db_session, test_user, folders)
+    top = await _item(db_session, test_user, folders, "t-shirt")
+    jeans = await _item(db_session, test_user, folders, "jeans", "blue")
+    shoes = await _item(db_session, test_user, folders, "sneakers", "white")
+    one, _ = await service.request(db_session, test_user.id, [top.id])
+    two, _ = await service.request(
+        db_session, test_user.id, [top.id, jeans.id, shoes.id], occasion="casual"
+    )
+    pending, _ = await service.request(db_session, test_user.id, [jeans.id])
+    await db_session.commit()
+    for render in (one, two):
+        assert await service.run(db_session, render.id) == "done"
+
+    looks = (await client.get(f"{URL}/looks", headers=auth_headers)).json()
+    assert [look["number"] for look in looks] == [2, 1]
+    assert pending.number == 3
+    newest = looks[0]
+    assert [i["id"] for i in newest["items"]] == [str(top.id), str(jeans.id)]
+    assert [i["id"] for i in newest["not_shown"]] == [str(shoes.id)]
+    assert newest["occasion"] == "casual" and newest["from_check"] is False
+
+
+@pytest.mark.asyncio
+async def test_deleting_a_look_removes_its_picture(
+    client, auth_headers, db_session, test_user, folders, mac
+):
+    await _body_photo(db_session, test_user, folders)
+    top = await _item(db_session, test_user, folders, "t-shirt")
+    render, _ = await service.request(db_session, test_user.id, [top.id])
+    await db_session.commit()
+    assert await service.run(db_session, render.id) == "done"
+    await db_session.refresh(render)
+    picture = folders / "uploads" / render.image_path
+
+    response = await client.delete(f"{URL}/{render.id}", headers=auth_headers)
+    assert response.status_code == 204
+    assert not picture.exists()
+    assert (await client.get(f"{URL}/looks", headers=auth_headers)).json() == []
+    assert (await client.delete(f"{URL}/{render.id}", headers=auth_headers)).status_code == 404

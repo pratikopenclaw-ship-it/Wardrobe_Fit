@@ -61,7 +61,7 @@ import { toast } from 'sonner'; // FORK
 import { useSubmitFeedback } from '@/lib/hooks/use-outfits'; // FORK
 import { EngineNote } from '@/components/outfit-engine/engine-note'; // FORK
 import { SwapButton, useSwapItem } from '@/components/outfit-engine/swap-button'; // FORK
-import { SeeItOnMe } from '@/components/tryon/see-it-on-me'; // FORK
+import { SeeItOnMe, SeenOnYouBadge } from '@/components/tryon/see-it-on-me'; // FORK
 import { usePreferences } from '@/lib/hooks/use-preferences';
 import { cn, formatShortDate } from '@/lib/utils';
 import { TempUnit, formatTemp, displayValue, toF, toCelsius } from '@/lib/temperature';
@@ -312,11 +312,15 @@ function OutfitCard({
               {outfit.reasoning || (badgeLabel ?? t('yourOutfit'))}
             </h3>
           </div>
-          {badgeLabel && (
-            <Badge variant="secondary" className="text-xs px-2 py-0.5 flex-shrink-0">
-              {badgeLabel}
-            </Badge>
-          )}
+          <div className="flex flex-shrink-0 items-center gap-1.5">
+            {/* FORK: this look was already seen on you */}
+            <SeenOnYouBadge itemIds={outfit.items.map((item) => item.id)} />
+            {badgeLabel && (
+              <Badge variant="secondary" className="text-xs px-2 py-0.5 flex-shrink-0">
+                {badgeLabel}
+              </Badge>
+            )}
+          </div>
         </div>
         {outfit.highlights && outfit.highlights.length > 0 && (
           <ul className="mt-2.5 space-y-1">
@@ -594,7 +598,10 @@ function OutfitResultsView({
       )}
       {/* FORK: see it on me, re-using the picture of this look if there is one */}
       {currentOutfit && (
-        <SeeItOnMe key={currentOutfit.id} request={{ item_ids: currentOutfit.items.map((item) => item.id) }} />
+        <SeeItOnMe
+          key={currentOutfit.id}
+          request={{ item_ids: currentOutfit.items.map((item) => item.id), occasion: currentOutfit.occasion }}
+        />
       )}
       {currentOutfit && <EngineNote outfit={currentOutfit} />}{/* FORK */}
     </div>

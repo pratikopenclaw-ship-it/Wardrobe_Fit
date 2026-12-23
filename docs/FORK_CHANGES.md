@@ -62,3 +62,5 @@ New files of our own do not need a row. Mark changes in code with `# FORK:` or `
 | 2026-12-23 | 6 | `deploy/docker-compose.build.yml`, `deploy/.env.example` | `tryon-worker` service, `TRYON_BASE_URL` | Its own worker, one render at a time |
 | 2026-12-23 | 6 | `frontend/app/dashboard/suggest/page.tsx`, `frontend/components/check/check-card.tsx` | "See it on me" under the outfit and on a shop check verdict | Spec §13 phase 6 |
 | 2026-12-23 | 6 | `frontend/lib/hooks/{query-keys,use-features}.ts`, `frontend/messages/*/errors.json` | One query key, the `tryon` flag, seven error codes | Upstream checks need every error code |
+| 2026-12-23 | 6 | `frontend/app/dashboard/suggest/page.tsx` | "Seen on you" badge in the outfit card header; the occasion goes with a try-on | Saved looks show by themselves |
+| 2026-12-23 | 6 | `frontend/components/{sidebar,mobile-sidebar}.tsx`, `frontend/messages/*/nav.json`, `frontend/lib/hooks/query-keys.ts` | My looks entry; query keys for looks | Spec §13 phase 6 |

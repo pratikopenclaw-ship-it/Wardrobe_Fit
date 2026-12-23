@@ -160,6 +160,7 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 - **Time:** about 3 minutes per garment, so a top and trousers take about 6 minutes. Shoes and accessories are left out and listed as "Not shown".
 - **Mac asleep or away:** the render waits and is tried again after 5, 10, 20, 40, then every 60 minutes, by the `tryon-worker` container (its own queue, so tagging never waits behind a render).
 - **Results** are stored next to the uploads, in `uploads/<user id>/tryon-....jpg`, and backed up with them. The same photo with the same garments is never rendered twice. A new body photo makes new pictures.
+- **Saved looks:** every picture is a numbered look (Look #1, #2, …). A suggestion with the same garments, in any order and with any shoes, shows its picture by itself and gets a "Seen on you" badge. Nothing is rendered without a tap. **My looks** in the menu lists them all: wear one today (it uses the occasion it was first asked for, else casual) or delete it with its picture. Having a picture does not change which outfits are suggested.
 - **Off:** set `TRYON_BASE_URL=` (empty) in the server's `.env` and recreate the containers. The button disappears.
 
 ## Problems
