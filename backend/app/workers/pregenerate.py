@@ -3,6 +3,9 @@ awake, so that the morning push only has to send it.
 
 From START the job waits for the AI every 15 minutes. At LAST it makes the outfit with the rules
 alone. If that fails too, the morning job makes one as before.
+
+Without tomorrow's forecast it does not guess: tonight's weather is the night temperature, colder
+than the day. It tries again until LAST, then leaves the outfit to the morning job.
 """
 
 import logging
@@ -28,6 +31,10 @@ logger = logging.getLogger(__name__)
 START = time(22, 0)
 LAST = time(23, 45)
 MARK = "pregenerated"
+
+
+class NoForecastError(Exception):
+    """Tomorrow's forecast could not be fetched."""
 
 
 async def pregenerated_outfit(
@@ -88,6 +95,13 @@ async def run(ctx: dict, now: datetime) -> dict:
                 await _make(db, user, occasion, tomorrow)
                 await db.commit()
                 made += 1
+            except NoForecastError as e:
+                await db.rollback()
+                if local.time() < LAST:
+                    waiting += 1
+                else:
+                    failed += 1
+                    logger.warning(f"No forecast for schedule {schedule_id}, left for morning: {e}")
             except (ValueError, InsufficientWardrobeError) as e:
                 await db.rollback()
                 failed += 1
@@ -119,7 +133,7 @@ async def _make(db: AsyncSession, user: User, occasion: str, day: date) -> Outfi
                 user.location_lat, user.location_lon
             )
         except Exception as e:
-            logger.warning(f"No forecast for tomorrow, using today's weather: {e}")
+            raise NoForecastError(str(e)) from e
     outfit = await RecommendationService(db).generate_recommendation(
         user=user,
         occasion=occasion,

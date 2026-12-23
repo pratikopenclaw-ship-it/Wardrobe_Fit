@@ -195,12 +195,38 @@ async def test_a_failure_is_counted_and_the_others_still_run(db_session, user, e
     assert await evening.run(utc(21)) == {"made": 1, "waiting": 0, "failed": 1}
 
 
-async def test_without_a_forecast_it_still_makes_one(db_session, user, evening):
+async def test_without_a_forecast_it_tries_again_and_then_leaves_it_to_the_morning(
+    db_session, user, evening
+):
     db_session.add(schedule_for(user))
     await db_session.commit()
     evening.forecast.side_effect = RuntimeError("no network")
+
+    # Tonight's weather would be the night temperature, so it never guesses with it.
+    assert await evening.run(utc(21)) == {"made": 0, "waiting": 1, "failed": 0}
+    assert await evening.run(utc(22, 45)) == {"made": 0, "waiting": 0, "failed": 1}
+    evening.generate.assert_not_awaited()
+    assert await evening.outfits() == []
+
+
+async def test_a_forecast_that_comes_back_is_used(db_session, user, evening):
+    db_session.add(schedule_for(user))
+    await db_session.commit()
+    evening.forecast.side_effect = [RuntimeError("no network"), "tomorrow's forecast"]
+
+    assert (await evening.run(utc(21)))["waiting"] == 1
+    assert (await evening.run(utc(21, 15)))["made"] == 1
+    assert evening.generate.await_args.kwargs["weather_override"] == "tomorrow's forecast"
+
+
+async def test_without_a_location_the_recommender_decides(db_session, user, evening):
+    user.location_lat = user.location_lon = None
+    db_session.add(schedule_for(user))
+    await db_session.commit()
+
     assert (await evening.run(utc(21)))["made"] == 1
     assert evening.generate.await_args.kwargs["weather_override"] is None
+    evening.forecast.assert_not_awaited()
 
 
 async def test_the_job_runs_every_quarter_hour():
