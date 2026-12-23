@@ -1,6 +1,6 @@
 """FORK: in-store checks (spec §11)."""
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
@@ -101,3 +101,75 @@ class CheckResponse(BaseModel):
     tags: SeenTags
     result: CheckResult | None
     item_id: UUID | None
+    outcome: Literal["open", "bought", "not_bought"]
+    outcome_reason: str | None
+    outcome_note: str | None
+
+
+# --- Phase 4b: outcome and "find it cheaper online" ---
+
+Outcome = Literal["open", "bought", "not_bought"]
+Reason = Literal["too_expensive", "didnt_fit", "dont_need", "found_cheaper", "other"]
+Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+
+
+class OutcomeUpdate(BaseModel):
+    """Not bought, with a reason, or open again. Buying goes through /buy."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    outcome: Literal["open", "not_bought"]
+    reason: Reason | None = None
+    note: Note | None = None
+
+    @model_validator(mode="after")
+    def _reason_only_when_not_bought(self) -> "OutcomeUpdate":
+        if self.outcome == "open" and (self.reason or self.note):
+            raise ValueError("An open check has no reason")
+        return self
+
+
+class PriceSearchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    phrase: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+
+
+class PriceOffer(BaseModel):
+    title: str
+    store: str
+    price: float
+    currency: str
+    link: str
+    thumbnail: str | None
+    trusted: bool
+
+
+class PriceSearchView(BaseModel):
+    phrase: str
+    country: str
+    currency: str
+    searched_at: datetime
+    from_cache: bool
+    trusted: list[PriceOffer]
+    others: list[PriceOffer]
+    # Offers in another currency or without a price, left out
+    dropped: int
+    your_price: float | None
+    cheaper: int | None
+    cheapest: float | None
+
+
+class PriceSearchState(BaseModel):
+    available: bool
+    suggested: str
+    # The user is in the photo, so the suggested words are not sent until they are changed.
+    needs_own_words: bool
+    last: PriceSearchView | None
+
+
+class PriceSearchUsageResponse(BaseModel):
+    available: bool
+    used: int
+    limit: int
+    month: date

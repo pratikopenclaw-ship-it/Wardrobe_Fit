@@ -3,7 +3,7 @@
 // FORK: the photo, who is in it, and what it costs.
 import { useEffect, useState } from 'react';
 import { Camera, ImagePlus, Loader2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -11,15 +11,21 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useDescribeError } from '@/lib/errors';
+import { useWardrobeSettings } from '@/lib/hooks/use-laundry';
 import { shrinkPhoto, useCreateCheck, type StoreCheck } from '@/lib/hooks/use-store-checks';
+import { currencySymbol, PRICE } from './price-row';
 import { PhotoButton } from './photo-button';
 
-const PRICE = /^\d{1,7}([.,]\d{1,2})?$/;
+// The server takes the currency from the active region as well.
+const CURRENCIES: Record<string, string> = { DE: 'EUR', IN: 'INR' };
 
 export function NewCheck({ onCreated }: { onCreated: (check: StoreCheck) => void }) {
   const t = useTranslations('laundry.check');
   const describeError = useDescribeError();
   const create = useCreateCheck();
+  const locale = useLocale();
+  const region = useWardrobeSettings().data?.region ?? 'DE';
+  const currency = currencySymbol(locale, CURRENCIES[region] ?? 'EUR');
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [showsMe, setShowsMe] = useState(false);
@@ -107,7 +113,7 @@ export function NewCheck({ onCreated }: { onCreated: (check: StoreCheck) => void
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="check-price">{t('price')}</Label>
+              <Label htmlFor="check-price">{t('priceOptional', { currency })}</Label>
               <Input
                 id="check-price"
                 inputMode="decimal"

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -20,6 +21,7 @@ import {
   type EssentialFields,
   type StoreFields,
 } from '@/lib/hooks/use-gaps';
+import { usePriceSearchUsage } from '@/lib/hooks/use-store-checks';
 import {
   useClothingColors,
   useClothingTypes,
@@ -94,6 +96,7 @@ export default function ShoppingSettingsPage() {
         </Alert>
       )}
       {(essentials.isLoading || stores.isLoading) && <Loader2 className="mx-auto h-6 w-6 animate-spin" />}
+      <PriceSearchUsageCard />
       {essentials.data && (
         <EntryList
           path="/essentials"
@@ -212,5 +215,26 @@ export default function ShoppingSettingsPage() {
         />
       )}
     </div>
+  );
+}
+
+/** FORK (Phase 4b): "find it cheaper online" in the shop check, and what it spent this month. */
+function PriceSearchUsageCard() {
+  const t = useTranslations('laundry.shopping.priceSearch');
+  const usage = usePriceSearchUsage();
+  if (!usage.data) return null;
+  const { available, used, limit } = usage.data;
+  return (
+    <Card className="space-y-1 p-4">
+      <h2 className="font-semibold">{t('title')}</h2>
+      {available ? (
+        <>
+          <p className="text-sm">{t('used', { used, limit })}</p>
+          <p className="text-xs text-muted-foreground">{t('usedHint')}</p>
+        </>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t('off', { key: 'SERPAPI_API_KEY' })}</p>
+      )}
+    </Card>
   );
 }

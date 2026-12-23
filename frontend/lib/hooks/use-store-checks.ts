@@ -44,6 +44,51 @@ export interface StoreCheck {
   tags: CheckTags;
   result: CheckResult | null;
   item_id: string | null;
+  outcome: Outcome;
+  outcome_reason: NotBoughtReason | null;
+  outcome_note: string | null;
+}
+
+export type Outcome = 'open' | 'bought' | 'not_bought';
+export const NOT_BOUGHT_REASONS = ['too_expensive', 'didnt_fit', 'dont_need', 'found_cheaper', 'other'] as const;
+export type NotBoughtReason = (typeof NOT_BOUGHT_REASONS)[number];
+
+export interface PriceOffer {
+  title: string;
+  store: string;
+  price: number;
+  currency: string;
+  link: string;
+  thumbnail: string | null;
+  trusted: boolean;
+}
+
+export interface PriceSearchView {
+  phrase: string;
+  country: string;
+  currency: string;
+  searched_at: string;
+  from_cache: boolean;
+  trusted: PriceOffer[];
+  others: PriceOffer[];
+  dropped: number;
+  your_price: number | null;
+  cheaper: number | null;
+  cheapest: number | null;
+}
+
+export interface PriceSearchState {
+  available: boolean;
+  suggested: string;
+  needs_own_words: boolean;
+  last: PriceSearchView | null;
+}
+
+export interface PriceSearchUsage {
+  available: boolean;
+  used: number;
+  limit: number;
+  month: string;
 }
 
 export interface NewCheck {
@@ -109,6 +154,17 @@ export function useStoreChecks() {
   });
 }
 
+/** Only open, bought or not bought checks, for the history filter. */
+export function useStoreChecksWith(outcome: Outcome | null) {
+  const { status } = useSession();
+  useSetTokenIfAvailable();
+  return useQuery({
+    queryKey: queryKeys.storeChecksWith(outcome ?? 'all'),
+    queryFn: () => api.get<StoreCheck[]>(PATH, outcome ? { params: { outcome } } : undefined),
+    enabled: status !== 'loading' && outcome !== null,
+  });
+}
+
 /** Every change answers with the whole check, which replaces the cached one. */
 function useCheckMutation<T>(mutationFn: (input: T) => Promise<StoreCheck>) {
   const queryClient = useQueryClient();
@@ -125,6 +181,10 @@ function useCheckMutation<T>(mutationFn: (input: T) => Promise<StoreCheck>) {
           : [check, ...checks],
       );
       if (check.item_id) invalidateItemListCaches(queryClient);
+      // The filtered lists may no longer hold it, or now hold it.
+      queryClient.invalidateQueries({ queryKey: queryKeys.storeChecksFiltered });
+      // A new price changes the comparison with the offers found.
+      queryClient.invalidateQueries({ queryKey: queryKeys.priceSearch(check.id) });
     },
     // The poll was stopped, so a failed change has to start it again.
     onError: () => queryClient.invalidateQueries({ queryKey: queryKeys.storeChecks }),
@@ -165,5 +225,47 @@ export function useDeleteCheck() {
       return api.delete(`${PATH}/${id}`);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.storeChecks }),
+  });
+}
+
+export const useSetOutcome = () =>
+  useCheckMutation(
+    ({ id, ...body }: { id: string; outcome: 'open' | 'not_bought'; reason?: NotBoughtReason; note?: string }) =>
+      api.post<StoreCheck>(`${PATH}/${id}/outcome`, body),
+  );
+
+const priceSearchKey = queryKeys.priceSearch;
+const priceSearchUsageKey = queryKeys.priceSearchUsage;
+
+/** The suggested words and the last offers found. */
+export function usePriceSearch(id: string, enabled = true) {
+  const { status } = useSession();
+  useSetTokenIfAvailable();
+  return useQuery({
+    queryKey: priceSearchKey(id),
+    queryFn: () => api.get<PriceSearchState>(`${PATH}/${id}/price-search`),
+    enabled: status !== 'loading' && enabled,
+  });
+}
+
+export function useSearchPrices(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (phrase: string) => api.post<PriceSearchView>(`${PATH}/${id}/price-search`, { phrase }),
+    onSuccess: (last) => {
+      queryClient.setQueryData<PriceSearchState>(priceSearchKey(id), (state) => state && { ...state, last });
+      queryClient.invalidateQueries({ queryKey: priceSearchUsageKey });
+    },
+  });
+}
+
+/** Whether the search is set up, and this month's searches. */
+export function usePriceSearchUsage() {
+  const { status } = useSession();
+  useSetTokenIfAvailable();
+  return useQuery({
+    queryKey: priceSearchUsageKey,
+    queryFn: () => api.get<PriceSearchUsage>(`${PATH}/price-search`),
+    enabled: status !== 'loading',
   });
 }

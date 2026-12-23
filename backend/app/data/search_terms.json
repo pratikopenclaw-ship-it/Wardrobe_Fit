@@ -82,6 +82,34 @@
       "gold": "gold",
       "silver": "silber",
       "light-blue": "hellblau"
+    },
+    "shopping": {
+      "pattern": "Herren {garment} {color} {fit} {material}",
+      "fits": {
+        "slim": "Slim Fit",
+        "regular": "Regular Fit",
+        "relaxed": "Relaxed Fit",
+        "oversized": "Oversize",
+        "tailored": "tailliert",
+        "cropped": "cropped"
+      },
+      "materials": {
+        "cotton": "Baumwolle",
+        "denim": "Denim",
+        "leather": "Leder",
+        "wool": "Wolle",
+        "polyester": "Polyester",
+        "silk": "Seide",
+        "linen": "Leinen",
+        "knit": "Strick",
+        "fleece": "Fleece",
+        "suede": "Wildleder",
+        "velvet": "Samt",
+        "nylon": "Nylon",
+        "canvas": "Canvas",
+        "down": "Daunen",
+        "shearling": "Lammfell"
+      }
     }
   },
   "IN": {
@@ -167,6 +195,34 @@
       "gold": "gold",
       "silver": "silver",
       "light-blue": "light blue"
+    },
+    "shopping": {
+      "pattern": "{color} {fit} {material} {garment} men",
+      "fits": {
+        "slim": "slim fit",
+        "regular": "regular fit",
+        "relaxed": "relaxed fit",
+        "oversized": "oversized",
+        "tailored": "tailored",
+        "cropped": "cropped"
+      },
+      "materials": {
+        "cotton": "cotton",
+        "denim": "denim",
+        "leather": "leather",
+        "wool": "wool",
+        "polyester": "polyester",
+        "silk": "silk",
+        "linen": "linen",
+        "knit": "knit",
+        "fleece": "fleece",
+        "suede": "suede",
+        "velvet": "velvet",
+        "nylon": "nylon",
+        "canvas": "canvas",
+        "down": "down",
+        "shearling": "shearling"
+      }
     }
   }
 }

@@ -4,11 +4,22 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Camera, Check, Loader2, Minus, Pencil, RotateCcw, ShoppingBag, Trash2, X } from 'lucide-react';
+import { Camera, Check, Loader2, Minus, Pencil, RotateCcw, ShoppingBag, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useGapName } from '@/components/gaps/use-gap-name';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { translateCode, useDescribeError, type ErrorTranslator } from '@/lib/errors';
@@ -24,6 +35,9 @@ import { useColorLabel, useOccasionLabel, useTypeLabel } from '@/lib/hooks/use-t
 import { SeeItOnMe } from '@/components/tryon/see-it-on-me';
 import { cn } from '@/lib/utils';
 import { CheckPhoto } from './check-photo';
+import { Outcome } from './outcome';
+import { PriceRow } from './price-row';
+import { PriceSearch } from './price-search';
 import { PhotoButton } from './photo-button';
 import { TagsForm } from './tags-form';
 
@@ -230,15 +244,28 @@ export function CheckCard({ check, onDeleted }: { check: StoreCheck; onDeleted: 
             </>
           )}
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t('delete')}
-          disabled={remove.isPending}
-          onClick={() => remove.mutate(check.id, { onSuccess: onDeleted, onError })}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        {/* Cancel: the check and its photo are gone for good. A bought item stays. */}
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label={t('cancel')} disabled={remove.isPending}>
+              <X className="h-4 w-4" />
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('cancelTitle')}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t(check.item_id ? 'cancelBoughtText' : 'cancelText')}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t('keep')}</AlertDialogCancel>
+              <AlertDialogAction onClick={() => remove.mutate(check.id, { onSuccess: onDeleted, onError })}>
+                {t('cancelConfirm')}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
 
       {status === 'needs_tags' && (
@@ -263,7 +290,9 @@ export function CheckCard({ check, onDeleted }: { check: StoreCheck; onDeleted: 
         <>
           <Reasons result={result} />
           <Details check={check} result={result} />
-          <Buy check={check} />
+          <PriceRow key={`${check.id}-${check.price}`} check={check} />
+          <PriceSearch check={check} />
+          <Outcome check={check} buy={<Buy check={check} />} />
           {/* The item, worn with the best match from the wardrobe */}
           <SeeItOnMe request={{ store_check_id: check.id }} />
           {!check.item_id && (

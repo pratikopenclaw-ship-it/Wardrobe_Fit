@@ -336,6 +336,12 @@
       "western": "Westlich",
       "ethnic": "Indisch",
       "footwear": "Schuhe"
+    },
+    "priceSearch": {
+      "title": "Online günstiger finden",
+      "used": "Suchen in diesem Monat: {used} von {limit}",
+      "usedHint": "Stoppt an der Grenze, damit der kostenlose SerpApi-Plan nie überschritten wird. Dieselben Wörter innerhalb eines Tages verbrauchen keine Suche.",
+      "off": "Aus. Zum Einschalten {key} in die .env-Datei des Servers eintragen (siehe docs/OPS.md)."
     }
   },
   "check": {
@@ -416,7 +422,67 @@
     "boughtWithPhotoHint": "Du bist auf diesem Foto, deshalb braucht der Kleiderschrank eines nur vom Kleidungsstück.",
     "added": "Zum Kleiderschrank hinzugefügt",
     "inWardrobe": "Im Kleiderschrank ansehen",
-    "earlier": "Frühere Prüfungen"
+    "earlier": "Frühere Prüfungen",
+    "priceOptional": "Preis in {currency} (optional)",
+    "priceLabel": "Preis",
+    "noPrice": "nicht angegeben",
+    "addPrice": "Preis angeben",
+    "changePrice": "Ändern",
+    "priceIn": "Preis in {currency}",
+    "save": "Speichern",
+    "didntBuy": "Nicht gekauft",
+    "whyNot": "Warum nicht? (optional)",
+    "reasonNote": "Was war es?",
+    "back": "Zurück",
+    "saveNotBought": "Als nicht gekauft speichern",
+    "notBoughtSaved": "Als nicht gekauft gespeichert",
+    "notBought": "Du hast das nicht gekauft",
+    "undo": "Rückgängig",
+    "reason": {
+      "too_expensive": "Zu teuer",
+      "didnt_fit": "Passte nicht",
+      "dont_need": "Brauche ich nicht",
+      "found_cheaper": "Günstiger gefunden",
+      "other": "Anderes"
+    },
+    "cancel": "Diese Prüfung abbrechen",
+    "cancelTitle": "Diese Prüfung abbrechen?",
+    "cancelText": "Die Prüfung und ihr Foto werden endgültig gelöscht.",
+    "cancelBoughtText": "Die Prüfung und ihr Foto werden endgültig gelöscht. Das Teil bleibt in deinem Kleiderschrank.",
+    "keep": "Behalten",
+    "cancelConfirm": "Prüfung löschen",
+    "filter": "Zeigen",
+    "filters": {
+      "all": "Alle",
+      "open": "Offen",
+      "bought": "Gekauft",
+      "not_bought": "Nicht gekauft"
+    },
+    "outcome": {
+      "open": "Offen",
+      "bought": "Gekauft",
+      "not_bought": "Nicht gekauft"
+    },
+    "noneHere": "Hier gibt es keine Prüfungen.",
+    "prices": {
+      "find": "Online günstiger finden",
+      "title": "Preise online",
+      "words": "Suchwörter",
+      "search": "Suchen",
+      "failed": "Die Preissuche hat nicht geklappt. Bitte versuch es später noch einmal.",
+      "onlyWords": "Nur diese Wörter und dein Land werden gesendet, nie das Foto.",
+      "ownWords": "Du bist auf diesem Foto, also ändere die Wörter vor der Suche. Nur die Wörter und dein Land werden gesendet.",
+      "trusted": "vertrauenswürdiger Shop",
+      "trustedShops": "Vertrauenswürdige Shops",
+      "otherShops": "{count, plural, one {# anderer Shop} other {# andere Shops}}",
+      "dropped": "{count, plural, one {# Ergebnis ohne Preis in {currency} ausgelassen.} other {# Ergebnisse ohne Preis in {currency} ausgelassen.}}",
+      "when": "Gesucht nach „{words}“, {when}.",
+      "fromCache": "Gespeicherte Suche, keine Suche verbraucht.",
+      "nothing": "Nichts gefunden. Versuch andere Wörter.",
+      "addYourPrice": "Ab {cheapest}. Gib den Preis im Laden an, um zu vergleichen.",
+      "yoursIsLowest": "Dein Preis ist der niedrigste, den wir gefunden haben.",
+      "cheaper": "{count, plural, one {# günstiger als dein Preis ({yours}), ab {cheapest}} other {# günstiger als dein Preis ({yours}), ab {cheapest}}}"
+    }
   },
   "tryon": {
     "button": "An mir ansehen",

@@ -5,7 +5,17 @@ from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Response, UploadFile, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Form,
+    Query,
+    Response,
+    UploadFile,
+    status,
+)
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -17,8 +27,23 @@ from app.models.store_check import StoreCheck
 from app.models.user import User
 from app.models.wardrobe import WardrobeSettings
 from app.schemas.item import ItemResponse
-from app.schemas.store_check import CheckResponse, CheckResult, CheckUpdate, Price, SeenTags, Size
+from app.schemas.store_check import (
+    CheckResponse,
+    CheckResult,
+    CheckUpdate,
+    Outcome,
+    OutcomeUpdate,
+    Price,
+    PriceSearchRequest,
+    PriceSearchState,
+    PriceSearchUsageResponse,
+    PriceSearchView,
+    SeenTags,
+    Size,
+)
 from app.services.image_service import ImageService
+from app.services.price_search import phrase as price_phrase
+from app.services.price_search import service as price_search
 from app.services.private_photos import delete_photo, photo_path, store_photo
 from app.services.store_check import service
 from app.services.wash_rules import DEFAULT_REGION
@@ -77,6 +102,9 @@ async def _responses(db: DbSession, user: User, checks: list[StoreCheck]) -> lis
             # While the photo is read again, the old verdict says nothing.
             result=result(check) if check.status == "done" else None,
             item_id=check.item_id,
+            outcome=check.outcome,
+            outcome_reason=check.outcome_reason,
+            outcome_note=check.outcome_note,
         )
         for check in checks
     ]
@@ -159,17 +187,26 @@ async def create_check(
 
 
 @router.get("", response_model=list[CheckResponse])
-async def list_checks(db: DbSession, current_user: CurrentUser) -> list[CheckResponse]:
-    """The latest checks, newest first."""
+async def list_checks(
+    db: DbSession, current_user: CurrentUser, outcome: Annotated[Outcome | None, Query()] = None
+) -> list[CheckResponse]:
+    """The latest checks, newest first. `outcome` keeps only open, bought or not bought ones."""
     await service.give_up_lost(db, current_user.id)
+    query = select(StoreCheck).where(StoreCheck.user_id == current_user.id)
+    if outcome is not None:
+        query = query.where(StoreCheck.outcome == outcome)
     checks = await db.scalars(
-        select(StoreCheck)
-        .where(StoreCheck.user_id == current_user.id)
-        .order_by(StoreCheck.created_at.desc(), StoreCheck.id)
+        query.order_by(StoreCheck.created_at.desc(), StoreCheck.id)
         .limit(SHOWN)
         .execution_options(populate_existing=True)
     )
     return await _responses(db, current_user, list(checks))
+
+
+@router.get("/price-search", response_model=PriceSearchUsageResponse)
+async def price_search_usage(db: DbSession, current_user: CurrentUser) -> dict:
+    """Whether "find it cheaper online" is set up, and how many searches this month used."""
+    return await price_search.usage(db)
 
 
 @router.get("/{check_id}", response_model=CheckResponse)
@@ -272,3 +309,53 @@ async def delete_check(check_id: UUID, db: DbSession, current_user: CurrentUser)
     await db.delete(check)
     await db.commit()
     delete_photo(current_user.id, name)
+
+
+@router.post("/{check_id}/outcome", response_model=CheckResponse)
+async def set_outcome(
+    check_id: UUID, request: OutcomeUpdate, db: DbSession, current_user: CurrentUser
+) -> CheckResponse:
+    """Didn't buy it (with a reason), or open again. A bought check stays bought."""
+    check = await _own(db, current_user, check_id, lock=True)
+    _refuse_bought(check)
+    check.outcome = request.outcome
+    check.outcome_reason = request.reason if request.outcome == "not_bought" else None
+    check.outcome_note = (request.note or None) if request.outcome == "not_bought" else None
+    await db.flush()
+    return await _response(db, current_user, check)
+
+
+async def _price_view(db: DbSession, check: StoreCheck) -> PriceSearchView | None:
+    if not check.price_search:
+        return None
+    trusted = await price_search.trusted_names(db, check.price_search["country"])
+    found = price_search.view(check, trusted)
+    return PriceSearchView.model_validate(found) if found else None
+
+
+@router.get("/{check_id}/price-search", response_model=PriceSearchState)
+async def read_price_search(
+    check_id: UUID, db: DbSession, current_user: CurrentUser
+) -> PriceSearchState:
+    """The suggested search words and the last offers found for this check."""
+    check = await _own(db, current_user, check_id)
+    market = await price_search.market_for(db, current_user)
+    return PriceSearchState(
+        available=price_search.get_provider() is not None,
+        suggested=price_phrase.suggest(market.country, check.tags),
+        needs_own_words=check.shows_me,
+        last=await _price_view(db, check),
+    )
+
+
+@router.post("/{check_id}/price-search", response_model=PriceSearchView)
+async def search_prices(
+    check_id: UUID, request: PriceSearchRequest, db: DbSession, current_user: CurrentUser
+) -> PriceSearchView:
+    """Look for the item online. Only the words and the country are sent, never the photo."""
+    check = await _own(db, current_user, check_id, lock=True)
+    await price_search.search(db, current_user, check, request.phrase)
+    await db.flush()
+    view = await _price_view(db, check)
+    assert view is not None
+    return view

@@ -164,6 +164,8 @@ Flow on the phone: camera → photo of the item (plus optional price and size) �
    - **Cost per wear** estimate if a price is given (price ÷ expected wears in a year).
 3. Verdict: **Buy** / **Maybe** / **Skip** with 2–4 bullet reasons and which engine answered (local / rules).
 4. If bought: "Add to wardrobe" converts the check into an item without re-upload.
+5. Outcome (Phase 4b): **Bought**, **Didn't buy** (optional reason: too expensive, didn't fit, don't need it, found it cheaper, other with free text) or **Open**. **Cancel** deletes the check and its photo after a confirm. History filters by outcome. The price can be added or changed after the verdict, in the region's currency.
+6. **Find it cheaper online** (Phase 4b): a search phrase made from the tags (colour, fit, material, garment, men), shown in an editable box. SerpApi Google Shopping, country and language from the active region (German words for DE, English for IN). Only the phrase and the country leave home, never a photo; this is a text search, not AI, so it is allowed under the no-cloud-AI rule. A check with "I'm in this photo" on is only searched with words the user changed. Offers from the stores table come first, marked trusted; the rest are in "other shops". Offers in another currency are left out. These are live results, kept for 24 hours (and the last search on the check, with its date), so §10's rule against stored product links still holds. Budget: 230 searches a month (the free plan has 250); a repeat within 24 hours uses no search. Without `SERPAPI_API_KEY` the button is hidden.
 
 ## 12. Non-goals for v1
 
@@ -178,6 +180,7 @@ Virtual try-on is no longer a non-goal (Phase 6). It shows colour and style, not
 2. Body profile, palette and body-shape rules, scoring engine and repeat rules
 3. Gap analysis, store links, reuse candidates
 4. In-store check, local AI only
+   - 4b: outcome buttons (bought / not bought / cancel), price after the verdict, "find it cheaper online"
 5. 22:00 pre-generation, 07:00 ntfy push, backups and restore test, PWA polish
 6. Virtual try-on
    - 6a: virtual try-on quick test on the Mac, no deploy

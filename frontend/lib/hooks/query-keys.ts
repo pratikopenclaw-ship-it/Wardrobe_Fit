@@ -103,6 +103,10 @@ export const queryKeys = {
     stores: ['shopping', 'stores'] as const,
   },
   storeChecks: ['store-checks'] as const,
+  storeChecksFiltered: ['store-checks', 'outcome'] as const, // FORK: history filter
+  storeChecksWith: (outcome: string) => ['store-checks', 'outcome', outcome] as const, // FORK
+  priceSearch: (id: string) => ['store-checks', 'price-search', id] as const, // FORK
+  priceSearchUsage: ['store-checks', 'price-search-usage'] as const, // FORK
   bodyProfile: ['body-profile'] as const,
   tryon: (id: string) => ['tryon', id] as const, // FORK
   tryonLookupAll: ['tryon-lookup'] as const, // FORK

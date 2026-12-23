@@ -18,6 +18,9 @@ from app.models.learning import (
 from app.models.notification import Notification, NotificationSettings
 from app.models.outfit import FamilyOutfitRating, Outfit, OutfitItem, UserFeedback
 from app.models.preference import UserPreference
+
+# FORK: "find it cheaper online" budget and cache
+from app.models.price_search import PriceSearchCache, PriceSearchUsage
 from app.models.schedule import Schedule
 
 # FORK: gap report, stores and reuse
@@ -45,6 +48,8 @@ __all__ = [
     "ReuseSnooze",
     "Store",
     "StoreCheck",
+    "PriceSearchCache",
+    "PriceSearchUsage",
     "TryOnRender",
     "Family",
     "FamilyInvite",

@@ -2,7 +2,7 @@ import logging
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, PostgresDsn, field_validator
+from pydantic import Field, PostgresDsn, SecretStr, field_validator  # FORK: SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.utils.redis_url import parse_redis_url
@@ -101,6 +101,10 @@ class Settings(BaseSettings):
     # FORK: the try-on service on the Mac (spec §13 phase 6). Personal: local addresses only.
     tryon_base_url: str = Field(default="")
     tryon_seconds_per_garment: int = Field(default=200, ge=1)
+    # FORK: "find it cheaper online" (Phase 4b). Empty hides it. Only text leaves home.
+    serpapi_api_key: SecretStr | None = Field(default=None)
+    price_search_monthly_limit: int = Field(default=230, ge=0)  # the free plan has 250
+    price_search_cache_hours: int = Field(default=24, ge=0)
     # FORK: our rules engine builds the outfits; false goes back to upstream's LLM-built ones
     outfit_engine_enabled: bool = Field(default=True)
     ai_api_key: str | None = Field(default=None)

@@ -336,6 +336,12 @@
       "western": "Western",
       "ethnic": "Ethnic",
       "footwear": "Shoes"
+    },
+    "priceSearch": {
+      "title": "Find it cheaper online",
+      "used": "Searches used this month: {used} of {limit}",
+      "usedHint": "Stops at the limit so the free SerpApi plan is never exceeded. Repeating the same words within a day uses no search.",
+      "off": "Off. To turn it on, add {key} to the server's .env file (see docs/OPS.md)."
     }
   },
   "check": {
@@ -416,7 +422,67 @@
     "boughtWithPhotoHint": "You are in this photo, so the wardrobe needs one of just the item.",
     "added": "Added to your wardrobe",
     "inWardrobe": "See it in your wardrobe",
-    "earlier": "Earlier checks"
+    "earlier": "Earlier checks",
+    "priceOptional": "Price in {currency} (optional)",
+    "priceLabel": "Price",
+    "noPrice": "not added",
+    "addPrice": "Add price",
+    "changePrice": "Change",
+    "priceIn": "Price in {currency}",
+    "save": "Save",
+    "didntBuy": "Didn't buy",
+    "whyNot": "Why not? (optional)",
+    "reasonNote": "What was it?",
+    "back": "Back",
+    "saveNotBought": "Save as not bought",
+    "notBoughtSaved": "Saved as not bought",
+    "notBought": "You didn't buy this",
+    "undo": "Undo",
+    "reason": {
+      "too_expensive": "Too expensive",
+      "didnt_fit": "Didn't fit",
+      "dont_need": "Don't need it",
+      "found_cheaper": "Found it cheaper",
+      "other": "Other"
+    },
+    "cancel": "Cancel this check",
+    "cancelTitle": "Cancel this check?",
+    "cancelText": "The check and its photo are deleted for good.",
+    "cancelBoughtText": "The check and its photo are deleted for good. The item stays in your wardrobe.",
+    "keep": "Keep it",
+    "cancelConfirm": "Delete check",
+    "filter": "Show",
+    "filters": {
+      "all": "All",
+      "open": "Open",
+      "bought": "Bought",
+      "not_bought": "Not bought"
+    },
+    "outcome": {
+      "open": "Open",
+      "bought": "Bought",
+      "not_bought": "Not bought"
+    },
+    "noneHere": "No checks here.",
+    "prices": {
+      "find": "Find it cheaper online",
+      "title": "Prices online",
+      "words": "Search words",
+      "search": "Search",
+      "failed": "The price search did not work. Please try again later.",
+      "onlyWords": "Only these words and your country are sent, never the photo.",
+      "ownWords": "You are in this photo, so change the words before searching. Only the words and your country are sent.",
+      "trusted": "trusted shop",
+      "trustedShops": "Trusted shops",
+      "otherShops": "{count, plural, one {# other shop} other {# other shops}}",
+      "dropped": "{count, plural, one {# result without a price in {currency} left out.} other {# results without a price in {currency} left out.}}",
+      "when": "Searched for “{words}”, {when}.",
+      "fromCache": "Saved search, no search used.",
+      "nothing": "Nothing found. Try other words.",
+      "addYourPrice": "From {cheapest}. Add the shop's price to compare.",
+      "yoursIsLowest": "Your price is the lowest we found.",
+      "cheaper": "{count, plural, one {# cheaper than your {yours}, from {cheapest}} other {# cheaper than your {yours}, from {cheapest}}}"
+    }
   },
   "tryon": {
     "button": "See it on me",

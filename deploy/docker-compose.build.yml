@@ -143,6 +143,9 @@ services:
     <<: *backend-image
     environment:
       <<: *backend-env
+      # "Find it cheaper online" in the shop check. Empty hides the button. Only the API needs it.
+      SERPAPI_API_KEY: ${SERPAPI_API_KEY:-}
+      PRICE_SEARCH_MONTHLY_LIMIT: ${PRICE_SEARCH_MONTHLY_LIMIT:-230}  # the free plan has 250
       TRUSTED_PROXY_COUNT: "2"
     volumes:
       - ./uploads:/data/uploads

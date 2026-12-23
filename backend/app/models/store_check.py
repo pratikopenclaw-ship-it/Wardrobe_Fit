@@ -42,3 +42,11 @@ class StoreCheck(Base):
     item_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("clothing_items.id", ondelete="SET NULL")
     )
+
+    # open, bought or not_bought. Stays "bought" when the item is later removed.
+    outcome: Mapped[str] = mapped_column(String(12), nullable=False, default="open")
+    # Why it was not bought: too_expensive, didnt_fit, dont_need, found_cheaper or other
+    outcome_reason: Mapped[str | None] = mapped_column(String(20))
+    outcome_note: Mapped[str | None] = mapped_column(String(200))
+    # The last "find it cheaper online" search: phrase, country, offers, when (Phase 4b)
+    price_search: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))

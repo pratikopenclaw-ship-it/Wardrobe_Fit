@@ -190,6 +190,8 @@ In a browser: `/api/v1/health` (app), `/api/v1/health/ai` (is the AI reachable),
 - The photos are in `private/`, next to the body photos. They stay until you delete the check.
 - The verdict counts points: a twin in the wardrobe −4, no new outfit −2, a colour to avoid near the face −2, a bad fit or shoes for occasions that have some −1, enough new outfits +2, a gap filled +2, a best colour or a good fit +1. From 2 it says Buy, from −1 down Skip.
 - Limits are rows in `scoring_weights`: `duplicate_delta_e`, `check_min_outfits` and `wears_...` (expected wears a year, for the cost per wear).
+- **Find it cheaper online** needs `SERPAPI_API_KEY` in the app folder's `.env` (key from serpapi.com → Your account → API key). After adding or changing it, recreate the backend: `sudo docker compose up -d backend` and then `sudo docker compose restart nginx`. Check: Settings → Essentials and stores shows "Searches used this month". Only the search words and the country are sent.
+- The budget is `PRICE_SEARCH_MONTHLY_LIMIT` (default 230; the free plan has 250) in the table `price_search_usage`, one row per month. The same words in the same country within `PRICE_SEARCH_CACHE_HOURS` (24) come from `price_search_cache` and use no search. Production and the test bed each count on their own, so one key shared by both can spend up to 2 × 230: give the test bed its own key, or set a lower `PRICE_SEARCH_MONTHLY_LIMIT` in each `.env` (for example 115 each).
 
 ## Gaps and reuse
 

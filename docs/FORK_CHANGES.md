@@ -64,3 +64,7 @@ New files of our own do not need a row. Mark changes in code with `# FORK:` or `
 | 2026-12-23 | 6 | `frontend/lib/hooks/{query-keys,use-features}.ts`, `frontend/messages/*/errors.json` | One query key, the `tryon` flag, seven error codes | Upstream checks need every error code |
 | 2026-12-23 | 6 | `frontend/app/dashboard/suggest/page.tsx` | "Seen on you" badge in the outfit card header; the occasion goes with a try-on | Saved looks show by themselves |
 | 2026-12-23 | 6 | `frontend/components/{sidebar,mobile-sidebar}.tsx`, `frontend/messages/*/nav.json`, `frontend/lib/hooks/query-keys.ts` | My looks entry; query keys for looks | Spec §13 phase 6 |
+| 2026-12-23 | 4b | `backend/app/config.py` | `SERPAPI_API_KEY` (a `SecretStr`), `PRICE_SEARCH_MONTHLY_LIMIT`, `PRICE_SEARCH_CACHE_HOURS` | "Find it cheaper online": the key stays on the server |
+| 2026-12-23 | 4b | `backend/app/models/__init__.py` | Price search budget and cache models | Alembic has to see them |
+| 2026-12-23 | 4b | `deploy/docker-compose.build.yml`, `deploy/.env.example` | `SERPAPI_API_KEY` in the backend env, empty by default | Empty hides the button |
+| 2026-12-23 | 4b | `frontend/lib/hooks/query-keys.ts`, `frontend/messages/*/errors.json` | Four query keys, five `PRICE_SEARCH_` codes | Upstream checks need every error code |

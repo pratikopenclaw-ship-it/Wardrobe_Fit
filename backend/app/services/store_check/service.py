@@ -247,5 +247,6 @@ async def buy(
     item.tagged_by = TaggedBy.manual if check.engine == "rules" else TaggedBy.auto
     item.tagged_at = datetime.now(UTC)
     check.item_id = item.id
+    check.outcome, check.outcome_reason, check.outcome_note = "bought", None, None
     await db.flush()
     return item
