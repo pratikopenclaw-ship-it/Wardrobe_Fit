@@ -24,7 +24,6 @@ These come from `CONTRIBUTING.md` and the PR template:
 | 1 | Install as a home screen app (PWA manifest, full screen on iPhone) | S | Yes | none found |
 | 2 | "Never suggest this combination again" | M | Yes | follows on from #149 |
 | 3 | South Asian garment types | S to M | Yes, if the maintainer wants more types | #211, #174 |
-| (private) | Server AI key is sent to every saved endpoint | S | Yes (security) | report privately |
 | 4 | Privacy class for AI calls: personal data to local AI only | M | Yes, off by default | none found |
 | 5 | Nightly backup service with a restore check | M | Yes, as an optional service | README has manual `pg_dump` |
 | 6 | Laundry basket, bulk wash, care types, wash rules as data | M to L | Partly | none found |
@@ -79,14 +78,9 @@ What it does: kurta, kurta set, sherwani, bandhgala, nehru jacket, churidar, dho
 - Upstream files: `backend/app/data/garment_vocabulary.json`, `frontend/lib/generated/garment-vocabulary.ts` (from `vocab:gen`), `frontend/messages/*/constants.json`, `backend/tests/test_garment_vocabulary.py`.
 - Ask first on #211: the maintainer may prefer #174 (user-defined types) to adding fixed types.
 
-## Server AI key sent to every saved endpoint (security, report privately)
+## Security
 
-On `upstream/main`, `AIService.__init__` reads the server's `AI_API_KEY` and `_get_headers()` sends it as `Authorization: Bearer` to every endpoint, including those a user saved under Settings → AI. In a family instance, any member can add an endpoint they control and receive the admin's key.
-
-- `SECURITY.md` says not to open a public issue. Use GitHub's private vulnerability reporting on the repo.
-- Our fix: `api_key_for` in `backend/app/services/ai_privacy.py` sends the server key only to the server's own `AI_BASE_URL` and to local addresses. Any other saved endpoint gets no key. For upstream, "local addresses" is open to debate (a LAN host may still belong to another family member), so offer the stricter version: the server's `AI_BASE_URL` only.
-- Size: S (about 40 lines plus tests). Upstream files: `backend/app/services/ai_service.py`, `backend/tests/test_ai_service.py`.
-- No issue draft here on purpose. Report it before posting the other issues.
+One security issue was reported privately to the maintainer, following upstream's `SECURITY.md`. Its details are kept out of this repo until it is fixed.
 
 ## 4. Privacy class for AI calls
 
