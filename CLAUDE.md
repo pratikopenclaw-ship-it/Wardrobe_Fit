@@ -23,7 +23,7 @@ The full product spec is in `docs/SPEC.md`. Read it before any feature work. If 
     - `ts-config/wardrobe.json`, `ts-state/`, `postgres/`, `redis/`, `uploads/`, `private/` (body and face photos, backend and worker only), `rembg_models/`
     - `Backup/`: nightly backups by the `backup` service (`/mnt/ssd1` is the NAS)
 - **Access:** Tailscale sidecar service `wardrobe-ts` (userspace mode). nginx shares its network and Tailscale Serve proxies 443 → nginx :80. URL: `https://<TS_HOSTNAME>.tailffeb2f.ts.net`. No ports are published on the host.
-- **Login:** `DEBUG=true` (backend) and `DEV_MODE=true` (frontend) give simple email login. Acceptable only because the tailnet is the boundary.
+- **Login:** production signs in with Google (OIDC settings in its `.env`, `DEBUG=false`, `DEV_MODE=false`). The test bed keeps the simple email login (`DEBUG=true`, `DEV_MODE=true`), acceptable only because the tailnet is the boundary.
 - **Always restart nginx after recreating the backend:** nginx caches the backend container's IP at startup, so after any `docker compose up -d` that recreates the backend, run `docker compose restart nginx` (otherwise every API call returns 502).
 - **Database migrations do NOT run automatically:** after every image update, run `docker compose exec backend alembic upgrade head`.
 - **AI:** Ollama on this Mac, reached from containers via the Mac's home LAN IP: `http://192.168.2.111:11434/v1`.

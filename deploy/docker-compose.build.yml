@@ -10,7 +10,12 @@
 x-backend-env: &backend-env
   PUID: "1000"
   PGID: "1000"
-  DEBUG: "true"                     # simple login, fine because only your tailnet can reach it
+  # Simple email login, fine because only your tailnet can reach it. It turns itself off when
+  # OIDC is set. Production uses Google sign-in instead: OIDC_* and DEBUG=false in .env.
+  DEBUG: ${DEBUG:-true}
+  OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-}
+  OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+  OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
   DATABASE_URL: postgresql+asyncpg://wardrobe:${POSTGRES_PASSWORD:?set in .env}@postgres:5432/wardrobe
   REDIS_URL: redis://redis:6379
   SECRET_KEY: ${SECRET_KEY:?set in .env}
@@ -215,7 +220,10 @@ services:
     environment:
       PUID: "1001"
       PGID: "1001"
-      DEV_MODE: "true"
+      DEV_MODE: ${DEV_MODE:-true}       # shows the simple email login; false in production
+      OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       NEXTAUTH_URL: https://${TS_HOSTNAME:?set in .env}.tailffeb2f.ts.net
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?set in .env}
       BACKEND_URL: http://backend:8000

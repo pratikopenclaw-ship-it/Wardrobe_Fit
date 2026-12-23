@@ -83,7 +83,7 @@ Two copies of the app run side by side, each with its own folder, database, secr
 | Folder | `/mnt/ssd1/appdata/wardrobe` | `/mnt/ssd1/appdata/Wardrobe_Fit` |
 | Branch in `src/` | `main` | `dev` |
 | Address | `https://wardrobe.tailffeb2f.ts.net` | `https://wardrobe-fit.tailffeb2f.ts.net` |
-| `.env` | `TS_HOSTNAME=wardrobe`, `IMAGE_TAG=prod` | `TS_HOSTNAME=wardrobe-fit`, no `IMAGE_TAG` |
+| `.env` | `TS_HOSTNAME=wardrobe`, `IMAGE_TAG=prod`, Google sign-in (`OIDC_*`, `DEBUG=false`, `DEV_MODE=false`) | `TS_HOSTNAME=wardrobe-fit`, no `IMAGE_TAG`, simple email login |
 
 New work goes to `dev`, is deployed to the test bed and checked there, then `dev` is merged into `main` and deployed to production. Both use Ollama and the try-on service on the Mac. `IMAGE_TAG` keeps their built images apart.
 
