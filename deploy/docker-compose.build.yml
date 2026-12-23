@@ -40,7 +40,7 @@ x-backend-env: &backend-env
 # Dockerfiles take; it must match BG_REMOVAL_MODEL above. The frontend needs none, because
 # it reads BACKEND_URL at runtime.
 x-backend-image: &backend-image
-  image: wardrobe-backend:local
+  image: wardrobe-backend:${IMAGE_TAG:-local}
   build:
     context: ./src/backend
     args:
@@ -114,7 +114,7 @@ services:
 
   # Nightly backup to ./Backup in the app folder (on the NAS), or to BACKUP_DIR. Scripts: src/scripts/{backup,restore}.sh
   backup:
-    image: wardrobe-backup:local
+    image: wardrobe-backup:${IMAGE_TAG:-local}
     build: ./src/deploy/backup
     environment:
       PGHOST: postgres
@@ -209,7 +209,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: wardrobe-frontend:local
+    image: wardrobe-frontend:${IMAGE_TAG:-local}
     build:
       context: ./src/frontend
     environment:

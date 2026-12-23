@@ -74,9 +74,60 @@ Until 19 December 2026 the app ran upstream images from `/mnt/ssd1/appdata/wardr
 
 **Going back:** `cd /mnt/ssd1/appdata/wardrobe && sudo docker compose up -d && sudo docker compose restart nginx`. The old folder is never changed, but it does not get anything added in the new app.
 
+## Production and test bed
+
+Two copies of the app run side by side, each with its own folder, database, secrets and address:
+
+| | Production | Test bed |
+|---|---|---|
+| Folder | `/mnt/ssd1/appdata/wardrobe` | `/mnt/ssd1/appdata/Wardrobe_Fit` |
+| Branch in `src/` | `main` | `dev` |
+| Address | `https://wardrobe.tailffeb2f.ts.net` | `https://wardrobe-fit.tailffeb2f.ts.net` |
+| `.env` | `TS_HOSTNAME=wardrobe`, `IMAGE_TAG=prod` | `TS_HOSTNAME=wardrobe-fit`, no `IMAGE_TAG` |
+
+New work goes to `dev`, is deployed to the test bed and checked there, then `dev` is merged into `main` and deployed to production. Both use Ollama and the try-on service on the Mac. `IMAGE_TAG` keeps their built images apart.
+
+### Moving production to our build (23 December 2026)
+
+Until then, `/mnt/ssd1/appdata/wardrobe` ran upstream images with data from 19 December. Production gets the test bed's data, and the old files are kept in `old-upstream/`.
+
+1. Back up the test bed and stop the old app:
+   ```
+   cd /mnt/ssd1/appdata/Wardrobe_Fit
+   sudo docker compose exec backup /scripts/backup.sh
+   cd /mnt/ssd1/appdata/wardrobe
+   sudo docker compose down
+   ```
+2. Keep the old files, and make room for the new ones. `ts-state/` stays, so the address stays `wardrobe` with no new auth key:
+   ```
+   sudo mkdir old-upstream
+   sudo mv before-link.dump compose.yml postgres redis src uploads old-upstream/
+   sudo git clone -b main https://github.com/pratikopenclaw-ship-it/Wardrobe_Fit.git src
+   sudo mkdir postgres redis uploads private Backup
+   sudo cp src/deploy/wardrobe.json ts-config/wardrobe.json
+   ```
+3. New secrets:
+   ```
+   sudo install -m 600 src/deploy/.env.example .env
+   for k in DB_PASSWORD SECRET_KEY NEXTAUTH; do sudo sed -i "s/=CHANGE_ME_$k$/=$(openssl rand -hex 32)/" .env; done
+   sudo sed -i -e 's/^TS_HOSTNAME=.*/TS_HOSTNAME=wardrobe/' -e 's/^# IMAGE_TAG=prod/IMAGE_TAG=prod/' .env
+   sudo grep -E '^(TS_HOSTNAME|IMAGE_TAG)=' .env
+   ```
+4. Copy the test bed's data in. The test bed keeps running on its own copy:
+   ```
+   (cd ../Wardrobe_Fit && sudo docker compose exec -T postgres pg_dump -U wardrobe -Fc wardrobe) | sudo tee from-test-bed.dump > /dev/null
+   sudo cp -a ../Wardrobe_Fit/uploads/. uploads/
+   sudo cp -a ../Wardrobe_Fit/private/. private/
+   sudo docker compose --project-directory . -f src/deploy/docker-compose.build.yml up -d --wait postgres
+   sudo sh -c 'docker compose --project-directory . -f src/deploy/docker-compose.build.yml exec -T postgres pg_restore -U wardrobe -d wardrobe --no-owner --exit-on-error < from-test-bed.dump'
+   ```
+5. Build and start, with the deploy commands from `CLAUDE.md` (Commands) from `build` on.
+
+**Going back:** `sudo docker compose down`, move `old-upstream/*` back over the new files, then `sudo docker compose up -d`.
+
 ## Deploying
 
-Commit and push to `main`, back up the database, then run the deploy commands from `CLAUDE.md` (Commands) on the server.
+Production: commit and push `main`, back up the database, then run the deploy commands from `CLAUDE.md` (Commands) in `/mnt/ssd1/appdata/wardrobe`. The test bed: push `dev`, then the same commands in `/mnt/ssd1/appdata/Wardrobe_Fit`.
 
 Or run `./scripts/deploy.sh` on the Mac. It does the same over SSH and asks for the server's sudo password once.
 

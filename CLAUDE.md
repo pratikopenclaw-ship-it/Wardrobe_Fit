@@ -13,13 +13,16 @@ The full product spec is in `docs/SPEC.md`. Read it before any feature work. If 
 
 ## Environment
 - **Dev machine:** Pratik's MacBook Pro (M4 Pro, 32 GB). Claude Code runs here, in `~/Documents/Projects/Wardrowbe_Fit` (the fork).
-- **Docker host (home lab):** Proxmox VM `container-node-1` (CPU type must stay `host`: NumPy in the backend needs x86-64-v2), reached by `ssh media@container-node-1.tailffeb2f.ts.net` (`SERVER_USER=media`, `SERVER_HOST=container-node-1.tailffeb2f.ts.net`; sudo asks for a password). The stack lives in `/mnt/ssd1/appdata/Wardrobe_Fit/` (since 19 December 2026). The old upstream-image stack in `/mnt/ssd1/appdata/wardrobe/` is only a way back: don't change or delete it.
-  - `compose.yml` (the running stack, Tailscale sidecar pattern, copied from `deploy/docker-compose.build.yml`: change it there, not on the server)
-  - `.env` (secrets and `TS_HOSTNAME`, template in `deploy/.env.example`)
-  - `src/` is a git clone of this fork (nginx config is mounted from here)
-  - `ts-config/wardrobe.json`, `ts-state/`, `postgres/`, `redis/`, `uploads/`, `private/` (body and face photos, backend and worker only), `rembg_models/`
-  - `Backup/`: nightly backups by the `backup` service (`/mnt/ssd1` is the NAS)
-- **Access:** Tailscale sidecar service `wardrobe-ts` (userspace mode). nginx shares its network and Tailscale Serve proxies 443 → nginx :80. URL: `https://wardrobe-fit.tailffeb2f.ts.net`. No ports are published on the host.
+- **Docker host (home lab):** Proxmox VM `container-node-1` (CPU type must stay `host`: NumPy in the backend needs x86-64-v2), reached by `ssh media@container-node-1.tailffeb2f.ts.net` (`SERVER_USER=media`, `SERVER_HOST=container-node-1.tailffeb2f.ts.net`; sudo asks for a password). Two copies of the app run there (since 23 December 2026, see `docs/OPS.md` → Production and test bed):
+  - **Production:** `/mnt/ssd1/appdata/wardrobe/`, runs branch `main`, `https://wardrobe.tailffeb2f.ts.net`. Its old upstream-image files are kept in `old-upstream/`: don't delete them.
+  - **Test bed:** `/mnt/ssd1/appdata/Wardrobe_Fit/`, runs branch `dev`, `https://wardrobe-fit.tailffeb2f.ts.net`. New features are deployed and checked here first.
+  - Both folders have the same layout:
+    - `compose.yml` (the running stack, Tailscale sidecar pattern, copied from `deploy/docker-compose.build.yml`: change it there, not on the server)
+    - `.env` (secrets, `IMAGE_TAG` and `TS_HOSTNAME`, template in `deploy/.env.example`)
+    - `src/` is a git clone of this fork (nginx config is mounted from here)
+    - `ts-config/wardrobe.json`, `ts-state/`, `postgres/`, `redis/`, `uploads/`, `private/` (body and face photos, backend and worker only), `rembg_models/`
+    - `Backup/`: nightly backups by the `backup` service (`/mnt/ssd1` is the NAS)
+- **Access:** Tailscale sidecar service `wardrobe-ts` (userspace mode). nginx shares its network and Tailscale Serve proxies 443 → nginx :80. URL: `https://<TS_HOSTNAME>.tailffeb2f.ts.net`. No ports are published on the host.
 - **Login:** `DEBUG=true` (backend) and `DEV_MODE=true` (frontend) give simple email login. Acceptable only because the tailnet is the boundary.
 - **Always restart nginx after recreating the backend:** nginx caches the backend container's IP at startup, so after any `docker compose up -d` that recreates the backend, run `docker compose restart nginx` (otherwise every API call returns 502).
 - **Database migrations do NOT run automatically:** after every image update, run `docker compose exec backend alembic upgrade head`.
@@ -28,7 +31,7 @@ The full product spec is in `docs/SPEC.md`. Read it before any feature work. If 
   - No cloud AI (decided 19 December 2026): everything runs on the Mac.
   - When the Mac is away from home or asleep, the AI is offline. The design must handle this (see SPEC §2).
 - **Images:** backend, worker, image-worker and frontend are built on the server from `src/backend` and `src/frontend`, so our fork's code runs.
-- **Deploy:** commit and push `main` on the Mac, then Pratik runs the commands under Commands **on the server**. `./scripts/deploy.sh` on the Mac does the same over SSH, but the server is the preferred way. Setup of the folder: `docs/OPS.md`.
+- **Deploy:** push `dev` and run the commands under Commands in the test bed folder; once Pratik has checked it, merge `dev` into `main`, push, and run the same commands in the production folder. Pratik runs them **on the server**. `./scripts/deploy.sh` on the Mac deploys `main` to production over SSH, but the server is the preferred way.
 
 ## Fork rules (keep upstream merges painless)
 - Keep `upstream` as a git remote. Prefer **new modules, new tables and new Alembic migrations** over editing upstream files.
@@ -48,11 +51,11 @@ The full product spec is in `docs/SPEC.md`. Read it before any feature work. If 
 - Start each phase in plan mode: read the relevant spec section, inspect the existing code, propose a plan, then implement.
 - Every phase ends with: migrations applied, tests green (`pytest` backend, `npm run lint && npm run build` frontend), a deploy to the VM, and a manual check list shown to Pratik.
 - Commit at the end of each phase with a clear message, plus smaller commits along the way. Don't push to any remote other than Pratik's own fork.
-- Ask before: dropping or renaming columns, changing upstream auth, or anything touching the NAS outside `/mnt/ssd1/appdata/Wardrobe_Fit/`.
+- Ask before: dropping or renaming columns, changing upstream auth, or anything touching the NAS outside `/mnt/ssd1/appdata/Wardrobe_Fit/` and `/mnt/ssd1/appdata/wardrobe/`.
 
 ## Commands
 - Local dev (on the Mac): `docker compose up -d` → frontend :3000, backend :8000, health `GET /api/v1/health`
-- Migrations (on the server, `cd /mnt/ssd1/appdata/Wardrobe_Fit` first): `sudo docker compose exec backend alembic upgrade head`
+- Migrations (on the server, `cd` into the app folder first): `sudo docker compose exec backend alembic upgrade head`
 - AI: `GET /api/v1/health/ai` (reachable?), `GET /api/v1/capabilities` (switched on?)
 - Deploy (on the server, in the app folder, after a database backup):
   ```

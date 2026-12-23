@@ -5,7 +5,8 @@ set -euo pipefail
 
 SERVER_USER="${SERVER_USER:-media}"
 SERVER_HOST="${SERVER_HOST:-container-node-1.tailffeb2f.ts.net}"
-APP_DIR="${APP_DIR:-/mnt/ssd1/appdata/Wardrobe_Fit}"
+# Production runs main. The test bed (Wardrobe_Fit, branch dev) is deployed by hand on the server.
+APP_DIR="${APP_DIR:-/mnt/ssd1/appdata/wardrobe}"
 
 die() { echo "deploy: $*" >&2; exit 1; }
 
