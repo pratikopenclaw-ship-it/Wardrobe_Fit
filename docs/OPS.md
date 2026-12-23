@@ -87,6 +87,8 @@ Two copies of the app run side by side, each with its own folder, database, secr
 
 New work goes to `dev`, is deployed to the test bed and checked there, then `dev` is merged into `main` and deployed to production. Both use Ollama and the try-on service on the Mac. `IMAGE_TAG` keeps their built images apart.
 
+Check the branch before every deploy: `git pull` only updates the branch that is checked out, so a test bed left on `main` fetches `dev` and then builds `main` again without any error. After the pull, `sudo git -C src log --oneline -1` must show `(HEAD -> dev, origin/dev)` in the test bed and `(HEAD -> main, origin/main)` in production. To put the test bed back: `sudo git -C src checkout dev`, then pull again.
+
 ### Moving production to our build (23 December 2026)
 
 Until then, `/mnt/ssd1/appdata/wardrobe` ran upstream images with data from 19 December. Production gets the test bed's data, and the old files are kept in `old-upstream/`.
